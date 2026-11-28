@@ -12,6 +12,8 @@ const ALPHA_DETAILS = {...ALPHA, description: null, platform: {code: 'vector', n
 const AY_MOD = '00000000-0000-0000-0007-000000000002';
 const AY_MOD_DETAILS = {id: AY_MOD, title: 'Elite AY', version: '1.1', type: 'mod', releaseDate: null, description: null, screenshots: [], archive: null, credits: [], hardware: [], added: {by: 'Zed', at: '2026-01-01T00:00:00Z'}, canChange: true};
 const ZED = '00000000-0000-0000-0003-000000000001';
+const FINLAND = '00000000-0000-0000-0002-000000000001';
+const GAMES = '00000000-0000-0000-00fd-0000000000c1';
 const CREW = '00000000-0000-0000-0005-000000000001';
 const ZED_DETAILS = {id: ZED, name: 'Zed', realName: null, notes: null, labels: [], locations: [], groups: [{id: CREW, name: 'Crew Ltd', as: null}], origins: [], added: {by: 'Zed', at: '2026-01-01T00:00:00Z'}, canChange: true};
 const CREW_DETAILS = {
@@ -66,6 +68,111 @@ describe(App, () => {
         queryClient.clear();
         window.history.replaceState(null, '', '/');
         vi.unstubAllGlobals();
+    });
+
+    describe('navigation scroll', () => {
+        function stubWindowScroll() {
+            // jsdom has no viewport layout. Let scrolling update the position the router reads.
+            vi.stubGlobal('scrollY', 0);
+            vi.stubGlobal('scrollTo', (_x: number, y: number) => {
+                vi.stubGlobal('scrollY', y);
+            });
+        }
+
+        it('starts a new section at the top and restores positions when going back and forward', async () => {
+            stubWindowScroll();
+            stubRoutes([
+                ['/api/software/latest', json(pageResponse([ALPHA]))],
+                ['/api/authors?page=0', json(pageResponse([]))],
+                ['/api/countries', json([])],
+            ]);
+            render(<App router={appRouter()} queryClient={queryClient}/>);
+            await screen.findByRole('heading', {level: 1, name: 'Recently added'});
+
+            window.scrollTo(0, 640);
+            const menu = screen.getByRole('navigation', {name: 'Main menu'});
+            await userEvent.click(within(menu).getByRole('link', {name: 'Authors'}));
+            await screen.findByRole('heading', {level: 1, name: 'Authors'});
+
+            expect(window.scrollY).toBe(0);
+
+            window.scrollTo(0, 320);
+            window.history.back();
+            await screen.findByRole('heading', {level: 1, name: 'Recently added'});
+
+            expect(window.scrollY).toBe(640);
+
+            window.history.forward();
+            await screen.findByRole('heading', {level: 1, name: 'Authors'});
+
+            expect(window.scrollY).toBe(320);
+        });
+
+        it('starts the next page of a catalog at the top', async () => {
+            stubWindowScroll();
+            const author = {personId: ZED, labelId: null, name: 'Zed', note: null};
+            stubRoutes([
+                ['/api/authors?page=0', json(pageResponse([author], {size: 100, totalPages: 2}))],
+                ['/api/authors?page=1', json(pageResponse([{...author, name: 'Zed Two'}], {size: 100, number: 1, totalPages: 2}))],
+                ['/api/countries', json([])],
+            ]);
+            window.history.replaceState(null, '', '/authors');
+            render(<App router={appRouter()} queryClient={queryClient}/>);
+            const pages = await screen.findByRole('navigation', {name: 'Pages'});
+
+            window.scrollTo(0, 640);
+            await userEvent.click(within(pages).getByRole('link', {name: '2'}));
+            await screen.findByRole('link', {name: 'Zed Two'});
+
+            expect(window.scrollY).toBe(0);
+        });
+
+        it('keeps the scroll position while filtering authors by letter and by country', async () => {
+            stubWindowScroll();
+            const author = {personId: ZED, labelId: null, name: 'Zed', note: null};
+            stubRoutes([
+                ['/api/authors?page=0', json(pageResponse([author]))],
+                ['/api/authors?page=0&letter=Z', json(pageResponse([{...author, name: 'Zed Two'}]))],
+                [`/api/authors?page=0&letter=Z&country=${FINLAND}`, json(pageResponse([{...author, name: 'Zed Three'}]))],
+                ['/api/countries', json([{id: FINLAND, name: 'Finland'}])],
+                [`/api/countries/${FINLAND}/cities`, json([])],
+            ]);
+            window.history.replaceState(null, '', '/authors');
+            render(<App router={appRouter()} queryClient={queryClient}/>);
+            await screen.findByRole('link', {name: 'Zed'});
+
+            window.scrollTo(0, 640);
+            const letters = screen.getByRole('navigation', {name: 'First letter'});
+            await userEvent.click(within(letters).getByRole('link', {name: 'Z'}));
+            await screen.findByRole('link', {name: 'Zed Two'});
+
+            expect(window.scrollY).toBe(640);
+
+            await userEvent.selectOptions(screen.getByRole('combobox', {name: 'Country'}), 'Finland');
+            await screen.findByRole('link', {name: 'Zed Three'});
+
+            expect(window.scrollY).toBe(640);
+        });
+
+        it('keeps the scroll position when choosing a software category', async () => {
+            stubWindowScroll();
+            const facets = {years: [], countries: [], cities: [], platforms: [], hardware: []};
+            stubRoutes([
+                ['/api/software?page=0', json({...pageResponse([ALPHA]), facets})],
+                [`/api/software?page=0&category=${GAMES}`, json({...pageResponse([{...ALPHA, title: 'Fixture Game'}]), facets})],
+                ['/api/categories', json([{id: GAMES, title: 'Games', children: []}])],
+                ['/api/countries', json([])],
+            ]);
+            window.history.replaceState(null, '', '/software');
+            render(<App router={appRouter()} queryClient={queryClient}/>);
+            const category = await screen.findByRole('link', {name: 'Games'});
+
+            window.scrollTo(0, 640);
+            await userEvent.click(category);
+            await screen.findByText('Fixture Game');
+
+            expect(window.scrollY).toBe(640);
+        });
     });
 
     it('loads the first page once, even rendered twice in StrictMode', async () => {

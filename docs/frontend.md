@@ -79,6 +79,10 @@ Design system rules enforced by Stylelint:
 - When and how blocks load — route preload with a 300 ms window, lazy loading by viewport, skeletons on first load, spinners for pagination and filters — is defined in [data-loading.md](data-loading.md).
 - In development, Vite proxies `/api` to the backend — see [local-dev.md](local-dev.md).
 
+## Navigation
+
+Page transitions and pagination start at the top. Back and forward restore the saved scroll position. Changing filters within a list keeps the visitor at their current position.
+
 ## State: providers and context
 
 Components with markup do not hold business state. It lives in **providers**, and markup reads it from their context.

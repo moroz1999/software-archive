@@ -24,7 +24,7 @@ export function FullSearchProvider({children}: {readonly children: ReactNode}) {
         result,
         changing,
         show: (next: FullSearchFilter) => {
-            void navigate(fullSearchHref(next));
+            void navigate(fullSearchHref(next), {preventScrollReset: true});
         },
     }), [filter, result, changing, navigate]);
 

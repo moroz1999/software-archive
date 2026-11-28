@@ -24,6 +24,8 @@ configure({asyncUtilTimeout: 3000});
 // Every Request keeps its multipart form for the test to read; the API client takes Request as it is made.
 if (typeof document !== 'undefined') {
     keepSentForms();
+    // jsdom has no viewport scrolling. Tests that need a position provide their own implementation.
+    Object.defineProperty(window, 'scrollTo', {writable: true, configurable: true, value: () => undefined});
 }
 const session = typeof document === 'undefined' ? null : await import('./src/shared/api/session');
 

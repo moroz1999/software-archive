@@ -32,18 +32,19 @@ export interface NavChipProps {
     readonly active?: boolean;
     /** Locked: shown, but leads nowhere. */
     readonly disabled?: boolean;
+    readonly preventScrollReset?: boolean;
     readonly children: ReactNode;
 }
 
 /** A chip of the strip: a link of this app, the active one marked as current. */
-export function NavChip({href, active = false, disabled = false, children}: NavChipProps) {
+export function NavChip({href, active = false, disabled = false, preventScrollReset = false, children}: NavChipProps) {
     const chipClass = classNames(styles.chip, active && styles.active, disabled && styles.disabled);
     const current = active ? 'page' : undefined;
     return (
         <li>
             {disabled
                 ? <span aria-disabled="true" aria-current={current} className={chipClass}>{children}</span>
-                : <Link to={href} aria-current={current} className={chipClass}>{children}</Link>}
+                : <Link to={href} aria-current={current} className={chipClass} preventScrollReset={preventScrollReset}>{children}</Link>}
         </li>
     );
 }

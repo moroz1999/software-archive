@@ -188,7 +188,7 @@ function toItem(node: CategoryNode, hrefOf: (node: CategoryNode | null) => strin
 function CategoryLink({href, current, changing, children}: {readonly href: string; readonly current: boolean; readonly changing: boolean; readonly children: string}) {
     return changing
         ? <Text as="span" tone={current ? 'strong' : 'muted'}>{children}</Text>
-        : <TextLink href={href} current={current}>{children}</TextLink>;
+        : <TextLink href={href} current={current} preventScrollReset>{children}</TextLink>;
 }
 
 /**

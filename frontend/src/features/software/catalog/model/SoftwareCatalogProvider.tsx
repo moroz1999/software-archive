@@ -35,7 +35,7 @@ export function SoftwareCatalogProvider({children}: {readonly children: ReactNod
         platforms,
         changing,
         show: (next: SoftwareCatalogFilter) => {
-            void navigate(catalogHref(next));
+            void navigate(catalogHref(next), {preventScrollReset: true});
         },
     }), [filter, changing, catalog, categories, countries, cities, platforms, navigate]);
 

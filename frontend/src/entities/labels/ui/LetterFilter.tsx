@@ -15,19 +15,19 @@ export function LetterFilter({current, hrefOf, disabled}: LetterFilterProps) {
     return (
         <NavChips label={t('filters.firstLetter')}>
             <NavChipRow>
-                <NavChip href={hrefOf(null)} active={current === null} disabled={disabled}>{t('filters.all')}</NavChip>
+                <NavChip href={hrefOf(null)} active={current === null} disabled={disabled} preventScrollReset>{t('filters.all')}</NavChip>
                 {LATIN_LABEL_LETTERS.map((letter) => (
-                    <NavChip key={letter} href={hrefOf(letter)} active={current === letter} disabled={disabled}>
+                    <NavChip key={letter} href={hrefOf(letter)} active={current === letter} disabled={disabled} preventScrollReset>
                         {letter}
                     </NavChip>
                 ))}
-                <NavChip href={hrefOf(REST_LABEL_LETTER)} active={current === REST_LABEL_LETTER} disabled={disabled}>
+                <NavChip href={hrefOf(REST_LABEL_LETTER)} active={current === REST_LABEL_LETTER} disabled={disabled} preventScrollReset>
                     {REST_LABEL_LETTER}
                 </NavChip>
             </NavChipRow>
             <NavChipRow>
                 {CYRILLIC_LABEL_LETTERS.map((letter) => (
-                    <NavChip key={letter} href={hrefOf(letter)} active={current === letter} disabled={disabled}>
+                    <NavChip key={letter} href={hrefOf(letter)} active={current === letter} disabled={disabled} preventScrollReset>
                         {letter}
                     </NavChip>
                 ))}

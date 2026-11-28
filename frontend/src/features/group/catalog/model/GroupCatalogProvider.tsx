@@ -29,7 +29,7 @@ export function GroupCatalogProvider({children}: {readonly children: ReactNode})
         cities,
         changing,
         show: (next: GroupCatalogFilter) => {
-            void navigate(groupCatalogHref(next));
+            void navigate(groupCatalogHref(next), {preventScrollReset: true});
         },
     }), [filter, changing, entries, countries, cities, navigate]);
 

@@ -29,7 +29,7 @@ export function AuthorCatalogProvider({children}: {readonly children: ReactNode}
         cities,
         changing,
         show: (next: AuthorCatalogFilter) => {
-            void navigate(catalogHref(next));
+            void navigate(catalogHref(next), {preventScrollReset: true});
         },
     }), [filter, changing, entries, countries, cities, navigate]);
 

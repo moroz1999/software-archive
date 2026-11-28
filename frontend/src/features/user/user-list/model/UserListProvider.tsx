@@ -22,7 +22,7 @@ export function UserListProvider({children}: {readonly children: ReactNode}) {
         users,
         changing,
         show: (next: UserListFilter) => {
-            void navigate(userListHref(next));
+            void navigate(userListHref(next), {preventScrollReset: true});
         },
     }), [filter, users, changing, navigate]);
 
