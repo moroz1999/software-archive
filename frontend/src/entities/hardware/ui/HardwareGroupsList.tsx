@@ -1,28 +1,39 @@
+import type {ReactNode} from 'react';
 import {useTranslation} from 'react-i18next';
-import {useSkeleton} from '@/shared/lib/loading';
+import {useLoadingLock, useSkeleton} from '@/shared/lib/loading';
+import {Badge} from '@/shared/ui/badge';
+import {Inline} from '@/shared/ui/inline';
+import {LoadingState} from '@/shared/ui/loading-state';
 import {Panel} from '@/shared/ui/panel';
 import {Skeleton} from '@/shared/ui/skeleton';
-import {Stack} from '@/shared/ui/stack';
-import {Heading, Text, TextLink} from '@/shared/ui/typography';
+import {Table, TableBody, TableCell, TableHead, TableHeaderCell, TableRow} from '@/shared/ui/table';
+import {Text, TextLink} from '@/shared/ui/typography';
 import {hardwareEditPath, hardwareGroupEditPath} from '../config/paths';
 import type {HardwareGroupItem} from '../model/hardware';
 import {useHardwareGroups} from '../model/hardware-context';
 import styles from './HardwareGroupsList.module.css';
 
-/**
- * Every group from the HardwareGroupsProvider around in its order, each with its hardware by name; the group and each
- * item lead to their editing.
- */
+/** The management table keeps hardware in group order and makes missing names visible from any interface language. */
 export function HardwareGroupsList() {
     const query = useHardwareGroups();
     const skeleton = useSkeleton(query);
+    const refreshing = useLoadingLock(query.isRefetching);
 
     if (skeleton || query.isPending) {
         return (
-            <div data-testid="hardware-groups-skeleton">
-                <Stack gap="sm">
-                    {[1, 2, 3, 4, 5, 6].map((row) => <Skeleton key={row} className={styles.row}/>)}
-                </Stack>
+            <div data-testid="hardware-groups-skeleton" aria-hidden="true">
+                <HardwareTable>
+                    <TableBody>
+                        {[1, 2, 3, 4, 5, 6].map((row) => (
+                            <TableRow key={row}>
+                                <TableCell><Skeleton className={styles.cell}/></TableCell>
+                                <TableCell><Skeleton className={styles.cell}/></TableCell>
+                                <TableCell><Skeleton className={styles.cell}/></TableCell>
+                                <TableCell><Skeleton className={styles.cell}/></TableCell>
+                            </TableRow>
+                        ))}
+                    </TableBody>
+                </HardwareTable>
             </div>
         );
     }
@@ -31,32 +42,76 @@ export function HardwareGroupsList() {
         return null;
     }
     return (
-        <Stack gap="lg">
-            {query.data.map((group) => <Group key={group.code} group={group}/>)}
-        </Stack>
+        <LoadingState loading={refreshing}>
+            <HardwareTable>
+                {query.data.map((group) => <GroupRows key={group.code} group={group}/>)}
+            </HardwareTable>
+        </LoadingState>
     );
 }
 
-function Group({group}: {readonly group: HardwareGroupItem}) {
+function HardwareTable({children}: {readonly children: ReactNode}) {
     const {t} = useTranslation();
     return (
-        <section aria-label={group.name}>
-            <Panel>
-                <Stack gap="sm">
-                    <Heading level={2} variant="title">
-                        <TextLink href={hardwareGroupEditPath(group.code)}>{group.name}</TextLink>
-                    </Heading>
-                    {group.hardware.length === 0
-                        ? <Text tone="muted">{t('hardware.emptyGroup')}</Text>
-                        : (
-                            <Stack as="ul" gap="xs">
-                                {group.hardware.map((item) => (
-                                    <li key={item.code}><TextLink href={hardwareEditPath(item.code)}>{item.name}</TextLink></li>
+        <Panel variant="flat" contentBleed>
+            <Table label={t('pages.hardware')}>
+                <TableHead>
+                    <TableRow>
+                        <TableHeaderCell>{t('pages.hardware')}</TableHeaderCell>
+                        <TableHeaderCell>{t('hardware.group')}</TableHeaderCell>
+                        <TableHeaderCell>{t('hardware.platforms')}</TableHeaderCell>
+                        <TableHeaderCell>{t('hardware.translations')}</TableHeaderCell>
+                    </TableRow>
+                </TableHead>
+                {children}
+            </Table>
+        </Panel>
+    );
+}
+
+function GroupRows({group}: {readonly group: HardwareGroupItem}) {
+    const {t, i18n} = useTranslation();
+    const groupLink = <TextLink href={hardwareGroupEditPath(group.code)} tone="muted-link">{group.name}</TextLink>;
+
+    if (group.hardware.length === 0) {
+        return (
+            <TableBody>
+                <TableRow>
+                    <TableCell><Text variant="bodySm" tone="muted">{t('hardware.emptyGroup')}</Text></TableCell>
+                    <TableCell>{groupLink}</TableCell>
+                    <TableCell/>
+                    <TableCell/>
+                </TableRow>
+            </TableBody>
+        );
+    }
+
+    const languageNames = new Intl.DisplayNames(i18n.resolvedLanguage, {type: 'language'});
+    const languageList = new Intl.ListFormat(i18n.resolvedLanguage);
+
+    return (
+        <TableBody>
+            {group.hardware.map((item) => {
+                const incomplete = item.missingLanguages.length > 0;
+                const status = incomplete
+                    ? t('hardware.missingTranslations', {languages: languageList.format(item.missingLanguages.map((code) => languageNames.of(code) ?? code))})
+                    : t('hardware.allTranslations');
+
+                return (
+                    <TableRow key={item.code} tone={incomplete ? 'warning' : 'default'}>
+                        <TableCell><TextLink href={hardwareEditPath(item.code)}>{item.name}</TextLink></TableCell>
+                        <TableCell>{groupLink}</TableCell>
+                        <TableCell>
+                            <Inline as="ul" gap="xs" wrap>
+                                {item.platforms.map((platform) => (
+                                    <li key={platform.code}><Badge variant="secondary">{platform.name}</Badge></li>
                                 ))}
-                            </Stack>
-                        )}
-                </Stack>
-            </Panel>
-        </section>
+                            </Inline>
+                        </TableCell>
+                        <TableCell><Text variant="bodySm" tone={incomplete ? 'strong' : 'muted'}>{status}</Text></TableCell>
+                    </TableRow>
+                );
+            })}
+        </TableBody>
     );
 }

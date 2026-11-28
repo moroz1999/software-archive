@@ -8,6 +8,9 @@
     --table-row-border: var(--border-width-thin) solid var(--border-color);
     --table-cell-padding: var(--space-8) var(--space-12);
 
+    /* A warning row uses the lightest warning surface in the current theme. */
+    --table-warning-background: var(--warning-50);
+
     /* Column names: muted and smaller than the data. */
     --table-header-text: var(--text-light-color);
     --table-header-font-size: var(--font-size-xs);

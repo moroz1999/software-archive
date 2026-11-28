@@ -19,6 +19,10 @@ export interface TableSectionProps {
     readonly children: ReactNode;
 }
 
+interface TableRowProps extends TableSectionProps {
+    readonly tone?: 'default' | 'warning';
+}
+
 export interface TableCellProps {
     readonly children?: ReactNode;
     readonly align?: TableAlign;
@@ -53,8 +57,8 @@ export function TableBody({children}: TableSectionProps) {
     return <tbody>{children}</tbody>;
 }
 
-export function TableRow({children}: TableSectionProps) {
-    return <tr className={styles.row}>{children}</tr>;
+export function TableRow({children, tone = 'default'}: TableRowProps) {
+    return <tr className={classNames(styles.row, tone === 'warning' && styles.warning)}>{children}</tr>;
 }
 
 /** The name of a column; a column that sorts names its button and tells its order. */

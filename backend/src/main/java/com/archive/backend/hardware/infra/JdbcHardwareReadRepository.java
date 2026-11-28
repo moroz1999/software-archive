@@ -6,6 +6,7 @@ import com.archive.backend.hardware.read.HardwareGroupItem;
 import com.archive.backend.hardware.read.HardwareItem;
 import com.archive.backend.hardware.read.HardwareNameSql;
 import com.archive.backend.hardware.read.HardwareReadRepository;
+import com.archive.backend.hardware.read.PlatformItem;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
@@ -66,26 +67,59 @@ public class JdbcHardwareReadRepository implements HardwareReadRepository {
 
     @Override
     public List<HardwareGroupItem> findGroups(String language) {
-        Map<String, String> groups = new LinkedHashMap<>();
-        jdbc.sql("SELECT g.code, " + HardwareNameSql.group("g.code")
-                        + " AS name FROM hardware_group g ORDER BY g.position")
+        return jdbc.sql("""
+                        WITH named_hardware AS (
+                            SELECT hw.code, hw.hardware_group, %s AS name FROM hardware hw
+                        )
+                        SELECT g.code AS group_code, %s AS group_name, h.code, h.name,
+                               ARRAY(SELECT l.code FROM language l
+                                     WHERE NOT EXISTS (SELECT 1 FROM hardware_name n
+                                                       WHERE n.hardware_code = h.code AND n.language = l.code)
+                                     ORDER BY l.code) AS missing_languages,
+                               COALESCE(p.codes, ARRAY[]::text[]) AS platform_codes,
+                               COALESCE(p.names, ARRAY[]::text[]) AS platform_names
+                        FROM hardware_group g
+                        LEFT JOIN named_hardware h ON h.hardware_group = g.code
+                        LEFT JOIN LATERAL (
+                            SELECT array_agg(hp.platform_code ORDER BY hp.platform_code) AS codes,
+                                   array_agg(%s ORDER BY hp.platform_code) AS names
+                            FROM hardware_platform hp WHERE hp.hardware_code = h.code
+                        ) p ON true
+                        ORDER BY g.position, lower(h.name), h.code
+                        """.formatted(
+                                HardwareNameSql.hardware("hw.code"),
+                                HardwareNameSql.group("g.code"),
+                                HardwareNameSql.platform("hp.platform_code")))
                 .param("language", language)
-                .query((rs, row) -> groups.put(rs.getString("code"), rs.getString("name")))
-                .list();
-        Map<String, List<HardwareGroupItem.Entry>> hardware = new HashMap<>();
-        jdbc.sql("""
-                        SELECT h.code, h.name, h.hardware_group
-                        FROM (SELECT hw.code, %s AS name, hw.hardware_group FROM hardware hw) h
-                        ORDER BY lower(h.name), h.code
-                        """.formatted(HardwareNameSql.hardware("hw.code")))
-                .param("language", language)
-                .query((rs, row) -> hardware.computeIfAbsent(rs.getString("hardware_group"), key -> new ArrayList<>())
-                        .add(new HardwareGroupItem.Entry(rs.getString("code"), rs.getString("name"))))
-                .list();
-        return groups.entrySet().stream()
-                .map(group -> new HardwareGroupItem(
-                        group.getKey(), group.getValue(), hardware.getOrDefault(group.getKey(), List.of())))
-                .toList();
+                .query(rs -> {
+                    record Group(String code, String name) {}
+
+                    Map<Group, List<HardwareGroupItem.Entry>> groups = new LinkedHashMap<>();
+                    while (rs.next()) {
+                        Group group = new Group(rs.getString("group_code"), rs.getString("group_name"));
+                        List<HardwareGroupItem.Entry> hardware =
+                                groups.computeIfAbsent(group, key -> new ArrayList<>());
+                        String code = rs.getString("code");
+                        if (code != null) {
+                            String[] platformCodes =
+                                    (String[]) rs.getArray("platform_codes").getArray();
+                            String[] platformNames =
+                                    (String[]) rs.getArray("platform_names").getArray();
+                            List<PlatformItem> platforms = new ArrayList<>(platformCodes.length);
+                            for (int i = 0; i < platformCodes.length; i++) {
+                                platforms.add(new PlatformItem(platformCodes[i], platformNames[i]));
+                            }
+                            List<String> missingLanguages = List.of(
+                                    (String[]) rs.getArray("missing_languages").getArray());
+                            hardware.add(new HardwareGroupItem.Entry(
+                                    code, rs.getString("name"), platforms, missingLanguages));
+                        }
+                    }
+                    return groups.entrySet().stream()
+                            .map(group -> new HardwareGroupItem(
+                                    group.getKey().code(), group.getKey().name(), group.getValue()))
+                            .toList();
+                });
     }
 
     @Override

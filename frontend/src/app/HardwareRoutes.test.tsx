@@ -1,7 +1,7 @@
 import {afterEach, describe, expect, it, vi} from 'vitest';
 import {render, screen, within} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import {createQueryClient} from '@/shared/api';
+import {type components, createQueryClient} from '@/shared/api';
 import {json, noContent, stubGlobalFetch} from '@/shared/lib/test';
 import {App} from './App';
 import {type AppRouter, createAppRouter} from './router';
@@ -9,12 +9,16 @@ import {type AppRouter, createAppRouter} from './router';
 const MEMBER = {id: '00000000-0000-0000-0009-000000000001', name: 'Zed', email: 'zed@example.com', groups: ['member'], abilities: ['add-entries']};
 const ADMIN = {...MEMBER, groups: ['admin', 'member'], abilities: ['add-entries', 'keep-categories']};
 
+const VECTOR = {code: 'vector', name: 'Vector'};
 const GROUPS = [
-    {code: 'computers', name: 'Computers', hardware: [{code: 'vector06c', name: 'Vector-06C'}]},
-    {code: 'storage', name: 'Storage', hardware: [{code: 'floppy', name: 'Floppy disk'}, {code: 'tape', name: 'Tape'}]},
+    {code: 'computers', name: 'Computers', hardware: [{code: 'vector06c', name: 'Vector-06C', platforms: [VECTOR], missingLanguages: []}]},
+    {code: 'storage', name: 'Storage', hardware: [
+        {code: 'floppy', name: 'Floppy disk', platforms: [VECTOR], missingLanguages: []},
+        {code: 'tape', name: 'Tape', platforms: [VECTOR], missingLanguages: []},
+    ]},
     {code: 'dos', name: 'DOS', hardware: []},
-];
-const PLATFORMS = [{code: 'bk', name: 'BK'}, {code: 'vector', name: 'Vector'}];
+] satisfies components['schemas']['HardwareGroupDto'][];
+const PLATFORMS = [{code: 'bk', name: 'BK'}, VECTOR];
 const STORAGE_DETAILS = {code: 'storage', names: {ru: 'Носители', en: 'Storage'}};
 const FLOPPY_DETAILS = {code: 'floppy', names: {ru: 'Дискета', en: 'Floppy disk'}, group: 'storage', platforms: ['vector']};
 
@@ -83,13 +87,12 @@ describe('hardware routes', () => {
             stubApi(ADMIN);
             openAt('/management/hardware');
 
-            await expect(screen.findByRole('link', {name: 'Computers'})).resolves.toHaveAttribute('href', '/management/hardware/groups/computers/edit');
+            const table = within(await screen.findByRole('table', {name: 'Hardware'}));
 
-            expect(screen.getAllByRole('region').map((region) => region.getAttribute('aria-label'))).toStrictEqual(['Computers', 'Storage', 'DOS']);
-            expect(within(screen.getByRole('region', {name: 'Storage'})).getAllByRole('link').map((link) => link.textContent))
-                .toStrictEqual(['Storage', 'Floppy disk', 'Tape']);
-            expect(screen.getByRole('link', {name: 'Vector-06C'})).toHaveAttribute('href', '/management/hardware/vector06c/edit');
-            expect(within(screen.getByRole('region', {name: 'DOS'})).getByText('No hardware in the group yet.')).toBeInTheDocument();
+            expect(table.getAllByRole('row').slice(1).map((row) => within(row).getAllByRole('cell').slice(0, 2).map((cell) => cell.textContent)))
+                .toStrictEqual([['Vector-06C', 'Computers'], ['Floppy disk', 'Storage'], ['Tape', 'Storage'], ['No hardware in the group yet.', 'DOS']]);
+            expect(table.getByRole('link', {name: 'Computers'})).toHaveAttribute('href', '/management/hardware/groups/computers/edit');
+            expect(table.getByRole('link', {name: 'Vector-06C'})).toHaveAttribute('href', '/management/hardware/vector06c/edit');
         });
 
         it('is a section of the management', async () => {

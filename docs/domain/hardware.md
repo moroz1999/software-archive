@@ -12,7 +12,7 @@ A platform holds all models and clones of its family. BK is one platform for eve
 The platforms are the families the archive plans for; their hardware is added only once it is confirmed. For now only the Vector family ([The Vector family](#the-vector-family)) and the BK family ([The BK family](#the-bk-family)) have hardware; every other platform has none yet.
 
 ## Names
-Every platform and every item of hardware is named in English and in Russian. Visitors see the name in their interface language, or the Russian one when there is none in it, and lists follow that name. In Russian the MSX platform is called «Ямаха КУВТ».
+Platforms and hardware have a Russian name and can also have names in the other site languages. Visitors see the name in their interface language, or the Russian one when there is none in it, and lists follow that name. In Russian the MSX platform is called «Ямаха КУВТ».
 
 ## The RK family
 Radio-86RK, Mikrosha, Apogey and Partner are one platform, RK-compatible, for finding things in the archive, and different machines for running them.
@@ -53,6 +53,7 @@ Hardware is shown grouped by its group, the groups in their order.
 
 ## Keeping the reference book
 Administrators add, edit and delete groups and hardware.
+- The hardware list shows every item's platforms. It highlights items whose names are missing in any site language so administrators can find and fill in the gaps from any interface language.
 - A code is lower-case Latin letters and digits, words joined by a hyphen. It is given once, when the group or the item is added, and never changes: links and the search know things by it. Two groups, or two items, never share a code.
 - A name is given in Russian at least, in any other language of the site besides, at most 255 characters each.
 - A new group goes to the end of the order.

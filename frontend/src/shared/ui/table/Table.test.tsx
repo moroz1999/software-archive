@@ -35,6 +35,20 @@ describe(Table, () => {
         expect(screen.getByRole('columnheader', {name: 'Title'})).toHaveAttribute('aria-sort', 'ascending');
     });
 
+    it('highlights only the rows marked with a warning', () => {
+        render(
+            <Table label="Releases">
+                <TableBody>
+                    <TableRow tone="warning"><TableCell>Missing a translation</TableCell></TableRow>
+                    <TableRow><TableCell>Complete</TableCell></TableRow>
+                </TableBody>
+            </Table>,
+        );
+
+        expect(screen.getByRole('row', {name: 'Missing a translation'})).toHaveClass('warning');
+        expect(screen.getByRole('row', {name: 'Complete'})).not.toHaveClass('warning');
+    });
+
     it('tells a sortable column not sorted now', () => {
         render(
             <Table label="Releases">

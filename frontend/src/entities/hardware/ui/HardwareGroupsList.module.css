@@ -1,4 +1,4 @@
-.row {
-    width: var(--hardware-groups-list-row-width);
-    height: var(--hardware-groups-list-row-height);
+.cell {
+    width: var(--hardware-groups-list-cell-width);
+    height: var(--hardware-groups-list-cell-height);
 }

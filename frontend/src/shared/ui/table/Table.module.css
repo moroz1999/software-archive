@@ -19,6 +19,10 @@
     border-bottom: var(--table-row-border);
 }
 
+.warning {
+    background-color: var(--table-warning-background);
+}
+
 .header,
 .cell {
     padding: var(--table-cell-padding);

@@ -13579,11 +13579,23 @@
           "code" : {
             "type" : "string"
           },
+          "missingLanguages" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
           "name" : {
             "type" : "string"
+          },
+          "platforms" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PlatformDto"
+            }
           }
         },
-        "required" : [ "code", "name" ]
+        "required" : [ "code", "missingLanguages", "name", "platforms" ]
       },
       "HardwareGroupRequestDto" : {
         "type" : "object",

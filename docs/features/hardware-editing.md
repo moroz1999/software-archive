@@ -6,7 +6,7 @@ Keeping the hardware reference book and its groups from the management ([domain/
 
 | Page | Path | Content |
 |---|---|---|
-| Hardware | `/management/hardware` | "Add hardware" and "Add group" next to the title; the management tabs; every group in its order as a panel, its name leading to its editing, its hardware by name under it, each leading to its editing; "No hardware in the group yet." for an empty one |
+| Hardware | `/management/hardware` | Management tabs, add actions and a table in group order. Hardware and group names link to editing. Empty groups have their own row. Each item shows its platforms and missing name translations. |
 | Add group, Add hardware | `/management/hardware/groups/new`, `/management/hardware/new` | Management tabs and an empty form; Cancel and the submit button both return to the list |
 | Edit group, Edit hardware | `/management/hardware/groups/{code}/edit`, `/management/hardware/{code}/edit` | Management tabs; "Delete" next to the title; the form with Cancel and "Save" back to the list; the list after deleting |
 
@@ -28,11 +28,11 @@ Keeping the hardware reference book and its groups from the management ([domain/
 
 ## REST
 
-Names are by language code, the Russian one always there; a name and a group name in a list are in the language of `Accept-Language`, else in Russian. Every change is for administrators only: `401`/`403` for anyone else.
+Names in lists follow `Accept-Language` with a Russian fallback. Missing translations are based on the names recorded in each site language. Every change is for administrators only: `401`/`403` for anyone else.
 
 | Call | Answer | Errors |
 |---|---|---|
-| `GET /api/hardware-groups` | `200`, `[{code, name, hardware: [{code, name}]}]`, groups in their order, hardware by name | |
+| `GET /api/hardware-groups` | `200`, groups in their order, hardware by name. Each item includes its platforms and the language codes of its missing translations. | |
 | `GET /api/hardware-groups/{code}` | `200`, `{code, names}` | `404 hardware.group-not-found` |
 | `POST /api/hardware-groups` `{code, names}` | `201`, `Location`, `{code}`; the group goes to the end of the order | `400 hardware.group-code-invalid`, `400 hardware.name-required` (a blank name is none), `400 hardware.name-too-long`, `400 language.unknown`; `409 hardware.group-code-taken` (field `code`) |
 | `PUT /api/hardware-groups/{code}` `{names}` | `204` | The `400` errors of `POST`; `404` |

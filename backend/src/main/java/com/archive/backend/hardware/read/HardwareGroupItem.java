@@ -10,5 +10,11 @@ public record HardwareGroupItem(String code, String name, List<Entry> hardware) 
     }
 
     /** An item of hardware in the group. */
-    public record Entry(String code, String name) {}
+    public record Entry(String code, String name, List<PlatformItem> platforms, List<String> missingLanguages) {
+
+        public Entry {
+            platforms = List.copyOf(platforms);
+            missingLanguages = List.copyOf(missingLanguages);
+        }
+    }
 }

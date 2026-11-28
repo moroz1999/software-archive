@@ -185,6 +185,29 @@ class HardwareEditingIT {
     // Hardware
 
     @Test
+    void listsAllPlatformsAndTheMissingTranslationsOfEachItem() throws Exception {
+        send(post("/api/hardware"), ADMIN, """
+                        {"code": "ay-turbo", "names": {"ru": "Турбо-AY"}, "group": "sound",
+                         "platforms": ["vector", "specialist"]}
+                        """).andExpect(status().isCreated());
+
+        String turbo = "$[*].hardware[?(@.code == 'ay-turbo')]";
+        String floppy = "$[*].hardware[?(@.code == 'floppy')]";
+        mvc.perform(get("/api/hardware-groups").header("Accept-Language", "ru"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath(turbo + ".missingLanguages[*]").value(contains("en")))
+                .andExpect(jsonPath(turbo + ".platforms[*].code").value(containsInAnyOrder("specialist", "vector")))
+                .andExpect(jsonPath(turbo + ".platforms[*].name").value(containsInAnyOrder("Специалист", "Вектор")))
+                .andExpect(jsonPath(floppy + ".missingLanguages").value(contains(empty())))
+                .andExpect(jsonPath(floppy + ".platforms[*].code").value(contains("vector")));
+        mvc.perform(get("/api/hardware-groups").header("Accept-Language", "en"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath(turbo + ".name").value(contains("Турбо-AY")))
+                .andExpect(jsonPath(turbo + ".missingLanguages[*]").value(contains("en")))
+                .andExpect(jsonPath(turbo + ".platforms[*].name").value(containsInAnyOrder("Specialist", "Vector")));
+    }
+
+    @Test
     void addsHardwareToAGroupAndPlatforms() throws Exception {
         send(post("/api/hardware"), ADMIN, """
                         {"code": "ay-turbo", "names": {"ru": "Турбо-AY", "en": "Turbo AY"}, "group": "sound",
