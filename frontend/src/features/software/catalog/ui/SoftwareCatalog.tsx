@@ -175,12 +175,25 @@ function Filters() {
     );
 }
 
-function toItem(node: CategoryNode, hrefOf: (node: CategoryNode | null) => string, current: string | null, changing: boolean): TreeItem {
+interface CategoryRows {
+    readonly hrefOf: (node: CategoryNode | null) => string;
+    readonly current: string | null;
+    readonly changing: boolean;
+    /** The software of each category in the result, by its id; a category missing has none. */
+    readonly counts: ReadonlyMap<string, number>;
+}
+
+function toItem(node: CategoryNode, rows: CategoryRows): TreeItem {
     return {
         id: node.id,
         name: node.title,
-        content: <CategoryLink href={hrefOf(node)} current={node.id === current} changing={changing}>{node.title}</CategoryLink>,
-        children: node.children.map((child) => toItem(child, hrefOf, current, changing)),
+        content: (
+            <Inline as="span" gap="xs" align="baseline">
+                <CategoryLink href={rows.hrefOf(node)} current={node.id === rows.current} changing={rows.changing}>{node.title}</CategoryLink>
+                <Text as="span" variant="caption" tone="muted">{rows.counts.get(node.id) ?? 0}</Text>
+            </Inline>
+        ),
+        children: node.children.map((child) => toItem(child, rows)),
     };
 }
 
@@ -193,23 +206,25 @@ function CategoryLink({href, current, changing, children}: {readonly href: strin
 
 /**
  * The way through the catalog: the whole category tree, folded but for the path to the current category. A category
- * keeps the keyword and the filters and starts from the first page; nothing is counted.
+ * keeps the keyword and the filters and starts from the first page. Beside it, dimmed, the software it would show by
+ * them, its subtree included.
  */
 function Categories() {
     const {t} = useTranslation();
-    const {filter, categories, changing} = useSoftwareCatalog();
+    const {filter, categories, catalog, changing} = useSoftwareCatalog();
     const tree = categories.data;
     if (tree === undefined) {
         return null;
     }
     const hrefOf = (node: CategoryNode | null) => catalogHref({...filter, category: node?.id ?? null, page: 0});
     const path = filter.category === null ? [] : branchTo(tree, filter.category).map((node) => node.id);
+    const counts = new Map((catalog.data?.facets.categories ?? []).map(({value, count}) => [value, count]));
     return (
         <nav aria-label={t('navigation.categories')}>
             <Stack gap="sm">
                 <CategoryLink href={hrefOf(null)} current={filter.category === null} changing={changing}>{t('filters.allCategories')}</CategoryLink>
                 <Tree
-                    items={tree.map((node) => toItem(node, hrefOf, filter.category, changing))}
+                    items={tree.map((node) => toItem(node, {hrefOf, current: filter.category, changing, counts}))}
                     ariaLabel={t('navigation.categories')}
                     expandLabel={(name) => t('category.expand', {name})}
                     collapseLabel={(name) => t('category.collapse', {name})}

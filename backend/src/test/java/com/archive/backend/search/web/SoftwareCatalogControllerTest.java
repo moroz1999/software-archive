@@ -76,7 +76,8 @@ class SoftwareCatalogControllerTest {
                                         List.of(new IdCount(FINLAND, 7)),
                                         List.of(new IdCount(HELSINKI, 4)),
                                         List.of(new CodeCount("vector", 40), new CodeCount("bk", 1)),
-                                        List.of(new CodeCount("ay8910", 12)))),
+                                        List.of(new CodeCount("ay8910", 12)),
+                                        List.of(new IdCount(GAMES, 25)))),
                         List.of(new HardwareCount("ay8910", "AY-3-8910", "sound", "Sound", 12))));
     }
 
@@ -95,7 +96,7 @@ class SoftwareCatalogControllerTest {
     }
 
     @Test
-    void answersThePageWithTheValuesOfTheYearAndCountryFilters() throws Exception {
+    void answersThePageWithTheValuesOfTheYearAndCountryFiltersAndTheCountsOfTheCategories() throws Exception {
         mvc.perform(get("/api/software"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.content[0].id").value(ELITE.toString()))
@@ -108,7 +109,8 @@ class SoftwareCatalogControllerTest {
                 .andExpect(jsonPath("$.facets.years[0].value").value(1987))
                 .andExpect(jsonPath("$.facets.years[0].count").value(30))
                 .andExpect(jsonPath("$.facets.years[1].value").value(1989))
-                .andExpect(jsonPath("$.facets.categories").doesNotExist())
+                .andExpect(jsonPath("$.facets.categories[0].value").value(GAMES.toString()))
+                .andExpect(jsonPath("$.facets.categories[0].count").value(25))
                 .andExpect(jsonPath("$.facets.countries[0].value").value(FINLAND.toString()))
                 .andExpect(jsonPath("$.facets.countries[0].count").value(7));
     }

@@ -16586,6 +16586,12 @@
       "SoftwareCatalogFacetsDto" : {
         "type" : "object",
         "properties" : {
+          "categories" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/FacetValueDtoString"
+            }
+          },
           "cities" : {
             "type" : "array",
             "items" : {
@@ -16617,7 +16623,7 @@
             }
           }
         },
-        "required" : [ "cities", "countries", "hardware", "platforms", "years" ]
+        "required" : [ "categories", "cities", "countries", "hardware", "platforms", "years" ]
       },
       "SoftwareCatalogItemDto" : {
         "type" : "object",

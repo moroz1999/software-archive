@@ -41,6 +41,8 @@ const FACETS = {
     cities: [{value: HELSINKI, count: 2}, {value: STOCKHOLM, count: 1}],
     platforms: [{value: 'bk', count: 1}, {value: 'msx', count: 3}],
     hardware: [{value: 'vector06c', name: 'Vector-06C', group: 'computers', groupName: 'Computers', count: 2}, {value: 'ay8910', name: 'AY-3-8910', group: 'sound', groupName: 'Sound', count: 1}],
+    // Demoscene has no software in the result, so it is not counted.
+    categories: [{value: GAMES, count: 3}, {value: ACTION, count: 2}, {value: SHOOTERS, count: 1}, {value: PUZZLE, count: 1}],
 };
 const FINNISH_CITIES = [{id: ESPOO, name: 'Espoo'}, {id: HELSINKI, name: 'Helsinki'}];
 
@@ -82,6 +84,12 @@ function openCatalog(path = '/software', Card: SoftwareCardComponent = CardLayou
 async function cardTitles(): Promise<string[]> {
     await screen.findAllByRole('article');
     return screen.getAllByRole('article').map((card) => within(card).getByRole('heading').textContent);
+}
+
+
+/** The count shown in the row of a category, beside its link. */
+function countBeside(link: HTMLElement): string | undefined {
+    return link.parentElement?.textContent.slice(link.textContent.length);
 }
 
 
@@ -294,7 +302,7 @@ describe(SoftwareCatalog, () => {
         expect(screen.getByRole('button', {name: 'Hardware'})).toBeInTheDocument();
     });
 
-    it('offers the whole category tree to go through, folded, without counts', async () => {
+    it('offers the whole category tree to go through, folded', async () => {
         stubFetchRoutes(routes({[ALL]: catalog([ELITE])}));
 
         openCatalog();
@@ -306,6 +314,19 @@ describe(SoftwareCatalog, () => {
         expect(categories.getByRole('link', {name: 'Games'})).toHaveAttribute('href', `/software/category/${GAMES}`);
         expect(categories.getByRole('link', {name: 'Demoscene'})).toBeInTheDocument();
         expect(categories.queryByRole('link', {name: 'Action'})).not.toBeInTheDocument();
+    });
+
+    it('shows beside every category the count of its software in the result, 0 where it has none', async () => {
+        stubFetchRoutes(routes({[ALL]: catalog([ELITE])}));
+        openCatalog();
+        const categories = within(await screen.findByRole('navigation', {name: 'Categories'}));
+
+        await userEvent.click(await categories.findByRole('button', {name: 'Expand Games'}));
+
+        expect(countBeside(categories.getByRole('link', {name: 'Games'}))).toBe('3');
+        expect(countBeside(categories.getByRole('link', {name: 'Action'}))).toBe('2');
+        expect(countBeside(categories.getByRole('link', {name: 'Puzzle'}))).toBe('1');
+        expect(countBeside(categories.getByRole('link', {name: 'Demoscene'}))).toBe('0');
     });
 
     it('unfolds a category to its subcategories', async () => {
@@ -373,7 +394,7 @@ describe(SoftwareCatalog, () => {
     });
 
     it('says when nothing is found', async () => {
-        stubFetchRoutes(routes({[`${ALL}&q=zzz`]: catalog([], {facets: {years: [], countries: [], cities: [], platforms: [], hardware: []}})}));
+        stubFetchRoutes(routes({[`${ALL}&q=zzz`]: catalog([], {facets: {years: [], countries: [], cities: [], platforms: [], hardware: [], categories: []}})}));
 
         openCatalog('/software?q=zzz');
 

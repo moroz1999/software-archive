@@ -32,7 +32,8 @@ import org.typesense.model.MultiSearchSearchesParameter;
 
 /**
  * The software catalog of a category in one {@code multi_search}: the page with the values of the filters not chosen,
- * and for each chosen filter a search of its values alone, without its own condition (docs/features/search.md#reads).
+ * and for each chosen filter, the current category among them, a search of its values alone, without its own condition
+ * (docs/features/search.md#reads).
  */
 @Repository
 @RequiredArgsConstructor
@@ -84,6 +85,9 @@ public class TypesenseSoftwareCatalog implements SoftwareCatalog {
     /** Every filter of the catalog with the condition the filter chose for it. */
     private static List<Facet> facets(SoftwareCatalogFilter filter) {
         List<Facet> facets = new ArrayList<>();
+        // The category is where the catalog is: every count keeps it but the counts of the categories, which offer the
+        // whole tree by the keyword and the filters.
+        facets.add(new Facet("categories", equal("categories", filter.category())));
         facets.add(new Facet("year", filter.year() == null ? null : "year:=" + filter.year()));
         facets.add(new Facet("countries", equal("countries", filter.country())));
         facets.add(new Facet("cities", equal("cities", filter.city())));
@@ -170,7 +174,8 @@ public class TypesenseSoftwareCatalog implements SoftwareCatalog {
                         values(counts, facets, "countries", TypesenseSoftwareCatalog::id),
                         values(counts, facets, "cities", TypesenseSoftwareCatalog::id),
                         values(counts, facets, "platform", TypesenseSoftwareCatalog::code),
-                        hardware));
+                        hardware,
+                        values(counts, facets, "categories", TypesenseSoftwareCatalog::id)));
     }
 
     private static IdCount id(Value value) {
@@ -201,11 +206,6 @@ public class TypesenseSoftwareCatalog implements SoftwareCatalog {
         String platform = equal("platform", filter.platform());
         if (platform != null) {
             conditions.add(platform);
-        }
-        // The category is where the catalog is, not a filter: every search keeps it.
-        String category = equal("categories", filter.category());
-        if (category != null) {
-            conditions.add(category);
         }
         for (Facet facet : facets) {
             if (!facet.equals(without) && facet.condition() != null) {

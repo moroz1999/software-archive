@@ -7,4 +7,5 @@ public record SoftwareCatalogFacetsDto(
         List<FacetValueDto<String>> countries,
         List<FacetValueDto<String>> cities,
         List<FacetValueDto<String>> platforms,
-        List<HardwareFacetValueDto> hardware) {}
+        List<HardwareFacetValueDto> hardware,
+        List<FacetValueDto<String>> categories) {}

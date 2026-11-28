@@ -77,7 +77,8 @@ public interface SoftwareCatalogWebMapper {
                         answer.hardware().stream()
                                 .map(h -> new HardwareFacetValueDto(
                                         h.code(), h.name(), h.group(), h.groupName(), h.count()))
-                                .toList()));
+                                .toList(),
+                        ids(catalog.facets().categories())));
     }
 
     private static FacetValueDto<Integer> toValue(YearCount year) {

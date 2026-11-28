@@ -24,7 +24,7 @@ The software page ("Software" in the main menu, [main-menu.md](main-menu.md)) is
 ## Categories
 
 The way through the catalog, not a filter ([domain/search.md](../domain/search.md#software-catalog)):
-- "All categories", then the whole category tree, folded but for the path to the current category, which is unfolded and marked as current; a chevron unfolds or folds a category with subcategories. Categories without software are offered too; nothing is counted.
+- "All categories", then the whole category tree, folded but for the path to the current category, which is unfolded and marked as current; a chevron unfolds or folds a category with subcategories. Beside each category, dimmed, the count of its software by the keyword and the filters, its subtree included; a category without any shows 0.
 - A category leads to its first page, keeping the keyword and the filters. While another filter or page loads for more than 100 ms, the categories are shown but lead nowhere.
 
 ## Card
@@ -47,5 +47,5 @@ The way through the catalog, not a filter ([domain/search.md](../domain/search.m
 `GET /api/software?q={keyword}&platform={code}&year={year}&category={categoryId}&country={countryId}&city={cityId}&platforms={codes}&hardware={codes}&order={title|rating}&page={n}&size={size}` — every parameter optional, the order by title without one; a blank keyword is none; `platforms` and `hardware` are codes joined by commas; 30 software a page unless `size` is given. Hardware is named in the language of `Accept-Language`.
 
 - `content` — the page of software (`id`, `title`, `releaseDate` as a year (`1987`), an ISO day or `null`, `screenshots` of the card as `[{id, url}]`, `madeBy` — the names of who made it, in their order; `rating` and `votesAmount`, 0 and 0 for software nobody voted on); `page` — `size`, `number`, `totalElements`, `totalPages`.
-- `facets` — `years`, `countries`, `cities`, `platforms`: the values of each filter, `{value, count}`; `hardware`: `{value, name, group, groupName, count}`, by the order of the groups then by name, a group shown under its `groupName`, a chosen code no software has any more with count 0. Each is counted over the whole result in the category. The values of a chosen filter are counted without its own condition. Categories are not counted.
+- `facets` — `years`, `countries`, `cities`, `platforms`: the values of each filter, `{value, count}`; `hardware`: `{value, name, group, groupName, count}`, by the order of the groups then by name, a group shown under its `groupName`, a chosen code no software has any more with count 0. Each is counted over the whole result in the category. The values of a chosen filter are counted without its own condition. `categories` — `{value, count}` of every category with software in the result, counted with its subtree over the whole tree, without the condition of the current category.
 - 400 for an unknown order (`catalog.order-invalid`), an invalid platform code (`platform.code-invalid`), an invalid hardware code (`hardware.code-invalid`), or a year, category, country or city that is not a number or an id.

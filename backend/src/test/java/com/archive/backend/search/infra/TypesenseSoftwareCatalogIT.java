@@ -381,6 +381,29 @@ class TypesenseSoftwareCatalogIT {
     }
 
     @Test
+    void countsEveryCategoryWithItsWholeSubtreeOverTheWholeResult() {
+        SoftwareCatalogPage page = catalog.find(vector(), PageRequest.of(0, 1));
+
+        assertThat(page.facets().categories())
+                .containsExactlyInAnyOrder(
+                        new IdCount(GAMES, 3),
+                        new IdCount(ACTION, 2),
+                        new IdCount(SHOOTERS, 1),
+                        new IdCount(PUZZLE, 1),
+                        new IdCount(DEMOSCENE, 1));
+    }
+
+    @Test
+    void countsTheCategoriesOutsideTheCurrentOneWithTheKeywordAndTheFilters() {
+        SoftwareCatalogPage page = find(new SoftwareCatalogFilter(null, "vector", 1987, PUZZLE, null));
+
+        assertThat(titles(page)).isEmpty();
+        assertThat(page.facets().categories())
+                .containsExactlyInAnyOrder(new IdCount(GAMES, 2), new IdCount(ACTION, 2), new IdCount(SHOOTERS, 1));
+        assertThat(page.facets().years()).containsExactly(new YearCount(1989, 1));
+    }
+
+    @Test
     void failsWhileTypesenseIsDown() {
         TypesenseProbe probe = new TypesenseProbe(typesense);
         probe.freeze();

@@ -15,7 +15,7 @@ How visitors find software, people and groups by a word, and narrow the software
 - With no match at all, the visitor is told nothing was found.
 
 ## Software catalog
-The software list is the catalog of software. Visitors go through it by the categories: the catalog of a category holds the software in it and in its whole subtree ([categories.md](categories.md)); the whole tree is offered, without counts. A category is where the catalog is, not a filter: the word and the filters keep it, and going to another category keeps them.
+The software list is the catalog of software. Visitors go through it by the categories: the catalog of a category holds the software in it and in its whole subtree ([categories.md](categories.md)); the whole tree is offered, each category with the count of the software it would show by the word and the filters chosen, its subtree included; a category with none shows 0. The counts are dimmed, so they stay out of the way of the titles. A category is where the catalog is, not a filter: the word and the filters keep it, and going to another category keeps them.
 
 Within a category the catalog is narrowed by a word and by filters:
 - **year** — the year of the software's release date; software with an unknown date has none;
