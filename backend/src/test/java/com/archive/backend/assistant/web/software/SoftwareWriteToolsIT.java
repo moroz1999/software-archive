@@ -19,6 +19,7 @@ import com.archive.backend.shared.domain.error.NotFoundException;
 import com.archive.backend.software.domain.LineageKind;
 import com.archive.backend.software.domain.LineageReliability;
 import com.archive.backend.software.domain.LineageRework;
+import com.archive.backend.software.domain.LineageSource;
 import com.archive.backend.software.domain.Software;
 import com.archive.backend.software.domain.SoftwareId;
 import com.archive.backend.software.domain.SoftwareLineage;
@@ -131,6 +132,75 @@ class SoftwareWriteToolsIT {
 
         assertThat(softwareRepository.findById(new SoftwareId(id)).orElseThrow().getLineage())
                 .isEqualTo(port);
+    }
+
+    @Test
+    void addsSoftwareWithTheLineageGiven() {
+        String port = elite().replace("\"preservation\"", """
+                "lineage": {"kind": "port", "reliability": "reliable", "rework": ["new-levels-added"],
+                 "source": "Elite (Acornsoft, 1984), BBC Micro"}, "preservation\"""");
+
+        UUID id = calls.write("create_software", port, MEMBER).uuid();
+
+        assertThat(lineage(id))
+                .isEqualTo(new SoftwareLineage(
+                        LineageKind.PORT,
+                        LineageReliability.RELIABLE,
+                        Set.of(LineageRework.NEW_LEVELS_ADDED),
+                        new LineageSource("Elite (Acornsoft, 1984), BBC Micro")));
+    }
+
+    @Test
+    void replacesTheLineageOfTheSoftwareWithTheOneGiven() {
+        UUID id = calls.write("create_software", elite(), MEMBER).uuid();
+        calls.write("update_software", """
+                {"id": "%s", "lineage": {"kind": "port", "reliability": "reliable"}}
+                """.formatted(id), MEMBER);
+
+        calls.write("update_software", """
+                {"id": "%s", "lineage": {"kind": "remake", "source": "Elite, BBC Micro"}}
+                """.formatted(id), MEMBER);
+
+        assertThat(lineage(id))
+                .isEqualTo(
+                        new SoftwareLineage(LineageKind.REMAKE, null, Set.of(), new LineageSource("Elite, BBC Micro")));
+    }
+
+    @Test
+    void makesTheLineageUnknownWhenGivenWithoutAnyPart() {
+        UUID id = calls.write("create_software", elite(), MEMBER).uuid();
+        calls.write("update_software", """
+                {"id": "%s", "lineage": {"kind": "port"}}
+                """.formatted(id), MEMBER);
+
+        calls.write("update_software", "{\"id\": \"%s\", \"lineage\": {}}".formatted(id), MEMBER);
+
+        assertThat(lineage(id)).isEqualTo(SoftwareLineage.UNKNOWN);
+    }
+
+    @Test
+    void refusesAReworkWithoutAKindBeforeChangingTheSoftware() {
+        UUID id = calls.write("create_software", elite(), MEMBER).uuid();
+
+        assertThatThrownBy(() -> calls.write("update_software", """
+                        {"id": "%s", "title": "Elite Plus", "lineage": {"rework": ["new-levels-added"]}}
+                        """.formatted(id), MEMBER))
+                .isInstanceOfSatisfying(
+                        BusinessException.class, e -> assertThat(e.code()).isEqualTo("software.lineage-kind-required"));
+        assertThat(software(id).read("$.software.title", String.class)).isEqualTo("Elite");
+    }
+
+    @Test
+    void refusesAnOriginalLongerThanTheArchiveKeepsBeforeChangingTheSoftware() {
+        UUID id = calls.write("create_software", elite(), MEMBER).uuid();
+
+        assertThatThrownBy(() -> calls.write("update_software", """
+                        {"id": "%s", "title": "Elite Plus", "lineage": {"kind": "port", "source": "%s"}}
+                        """.formatted(id, "x".repeat(256)), MEMBER))
+                .isInstanceOfSatisfying(
+                        BusinessException.class,
+                        e -> assertThat(e.code()).isEqualTo("software.lineage-source-invalid"));
+        assertThat(software(id).read("$.software.title", String.class)).isEqualTo("Elite");
     }
 
     @Test
@@ -318,6 +388,10 @@ class SoftwareWriteToolsIT {
                 SELECT s.title FROM software_links l JOIN software s ON s.id = l.software_id
                 WHERE l.type = 'homepage' AND l.url = ?
                 """, String.class, url);
+    }
+
+    private SoftwareLineage lineage(UUID id) {
+        return softwareRepository.findById(new SoftwareId(id)).orElseThrow().getLineage();
     }
 
     private static String elite() {

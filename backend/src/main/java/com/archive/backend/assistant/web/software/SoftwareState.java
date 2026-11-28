@@ -5,7 +5,7 @@ import java.util.List;
 import java.util.UUID;
 import org.jspecify.annotations.Nullable;
 
-/** Software as it is, in the names of the arguments of its tools, with its lineage, which no tool sets yet. */
+/** Software as it is, in the names of the arguments of its tools, with its lineage. */
 public record SoftwareState(
         String title,
         @Nullable String description,

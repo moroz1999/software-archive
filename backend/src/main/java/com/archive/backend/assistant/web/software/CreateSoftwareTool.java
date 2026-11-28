@@ -80,7 +80,9 @@ public class CreateSoftwareTool implements WriteTool<CreateSoftwareArguments> {
                 a.hardware(),
                 a.categoryIds(),
                 SoftwareForms.credits(a.credits()),
-                a.preservation());
+                a.preservation(),
+                null,
+                a.lineage() == null ? null : a.lineage().toDto());
         UUID id = handler.handle(mapper.toCreate(context.actor(), request, SoftwareUrl.ofNullable(a.sourceUrl())))
                 .value();
         return Written.of(id);

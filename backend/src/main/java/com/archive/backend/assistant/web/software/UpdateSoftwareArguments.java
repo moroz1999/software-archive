@@ -16,4 +16,5 @@ public record UpdateSoftwareArguments(
         @Nullable List<String> hardware,
         @Nullable List<UUID> categoryIds,
         @Nullable List<CreditArguments> credits,
-        @Nullable String preservation) {}
+        @Nullable String preservation,
+        @Nullable LineageArguments lineage) {}

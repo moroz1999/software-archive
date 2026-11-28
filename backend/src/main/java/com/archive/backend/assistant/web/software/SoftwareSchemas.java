@@ -40,8 +40,9 @@ final class SoftwareSchemas {
             "categoryIds": {"type": ["array", "null"], "items": {"type": "string", "format": "uuid"},\
              "description": "The categories it is in, of list_categories; given, they replace them."},
             "credits": %s,
-            "preservation": %s
-            """.formatted(DATE, CreditArguments.SCHEMA, PRESERVATION);
+            "preservation": %s,
+            "lineage": %s
+            """.formatted(DATE, CreditArguments.SCHEMA, PRESERVATION, LineageArguments.SCHEMA);
 
     /** The fields of a release besides its type, which a create does not require either: original by default. */
     static final String RELEASE = """

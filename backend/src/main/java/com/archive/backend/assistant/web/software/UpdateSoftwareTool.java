@@ -84,7 +84,7 @@ public class UpdateSoftwareTool implements WriteTool<UpdateSoftwareArguments> {
                 Changes.given(SoftwareForms.credits(a.credits()), SoftwareForms.currentCredits(current.credits())),
                 Changes.given(a.preservation(), current.preservation()),
                 null,
-                current.lineage());
+                a.lineage() == null ? current.lineage() : a.lineage().toDto());
         handler.handle(mapper.toUpdate(context.actor(), a.id(), request, SoftwareUrl.ofNullable(a.sourceUrl())));
         return Written.of(a.id());
     }

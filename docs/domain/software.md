@@ -27,7 +27,7 @@ Where the work comes from: an original, or a port, a remake or a sequel of anoth
 - The reliability and the nature of the rework tell of the kind, so they are given only together with a kind; the original may be given without one.
 - The author of the original is credited apart from the lineage, by the role original author ([Credits](#credits)).
 - The page of the software shows its lineage in its details: "Lineage: Port with changes (reliable); graphics and sound changed", and under it the original. Unknown parts are left out, and the whole lineage while it is unknown.
-- It is edited in the form of the software, by whoever may change the software. An import fills it only while it is unknown ([imports.md](imports.md#software)).
+- It is edited in the form of the software, by whoever may change the software, and the AI assistant proposes it in its plans from what its source tells, a known one too, never guessing one the source does not tell. An import fills it only while it is unknown ([imports.md](imports.md#software)).
 
 ## Compilations
 
