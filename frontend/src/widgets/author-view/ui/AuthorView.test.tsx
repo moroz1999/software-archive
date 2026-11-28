@@ -30,7 +30,9 @@ const RELEASES_URL = `/api/authors/${ID}/releases`;
 const NO_RELEASES: readonly [string, () => Response] = [RELEASES_URL, json([])];
 /** A public visitor reads the page. */
 const ME: readonly [string, () => Response] = ['/api/auth/me', noContent()];
-const NO_SOFTWARE = new Map([ME, [SOFTWARE_URL, json([])], NO_RELEASES]);
+/** The discussion of the author, empty, asked by every view of it. */
+const NO_COMMENTS: readonly [string, () => Response] = [`/api/authors/${ID}/comments`, json([])];
+const NO_SOFTWARE = new Map([NO_COMMENTS, ME, [SOFTWARE_URL, json([])], NO_RELEASES]);
 const RELEASE_SOFTWARE = '00000000-0000-0000-0001-000000000031';
 const RELEASE = '00000000-0000-0000-0007-000000000031';
 const ELITE = '00000000-0000-0000-0001-000000000001';
@@ -75,7 +77,7 @@ describe(AuthorView, () => {
 
 
     it('lists the releases the author is credited on as cards with their roles', async () => {
-        stubFetchAround(new Map([ME, [SOFTWARE_URL, json([])], [RELEASES_URL, json([
+        stubFetchAround(new Map([NO_COMMENTS, ME, [SOFTWARE_URL, json([])], [RELEASES_URL, json([
             {
                 id: RELEASE, softwareId: RELEASE_SOFTWARE, softwareTitle: 'Elite', title: 'Elite AY', version: '1.1', type: 'adaptation',
                 releaseDate: '1987', screenshots: [], credits: [{as: 'Axe', roles: ['music', 'unknown']}],
@@ -104,7 +106,7 @@ describe(AuthorView, () => {
     });
 
     it('lists the software the author is credited on as cards with their roles and the other labels they used', async () => {
-        stubFetchAround(new Map([ME, NO_RELEASES, [SOFTWARE_URL, json([
+        stubFetchAround(new Map([NO_COMMENTS, ME, NO_RELEASES, [SOFTWARE_URL, json([
             {id: ELITE, title: 'Elite', releaseDate: '1985', screenshots: [], madeBy: ['Zed'], credits: [
                 {as: null, roles: ['code']},
                 {as: 'Axe', roles: ['music', 'unknown']},
@@ -123,7 +125,7 @@ describe(AuthorView, () => {
     });
 
     it('shows the rating on the cards of the software, to vote on there', async () => {
-        stubFetchAround(new Map([ME, NO_RELEASES, [SOFTWARE_URL, json([
+        stubFetchAround(new Map([NO_COMMENTS, ME, NO_RELEASES, [SOFTWARE_URL, json([
             {id: ELITE, title: 'Elite', releaseDate: '1985', screenshots: [], madeBy: [], credits: [{as: null, roles: ['code']}], rating: 4.0769, votesAmount: 3},
             {id: TETRIS, title: 'Tetris', releaseDate: null, screenshots: [], madeBy: [], credits: [{as: null, roles: ['code']}], rating: 0, votesAmount: 0},
         ])]]), json(ZED));
@@ -255,5 +257,17 @@ describe(AuthorView, () => {
         renderView();
 
         await expect(screen.findByText('Added on 4 March 2026')).resolves.toBeInTheDocument();
+    });
+
+    it('ends with the discussion of the person', async () => {
+        stubFetchAround(new Map([...NO_SOFTWARE, [`/api/authors/${ID}/comments`, json([{
+            id: '00000000-0000-0000-00cc-000000000001', author: 'Zork', postedAt: '2026-11-28T10:00:00Z', text: 'Nice one',
+            mayEdit: false, mayDelete: false, replies: [],
+        }])]]), json(ZED));
+        renderView();
+
+        const comments = await screen.findByRole('region', {name: 'Comments'});
+
+        await expect(within(comments).findByText('Nice one')).resolves.toBeInTheDocument();
     });
 });

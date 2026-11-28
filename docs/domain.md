@@ -43,6 +43,10 @@ Detailed logic and structure: [domain/search.md](domain/search.md)
 How signed-in users rate software, and how the rating of a work is made of the votes.
 Detailed logic and structure: [domain/voting.md](domain/voting.md)
 
+### comments
+How signed-in users discuss software, releases, people, groups and labels, and who may change a comment.
+Detailed logic and structure: [domain/comments.md](domain/comments.md)
+
 ### users
 Accounts, how visitors register, confirm and sign in, and what each user group may do.
 Detailed logic and structure: [domain/users.md](domain/users.md)

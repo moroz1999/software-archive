@@ -1,0 +1,14 @@
+.name {
+    height: var(--comments-skeleton-name-height);
+    width: var(--comments-skeleton-name-width);
+}
+
+.line {
+    height: var(--comments-skeleton-line-height);
+    width: var(--comments-skeleton-line-width);
+}
+
+.shortLine {
+    height: var(--comments-skeleton-line-height);
+    width: var(--comments-skeleton-short-line-width);
+}

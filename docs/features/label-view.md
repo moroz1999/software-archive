@@ -7,7 +7,8 @@ The page of a label at `/labels/{id}` ([domain/authors.md](../domain/authors.md#
 - Over the heading, the breadcrumbs: Authors, leading to the catalog, then the label.
 - The label's name is the page heading; under it "Whose label": a person by the real name with the main name muted next to it (by the main name without a real name), a group by its name, leading to their page, or "Not known yet whose label this is" for a label of nobody; then Locations ("City, Country", the primary one first); then Member of: the groups it was a member of, each leading to its page ([group-view.md](group-view.md)).
 - Software below: the software it is credited on, then the releases credited under it, as on an author's page ([author-view.md](author-view.md)).
-- Last: who added the label and on which day ("Added by Zork on 4 March 2026"), only the day once their account is gone ([domain/users.md](../domain/users.md#who-added-an-entry)).
+- Then who added the label and on which day ("Added by Zork on 4 March 2026"), only the day once their account is gone ([domain/users.md](../domain/users.md#who-added-an-entry)).
+- Last: the discussion of the label, asked for once it comes into view ([comments.md](comments.md)).
 
 ## Editing
 

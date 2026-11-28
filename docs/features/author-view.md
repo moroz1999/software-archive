@@ -10,7 +10,8 @@ The page of one person at `/authors/{id}` ([domain/authors.md](../domain/authors
 - A group leads to its page ([group-view.md](group-view.md)), with "as {label}" muted next to it when the person was a member under another label than the main name; a membership under two labels is two lines.
 - Software, below the details: the software the person is credited on, as the cards of the software list ([software-list.md](software-list.md#card)), by release date, then title; under who made it and the year, each of their credits on it — "as {label}" muted when it was under another label than the main name, then the role chips, an unknown role not shown. Left out when there is none.
 - Releases, below the software: the releases the person is credited on, as cards: the release title leading to its page, its type, "Software: {title}" leading to the software, the date and version, then each credit as on the software cards; by release date, then title. Asked for once it comes into view; left out when there is none.
-- Last: who added the person and on which day ("Added by Zork on 4 March 2026"), only the day once their account is gone ([domain/users.md](../domain/users.md#who-added-an-entry)).
+- Then who added the person and on which day ("Added by Zork on 4 March 2026"), only the day once their account is gone ([domain/users.md](../domain/users.md#who-added-an-entry)).
+- Last: the discussion of the person, asked for once it comes into view ([comments.md](comments.md)).
 
 ## Loading and errors
 

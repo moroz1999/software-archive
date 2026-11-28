@@ -21,7 +21,7 @@ What a user may do comes from their groups, and for the entries of the archive a
 |---|---|---|
 | Public visitor | Everyone not signed in | Read the archive |
 | Member | Every confirmed account | Add software, releases, people, groups and labels; edit and delete what they added |
-| Moderator | Given on purpose | Delete comments |
+| Moderator | Given on purpose | Delete any comment ([comments.md](comments.md)) |
 | AI assistant | Given on purpose | Use the AI assistant ([ai-assistant.md](ai-assistant.md)) |
 | Administrator | Given on purpose | Everything |
 

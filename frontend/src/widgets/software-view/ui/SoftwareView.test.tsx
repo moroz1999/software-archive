@@ -77,6 +77,7 @@ interface Galleries {
     readonly rating?: () => Response;
     readonly votes?: () => Response;
     readonly vote?: () => Response;
+    readonly comments?: () => Response;
 }
 
 const RATED = {rating: 4.0769, votesAmount: 3, myVote: null};
@@ -97,6 +98,7 @@ function stubFetch(details: () => Response, releases: () => Response = json([AY_
         [`/api/software/${ID}/rating`, galleries.rating ?? json(RATED)],
         [`/api/software/${ID}/votes`, galleries.votes ?? json([])],
         [`/api/software/${ID}/vote`, galleries.vote ?? json(RATED)],
+        [`/api/software/${ID}/comments`, galleries.comments ?? json([])],
         ['/api/auth/me', me],
     ]));
 }
@@ -800,6 +802,19 @@ describe(SoftwareView, () => {
 
         await expect(within(votes).findByText('Zork')).resolves.toBeInTheDocument();
         expect(screen.getByRole('region', {name: 'Releases'}).compareDocumentPosition(votes) & Node.DOCUMENT_POSITION_FOLLOWING).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    });
+
+    it('ends with the discussion of the software, below its votes', async () => {
+        stubFetch(json(ELITE), json([AY_MOD]), json(MEMBER), json([]), {comments: json([{
+            id: '00000000-0000-0000-00cc-000000000001', author: 'Zork', postedAt: '2026-11-28T10:00:00Z', text: 'Great game',
+            mayEdit: false, mayDelete: false, replies: [],
+        }])});
+        renderView(ID);
+
+        const comments = await screen.findByRole('region', {name: 'Comments'});
+
+        await expect(within(comments).findByText('Great game')).resolves.toBeInTheDocument();
+        expect(screen.getByRole('region', {name: 'Votes'})).toAppearBefore(comments);
     });
 
     it('shows the vote of the reader among the votes once they gave it', async () => {

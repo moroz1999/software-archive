@@ -2,7 +2,8 @@ import {afterEach, describe, expect, it, vi} from 'vitest';
 import {screen} from '@testing-library/react';
 import {createMemoryRouter, RouterProvider} from 'react-router';
 import {createQueryClient} from '@/shared/api';
-import {json, renderWithQueries, stubFetchAround} from '@/shared/lib/test';
+import {CurrentUserProvider} from '@/entities/users';
+import {json, noContent, renderWithQueries, stubFetchAround} from '@/shared/lib/test';
 import {loadAuthorViewPage, preloadAuthorViewPage} from '../index';
 
 const ID = '00000000-0000-0000-0003-000000000001';
@@ -14,12 +15,12 @@ describe('AuthorViewPage', () => {
     });
 
     it('appears with the author when the preload makes it in time', async () => {
-        const fetchMock = stubFetchAround(new Map([[`/api/authors/${ID}/software`, json([])], [`/api/authors/${ID}/releases`, json([])]]), json(ZED));
+        const fetchMock = stubFetchAround(new Map([['/api/auth/me', noContent()], [`/api/authors/${ID}/comments`, json([])], [`/api/authors/${ID}/software`, json([])], [`/api/authors/${ID}/releases`, json([])]]), json(ZED));
         const queryClient = createQueryClient();
         const router = createMemoryRouter([
             {path: '/authors/:id', loader: preloadAuthorViewPage(queryClient), lazy: {Component: loadAuthorViewPage}, HydrateFallback: () => null},
         ], {initialEntries: [`/authors/${ID}`]});
-        renderWithQueries(<RouterProvider router={router}/>, queryClient);
+        renderWithQueries(<CurrentUserProvider><RouterProvider router={router}/></CurrentUserProvider>, queryClient);
 
         await expect(screen.findByRole('heading', {level: 1, name: 'Zed'})).resolves.toBeInTheDocument();
         expect(screen.queryByTestId('author-view-skeleton')).not.toBeInTheDocument();

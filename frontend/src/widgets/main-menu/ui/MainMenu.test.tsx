@@ -57,6 +57,12 @@ describe(MainMenu, () => {
         expect(menu.queryByRole('link', {name: 'Management'})).not.toBeInTheDocument();
     });
 
+    it('leads to the latest comments of the archive', () => {
+        renderAt('/');
+
+        expect(within(screen.getByRole('navigation', {name: 'Main menu'})).getByRole('link', {name: 'Comments'})).toHaveAttribute('href', '/comments');
+    });
+
     it('offers management to an administrator', async () => {
         renderAt('/', json(ADMIN));
 

@@ -254,6 +254,20 @@ class FixturesIT {
     }
 
     @Test
+    void aFixtureSoftwareHasADiscussionOfCommentsAndReplies() throws Exception {
+        mvc.perform(get("/api/software/{id}/comments", ELITE))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(2)))
+                .andExpect(jsonPath("$[0].author").value("Member"))
+                .andExpect(jsonPath("$[0].replies[0].author").value("Moderator"))
+                .andExpect(jsonPath("$[0].replies[0].replies[0].author").value("Admin"));
+        mvc.perform(get("/api/comments"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.page.totalElements").value(6))
+                .andExpect(jsonPath("$.content[0].target.title").value("Elite"));
+    }
+
+    @Test
     void aFixtureRkGameHasAReleaseForEveryMachine() throws Exception {
         List<Map<String, Object>> releases = JsonPath.read(body(get("/api/software/{id}/releases", KHRYUKOSTYAG)), "$");
 

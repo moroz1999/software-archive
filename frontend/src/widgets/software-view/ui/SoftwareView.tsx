@@ -1,5 +1,6 @@
 import {Fragment, type ReactNode, type Ref, useId} from 'react';
 import {useTranslation} from 'react-i18next';
+import {type CommentTarget, CommentThread, CommentThreadProvider} from '@/features/comment/thread';
 import {authorPath} from '@/entities/authors';
 import {labelPath} from '@/entities/labels';
 import {groupPath} from '@/entities/groups';
@@ -67,6 +68,7 @@ function LoadedView({id}: SoftwareViewProps) {
                 <CompilationPrograms id={id} programs={query.data.compilationItems}/>
                 <Votes id={id}/>
                 <AdditionNote addition={query.data.added}/>
+                <Comments target={{type: 'software', id}}/>
             </Stack>
         </PageLayout>
     );
@@ -367,4 +369,10 @@ function CompilationCards({viewportRef, programs}: {readonly viewportRef: Ref<HT
             </Stack>
         </section>
     );
+}
+
+/** The discussion of the software, asked for once the block comes into view. */
+function Comments({target}: {readonly target: CommentTarget}) {
+    const [ref, visible] = useInViewport();
+    return <CommentThreadProvider target={target} enabled={visible}><CommentThread viewportRef={ref}/></CommentThreadProvider>;
 }

@@ -1,5 +1,6 @@
 import type {ReactNode} from 'react';
 import {useTranslation} from 'react-i18next';
+import {type CommentTarget, CommentThread, CommentThreadProvider} from '@/features/comment/thread';
 import {HardwareList, fileSizeText, releaseDateText, releaseEditPath, type ReleaseFile, ReleaseFilesProvider, ScreenshotsProvider, type SoftwareCredit, SoftwareCreditList, SoftwareDetailsProvider, softwarePath, SoftwareReleasesProvider, SoftwareScreenshots, useSoftwareDetails, useReleaseFiles, useSoftwareReleases} from '@/entities/software';
 import {authorPath} from '@/entities/authors';
 import {groupPath} from '@/entities/groups';
@@ -112,6 +113,7 @@ function LoadedView({softwareId, releaseId}: ReleaseViewProps) {
                 </Stack>
                     <ReleaseScreenshots softwareId={softwareId} releaseId={releaseId} title={release.title} canChange={release.canChange}/>
                     <AdditionNote addition={release.added}/>
+                    <Comments target={{type: 'release', id: releaseId}}/>
                 </Stack>
             </PageLayout>
         </ReleaseFilesProvider>
@@ -224,4 +226,10 @@ function ReleaseViewSkeleton() {
             </div>
         </PageLayout>
     );
+}
+
+/** The discussion of the release, asked for once the block comes into view. */
+function Comments({target}: {readonly target: CommentTarget}) {
+    const [ref, visible] = useInViewport();
+    return <CommentThreadProvider target={target} enabled={visible}><CommentThread viewportRef={ref}/></CommentThreadProvider>;
 }

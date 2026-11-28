@@ -2,6 +2,7 @@ import {afterEach, describe, expect, it, vi} from 'vitest';
 import {screen, waitFor, within} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {MemoryRouter} from 'react-router';
+import {CurrentUserProvider} from '@/entities/users';
 import {subscribeSystemErrors, type SystemErrorReport} from '@/shared/api';
 import {breadcrumbSteps, json, noContent, renderWithQueries, stubFetchRoutes} from '@/shared/lib/test';
 import {ReleaseView} from './ReleaseView';
@@ -41,15 +42,20 @@ const GROUP = '00000000-0000-0000-0010-000000000002';
 const LABEL = '00000000-0000-0000-0004-000000000002';
 
 const FIRST_SHOT = {id: '00000000-0000-0000-0055-000000000001', url: '/api/screenshots/00000000-0000-0000-0055-000000000001'};
+/** What every view of a release asks besides the release: who reads it, and its discussion, empty. */
+const AROUND: readonly (readonly [string, () => Response])[] = [
+    ['/api/auth/me', noContent()],
+    [`/api/releases/${RELEASE}/comments`, json([])],
+];
 const SECOND_SHOT = {id: '00000000-0000-0000-0055-000000000002', url: '/api/screenshots/00000000-0000-0000-0055-000000000002'};
 
 function renderView(release: object) {
-    stubFetchRoutes(new Map([
+    stubFetchRoutes(new Map([...AROUND, 
         [`/api/software/${ID}`, json(ELITE)],
         [`/api/software/${ID}/releases`, json([release])],
         [`/api/software/${ID}/releases/${RELEASE}/screenshots`, json([])],
     ]));
-    renderWithQueries(<MemoryRouter><ReleaseView softwareId={ID} releaseId={RELEASE}/></MemoryRouter>);
+    renderWithQueries(<CurrentUserProvider><MemoryRouter><ReleaseView softwareId={ID} releaseId={RELEASE}/></MemoryRouter></CurrentUserProvider>);
 }
 
 describe(ReleaseView, () => {
@@ -60,7 +66,7 @@ describe(ReleaseView, () => {
     it('moves a screenshot of the release for whoever may change it, by sending every screenshot in the new order', async () => {
         const of = `/api/software/${ID}/releases/${RELEASE}/screenshots`;
         let shown = [FIRST_SHOT, SECOND_SHOT];
-        const fetchMock = stubFetchRoutes(new Map([
+        const fetchMock = stubFetchRoutes(new Map([...AROUND, 
             [`/api/software/${ID}`, json(ELITE)],
             [`/api/software/${ID}/releases`, json([{...AY_MOD, canChange: true}])],
             [of, () => json(shown)()],
@@ -69,7 +75,7 @@ describe(ReleaseView, () => {
                 return noContent()();
             }],
         ]));
-        renderWithQueries(<MemoryRouter><ReleaseView softwareId={ID} releaseId={RELEASE}/></MemoryRouter>);
+        renderWithQueries(<CurrentUserProvider><MemoryRouter><ReleaseView softwareId={ID} releaseId={RELEASE}/></MemoryRouter></CurrentUserProvider>);
 
         const screenshots = await screen.findByRole('region', {name: 'Screenshots'});
 
@@ -88,12 +94,12 @@ describe(ReleaseView, () => {
     });
 
     it('offers no moving of the screenshots of a release to whoever may not change it', async () => {
-        stubFetchRoutes(new Map([
+        stubFetchRoutes(new Map([...AROUND, 
             [`/api/software/${ID}`, json(ELITE)],
             [`/api/software/${ID}/releases`, json([AY_MOD])],
             [`/api/software/${ID}/releases/${RELEASE}/screenshots`, json([FIRST_SHOT, SECOND_SHOT])],
         ]));
-        renderWithQueries(<MemoryRouter><ReleaseView softwareId={ID} releaseId={RELEASE}/></MemoryRouter>);
+        renderWithQueries(<CurrentUserProvider><MemoryRouter><ReleaseView softwareId={ID} releaseId={RELEASE}/></MemoryRouter></CurrentUserProvider>);
 
         const screenshots = await screen.findByRole('region', {name: 'Screenshots'});
         await within(screenshots).findAllByRole('button', {name: /^Screenshot \d of 2$/u});
@@ -155,7 +161,7 @@ describe(ReleaseView, () => {
     });
 
     it('shows the parsed release file as an indented tree and marks executables', async () => {
-        stubFetchRoutes(new Map([
+        stubFetchRoutes(new Map([...AROUND, 
             [`/api/software/${ID}`, json(ELITE)],
             [`/api/software/${ID}/releases`, json([{
                 ...AY_MOD,
@@ -178,7 +184,7 @@ describe(ReleaseView, () => {
             }})],
             [`/api/software/${ID}/releases/${RELEASE}/screenshots`, json([])],
         ]));
-        renderWithQueries(<MemoryRouter><ReleaseView softwareId={ID} releaseId={RELEASE}/></MemoryRouter>);
+        renderWithQueries(<CurrentUserProvider><MemoryRouter><ReleaseView softwareId={ID} releaseId={RELEASE}/></MemoryRouter></CurrentUserProvider>);
 
         const tree = await screen.findByRole('list', {name: 'File structure'});
 
@@ -193,7 +199,7 @@ describe(ReleaseView, () => {
     });
 
     it('tells that a release file could not be read instead of showing a tree', async () => {
-        stubFetchRoutes(new Map([
+        stubFetchRoutes(new Map([...AROUND, 
             [`/api/software/${ID}`, json(ELITE)],
             [`/api/software/${ID}/releases`, json([{
                 ...AY_MOD,
@@ -209,7 +215,7 @@ describe(ReleaseView, () => {
             }})],
             [`/api/software/${ID}/releases/${RELEASE}/screenshots`, json([])],
         ]));
-        renderWithQueries(<MemoryRouter><ReleaseView softwareId={ID} releaseId={RELEASE}/></MemoryRouter>);
+        renderWithQueries(<CurrentUserProvider><MemoryRouter><ReleaseView softwareId={ID} releaseId={RELEASE}/></MemoryRouter></CurrentUserProvider>);
 
         await expect(screen.findByText('The file could not be read')).resolves.toBeInTheDocument();
         expect(screen.getByText('File structure')).toBeInTheDocument();
@@ -217,7 +223,7 @@ describe(ReleaseView, () => {
     });
 
     it('tells that a release file waits for its structure to be parsed', async () => {
-        stubFetchRoutes(new Map([
+        stubFetchRoutes(new Map([...AROUND, 
             [`/api/software/${ID}`, json(ELITE)],
             [`/api/software/${ID}/releases`, json([{
                 ...AY_MOD,
@@ -226,7 +232,7 @@ describe(ReleaseView, () => {
             [`/api/software/${ID}/releases/${RELEASE}/files`, json({root: null})],
             [`/api/software/${ID}/releases/${RELEASE}/screenshots`, json([])],
         ]));
-        renderWithQueries(<MemoryRouter><ReleaseView softwareId={ID} releaseId={RELEASE}/></MemoryRouter>);
+        renderWithQueries(<CurrentUserProvider><MemoryRouter><ReleaseView softwareId={ID} releaseId={RELEASE}/></MemoryRouter></CurrentUserProvider>);
 
         await expect(screen.findByText('Waiting for the structure to be parsed')).resolves.toBeInTheDocument();
         expect(screen.getByText('File structure')).toBeInTheDocument();
@@ -236,7 +242,7 @@ describe(ReleaseView, () => {
 
     it('parses the release file again for whoever may change the release and shows the new tree', async () => {
         let parsed = false;
-        stubFetchRoutes(new Map([
+        stubFetchRoutes(new Map([...AROUND, 
             [`/api/software/${ID}`, json(ELITE)],
             [`/api/software/${ID}/releases`, json([{
                 ...AY_MOD,
@@ -252,7 +258,7 @@ describe(ReleaseView, () => {
             }],
             [`/api/software/${ID}/releases/${RELEASE}/screenshots`, json([])],
         ]));
-        renderWithQueries(<MemoryRouter><ReleaseView softwareId={ID} releaseId={RELEASE}/></MemoryRouter>);
+        renderWithQueries(<CurrentUserProvider><MemoryRouter><ReleaseView softwareId={ID} releaseId={RELEASE}/></MemoryRouter></CurrentUserProvider>);
 
         await userEvent.click(await screen.findByRole('button', {name: 'Parse again'}));
 
@@ -266,7 +272,7 @@ describe(ReleaseView, () => {
         const unsubscribe = subscribeSystemErrors((report) => {
             reports.push(report);
         });
-        stubFetchRoutes(new Map([
+        stubFetchRoutes(new Map([...AROUND, 
             [`/api/software/${ID}`, json(ELITE)],
             [`/api/software/${ID}/releases`, json([{
                 ...AY_MOD,
@@ -277,7 +283,7 @@ describe(ReleaseView, () => {
         ]));
 
         try {
-            renderWithQueries(<MemoryRouter><ReleaseView softwareId={ID} releaseId={RELEASE}/></MemoryRouter>);
+            renderWithQueries(<CurrentUserProvider><MemoryRouter><ReleaseView softwareId={ID} releaseId={RELEASE}/></MemoryRouter></CurrentUserProvider>);
 
             await vi.waitFor(() => {
                 expect(reports).toHaveLength(1);
@@ -288,5 +294,23 @@ describe(ReleaseView, () => {
         } finally {
             unsubscribe();
         }
+    });
+
+    it('ends with the discussion of the release', async () => {
+        stubFetchRoutes(new Map([...AROUND, 
+            [`/api/software/${ID}`, json(ELITE)],
+            [`/api/software/${ID}/releases`, json([AY_MOD])],
+            [`/api/software/${ID}/releases/${RELEASE}/screenshots`, json([])],
+            [`/api/releases/${RELEASE}/comments`, json([{
+            id: '00000000-0000-0000-00cc-000000000001', author: 'Zork', postedAt: '2026-11-28T10:00:00Z', text: 'Nice one',
+            mayEdit: false, mayDelete: false, replies: [],
+        }])],
+            ['/api/auth/me', noContent()],
+        ]));
+        renderWithQueries(<CurrentUserProvider><MemoryRouter><ReleaseView softwareId={ID} releaseId={RELEASE}/></MemoryRouter></CurrentUserProvider>);
+
+        const comments = await screen.findByRole('region', {name: 'Comments'});
+
+        await expect(within(comments).findByText('Nice one')).resolves.toBeInTheDocument();
     });
 });

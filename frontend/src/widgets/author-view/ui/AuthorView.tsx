@@ -1,5 +1,7 @@
 import type {ReactNode} from 'react';
 import {useTranslation} from 'react-i18next';
+import {type CommentTarget, CommentThread, CommentThreadProvider} from '@/features/comment/thread';
+import {useInViewport} from '@/shared/lib/screen';
 import {type AuthorDetails, AuthorDetailsProvider, authorEditPath, AUTHORS_PATH, useAuthorDetails} from '@/entities/authors';
 import {locationText, primaryFirst} from '@/entities/locations';
 import {groupPath} from '@/entities/groups';
@@ -57,6 +59,7 @@ function LoadedView() {
                 <CreditedSoftwareList owner={{kind: 'authors', id: query.data.id}} Card={SoftwareCard}/>
                 <CreditedReleaseList owner={{kind: 'authors', id: query.data.id}}/>
                 <AdditionNote addition={query.data.added}/>
+                <Comments target={{type: 'author', id: query.data.id}}/>
             </Stack>
         </PageLayout>
     );
@@ -120,4 +123,10 @@ function Section({label, children}: {readonly label: string; readonly children: 
 
 function ItemList({label, children}: {readonly label: string; readonly children: ReactNode}) {
     return <Stack as="ul" gap="xs" ariaLabel={label}>{children}</Stack>;
+}
+
+/** The discussion of the person, asked for once the block comes into view. */
+function Comments({target}: {readonly target: CommentTarget}) {
+    const [ref, visible] = useInViewport();
+    return <CommentThreadProvider target={target} enabled={visible}><CommentThread viewportRef={ref}/></CommentThreadProvider>;
 }

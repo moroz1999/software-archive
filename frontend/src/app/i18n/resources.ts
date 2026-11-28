@@ -2,7 +2,7 @@ export const resources = {
     en: {translation: {
         language: {label: 'Language'},
         navigation: {
-            mainMenu: 'Main menu', home: 'Home', software: 'Software', authors: 'Authors', groups: 'Groups',
+            mainMenu: 'Main menu', home: 'Home', software: 'Software', authors: 'Authors', groups: 'Groups', comments: 'Comments',
             management: 'Management', categories: 'Categories', geography: 'Geography', hardware: 'Hardware', users: 'Users', imports: 'Imports',
         },
         actions: {
@@ -15,7 +15,7 @@ export const resources = {
         },
         addition: {byOn: 'Added by {{by}} on {{day}}', on: 'Added on {{day}}'},
         breadcrumbs: {label: 'Breadcrumbs', editing: 'Editing'},
-        pages: {recentlyAdded: 'Recently added', software: 'Software', authors: 'Authors', groups: 'Groups', categories: 'Categories', geography: 'Geography', hardware: 'Hardware', search: 'Search', users: 'Users', imports: 'Imports'},
+        pages: {comments: 'Comments', recentlyAdded: 'Recently added', software: 'Software', authors: 'Authors', groups: 'Groups', categories: 'Categories', geography: 'Geography', hardware: 'Hardware', search: 'Search', users: 'Users', imports: 'Imports'},
         imports: {
             whatToImport: 'What to import', source: 'Source', sources: {vektor: 'vektor-06c.ru', basis: 'caglrc.cc (Basis)', bkCatalog: 'bk-catalog'},
             section: 'Section', category: 'Category', wholeSite: 'Whole site', wholeCardIndex: 'Whole card index', wholeCatalog: 'Whole catalog', start: 'Start',
@@ -300,6 +300,12 @@ export const resources = {
             deleteQuestion: 'Delete “{{name}}” from the archive? Its labels stay in the archive as labels of nobody, with their credits.',
             typeNames: {demogroup: 'Demo group', 'crack group': 'Crack group', 'game studio': 'Game studio', label: 'Label'},
         },
+        comments: {
+            title: 'Comments', add: 'Add a comment', none: 'No comments yet.', text: 'Comment', post: 'Post', reply: 'Reply',
+            textRule: 'A comment is 2 to 5000 characters long.', delete: 'Delete comment',
+            deleteQuestion: 'Delete this comment and every reply to it?', editTimeOver: 'The time to change this comment is over.',
+            notYours: 'Only the author may change this comment.', signIn: 'Sign in to comment.',
+        },
         rating: {
             title: 'Rating', label: 'Rating {{rating}} of 5', none: 'No votes yet.',
             votesAmount_one: '{{count}} vote', votesAmount_other: '{{count}} votes',
@@ -411,7 +417,7 @@ export const resources = {
     ru: {translation: {
         language: {label: 'Язык'},
         navigation: {
-            mainMenu: 'Главное меню', home: 'Главная', software: 'Программы', authors: 'Авторы', groups: 'Группы',
+            mainMenu: 'Главное меню', home: 'Главная', software: 'Программы', authors: 'Авторы', groups: 'Группы', comments: 'Комментарии',
             management: 'Управление', categories: 'Категории', geography: 'География', hardware: 'Железо', users: 'Пользователи', imports: 'Импорт',
         },
         actions: {
@@ -424,7 +430,7 @@ export const resources = {
         },
         addition: {byOn: 'Добавил(а) {{by}} {{day}}', on: 'Добавлено {{day}}'},
         breadcrumbs: {label: 'Навигационная цепочка', editing: 'Редактирование'},
-        pages: {recentlyAdded: 'Недавно добавленное', software: 'Программы', authors: 'Авторы', groups: 'Группы', categories: 'Категории', geography: 'География', hardware: 'Железо', search: 'Поиск', users: 'Пользователи', imports: 'Импорт'},
+        pages: {comments: 'Комментарии', recentlyAdded: 'Недавно добавленное', software: 'Программы', authors: 'Авторы', groups: 'Группы', categories: 'Категории', geography: 'География', hardware: 'Железо', search: 'Поиск', users: 'Пользователи', imports: 'Импорт'},
         imports: {
             whatToImport: 'Что импортировать', source: 'Источник', sources: {vektor: 'vektor-06c.ru', basis: 'caglrc.cc («Базис»)', bkCatalog: 'bk-catalog'},
             section: 'Раздел', category: 'Категория', wholeSite: 'Весь сайт', wholeCardIndex: 'Вся картотека', wholeCatalog: 'Весь каталог', start: 'Запустить',
@@ -716,6 +722,12 @@ export const resources = {
             memberGroups: 'Группы-участники', memberOf: 'Входит в группы', delete: 'Удалить группу',
             deleteQuestion: 'Удалить «{{name}}» из архива? Её псевдонимы останутся в архиве ничьими, вместе с участием в работах.',
             typeNames: {demogroup: 'Демо-группа', 'crack group': 'Крэк-группа', 'game studio': 'Игровая студия', label: 'Лейбл'},
+        },
+        comments: {
+            title: 'Комментарии', add: 'Добавить комментарий', none: 'Пока нет комментариев.', text: 'Комментарий', post: 'Отправить', reply: 'Ответить',
+            textRule: 'Комментарий — от 2 до 5000 символов.', delete: 'Удалить комментарий',
+            deleteQuestion: 'Удалить этот комментарий и все ответы на него?', editTimeOver: 'Время на изменение комментария вышло.',
+            notYours: 'Изменить комментарий может только его автор.', signIn: 'Войдите, чтобы комментировать.',
         },
         rating: {
             title: 'Рейтинг', label: 'Рейтинг {{rating}} из 5', none: 'Голосов пока нет.',

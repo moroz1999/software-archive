@@ -5,6 +5,7 @@ import {CATEGORIES_PATH, CATEGORY_EDIT_ROUTE, CATEGORY_NEW_PATH} from '@/entitie
 import {HARDWARE_EDIT_ROUTE, HARDWARE_GROUP_EDIT_ROUTE, HARDWARE_GROUP_NEW_PATH, HARDWARE_NEW_PATH, HARDWARE_PATH} from '@/entities/hardware';
 import {CITY_EDIT_ROUTE, CITY_NEW_PATH, COUNTRY_EDIT_ROUTE, COUNTRY_NEW_PATH, GEOGRAPHY_PATH} from '@/entities/locations';
 import {GROUP_EDIT_ROUTE, GROUP_NEW_PATH, GROUP_ROUTE, GROUPS_PATH} from '@/entities/groups';
+import {COMMENTS_PATH} from '@/features/comment/latest';
 import {LABEL_EDIT_ROUTE, LABEL_NEW_PATH, LABEL_ROUTE} from '@/entities/labels';
 import {MANAGEMENT_USER_EDIT_ROUTE, MANAGEMENT_USERS_PATH, REGISTER_PATH, VERIFY_EMAIL_PATH} from '@/entities/users';
 import {RELEASE_EDIT_ROUTE, RELEASE_NEW_ROUTE, RELEASE_ROUTE, SOFTWARE_EDIT_ROUTE, SOFTWARE_LIST_PATH, SOFTWARE_NEW_PATH, SOFTWARE_ROUTE} from '@/entities/software';
@@ -30,6 +31,7 @@ import {loadGroupViewPage, preloadGroupViewPage} from '@/pages/group-view';
 import {loadLabelEditPage, preloadLabelEditPage} from '@/pages/label/label-edit';
 import {loadLabelNewPage, preloadLabelNewPage} from '@/pages/label/label-new';
 import {loadLabelViewPage, preloadLabelViewPage} from '@/pages/label/label-view';
+import {loadCommentsPage, preloadCommentsPage, shouldPreloadCommentsPage} from '@/pages/comments';
 import {loadGroupsPage, preloadGroupsPage, shouldPreloadGroupsPage} from '@/pages/groups';
 import {loadHomePage, preloadHomePage} from '@/pages/home';
 import {loadRegisterPage} from '@/pages/account/register';
@@ -95,6 +97,13 @@ const routes = (queryClient: QueryClient): RouteObject[] => [{Component: AppLayo
             loader: preloadGroupsPage(queryClient),
             shouldRevalidate: shouldPreloadGroupsPage,
             lazy: {Component: loadGroupsPage},
+            HydrateFallback: nothing,
+        },
+        {
+            path: COMMENTS_PATH,
+            loader: preloadCommentsPage(queryClient),
+            shouldRevalidate: shouldPreloadCommentsPage,
+            lazy: {Component: loadCommentsPage},
             HydrateFallback: nothing,
         },
         {path: GROUP_NEW_PATH, loader: preloadGroupNewPage(queryClient), lazy: {Component: loadGroupNewPage}, HydrateFallback: nothing},

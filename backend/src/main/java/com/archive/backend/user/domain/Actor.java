@@ -76,6 +76,13 @@ public record Actor(@Nullable UserId id, Set<UserGroup> groups) {
     }
 
     /**
+     * Whether they may delete any comment at any time: moderators and administrators.
+     */
+    public boolean mayModerateComments() {
+        return id != null && (groups.contains(UserGroup.MODERATOR) || isAdministrator());
+    }
+
+    /**
      * Whether they may keep the countries and the cities: administrators only.
      */
     public boolean mayKeepPlaces() {

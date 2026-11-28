@@ -1,5 +1,7 @@
 import type {ReactNode} from 'react';
 import {useTranslation} from 'react-i18next';
+import {type CommentTarget, CommentThread, CommentThreadProvider} from '@/features/comment/thread';
+import {useInViewport} from '@/shared/lib/screen';
 import {authorPath} from '@/entities/authors';
 import {labelPath} from '@/entities/labels';
 import {locationText, primaryFirst} from '@/entities/locations';
@@ -58,6 +60,7 @@ function LoadedView() {
                 <CreditedSoftwareList owner={{kind: 'groups', id: query.data.id}} Card={SoftwareCard}/>
                 <CreditedReleaseList owner={{kind: 'groups', id: query.data.id}}/>
                 <AdditionNote addition={query.data.added}/>
+                <Comments target={{type: 'group', id: query.data.id}}/>
             </Stack>
         </PageLayout>
     );
@@ -153,4 +156,10 @@ function Section({label, children}: {readonly label: string; readonly children: 
 
 function ItemList({label, children}: {readonly label: string; readonly children: ReactNode}) {
     return <Stack as="ul" gap="xs" ariaLabel={label}>{children}</Stack>;
+}
+
+/** The discussion of the group, asked for once the block comes into view. */
+function Comments({target}: {readonly target: CommentTarget}) {
+    const [ref, visible] = useInViewport();
+    return <CommentThreadProvider target={target} enabled={visible}><CommentThread viewportRef={ref}/></CommentThreadProvider>;
 }

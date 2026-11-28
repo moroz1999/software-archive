@@ -1,5 +1,7 @@
 import {useState} from 'react';
 import {useTranslation} from 'react-i18next';
+import {type CommentTarget, CommentThread, CommentThreadProvider} from '@/features/comment/thread';
+import {useInViewport} from '@/shared/lib/screen';
 import {useNavigate} from 'react-router';
 import {authorPath, AUTHORS_PATH} from '@/entities/authors';
 import {groupPath} from '@/entities/groups';
@@ -111,6 +113,7 @@ function LoadedView() {
                 <CreditedSoftwareList owner={{kind: 'labels', id: label.id}} Card={SoftwareCard}/>
                 <CreditedReleaseList owner={{kind: 'labels', id: label.id}}/>
                 <AdditionNote addition={label.added}/>
+                <Comments target={{type: 'label', id: label.id}}/>
             </Stack>
             {label.canChange && <AttachLabelDialog label={{id: label.id, name: label.name}} open={dialog === 'attach'} onClose={close} onAttached={openOwner}/>}
             {label.canMakeOwner && (
@@ -166,4 +169,10 @@ function Details({label}: {readonly label: LabelDetails}) {
             )}
         </Stack>
     );
+}
+
+/** The discussion of the label, asked for once the block comes into view. */
+function Comments({target}: {readonly target: CommentTarget}) {
+    const [ref, visible] = useInViewport();
+    return <CommentThreadProvider target={target} enabled={visible}><CommentThread viewportRef={ref}/></CommentThreadProvider>;
 }

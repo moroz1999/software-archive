@@ -2,6 +2,7 @@ import {AUTHORS_PATH} from '@/entities/authors';
 import {CATEGORIES_PATH} from '@/entities/categories';
 import {PlatformSwitch} from '@/entities/platforms';
 import {GROUPS_PATH} from '@/entities/groups';
+import {COMMENTS_PATH} from '@/features/comment/latest';
 import {SOFTWARE_LIST_PATH} from '@/entities/software';
 import {MANAGEMENT_PATH, useAbility, useCurrentUser} from '@/entities/users';
 import {AssistantPanel} from '@/features/assistant-chat';
@@ -30,6 +31,7 @@ export function MainMenu() {
             <NavBarLink href={SOFTWARE_LIST_PATH}>{t('navigation.software')}</NavBarLink>
             <NavBarLink href={AUTHORS_PATH}>{t('navigation.authors')}</NavBarLink>
             <NavBarLink href={GROUPS_PATH}>{t('navigation.groups')}</NavBarLink>
+            <NavBarLink href={COMMENTS_PATH}>{t('navigation.comments')}</NavBarLink>
             {administrator && <NavBarLink href={CATEGORIES_PATH} activePath={MANAGEMENT_PATH}>{t('navigation.management')}</NavBarLink>}
         </NavBar>
     );

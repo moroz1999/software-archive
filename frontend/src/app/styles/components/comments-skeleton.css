@@ -1,0 +1,10 @@
+:root {
+    /* The author and the day of a comment while it loads. */
+    --comments-skeleton-name-height: 16px;
+    --comments-skeleton-name-width: 200px;
+
+    /* A line of its text, and the shorter last one. */
+    --comments-skeleton-line-height: 18px;
+    --comments-skeleton-line-width: 100%;
+    --comments-skeleton-short-line-width: 60%;
+}

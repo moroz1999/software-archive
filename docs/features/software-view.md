@@ -24,7 +24,8 @@ The page of one software ([domain/software.md](../domain/software.md)) at `/soft
   - "Table / Cards" switches to cards with the release details, credits, screenshots, and "Download" alongside the archive size. A phone always shows cards.
 - "Compilation programs", directly below the releases, uses the catalog's cards with their screenshots. It appears when the compilation has programs.
 - Votes follow the releases and any compilation programs. Each voter is shown with their stars and the day, newest first. "Nobody has voted yet." appears without votes.
-- Last: who added the software and on which day ("Added by Zork on 4 March 2026"), only the day once their account is gone ([domain/users.md](../domain/users.md#who-added-an-entry)).
+- Then who added the software and on which day ("Added by Zork on 4 March 2026"), only the day once their account is gone ([domain/users.md](../domain/users.md#who-added-an-entry)).
+- Last: the discussion of the software, asked for once it comes into view ([comments.md](comments.md)).
 
 ## Hardware of a release
 

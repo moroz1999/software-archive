@@ -9,6 +9,7 @@ import com.archive.backend.assistant.domain.chat.PlanStatus;
 import com.archive.backend.assistant.domain.chat.RunStatus;
 import com.archive.backend.assistant.domain.chat.RunType;
 import com.archive.backend.author.domain.PersonReferenceType;
+import com.archive.backend.comment.domain.CommentTargetType;
 import com.archive.backend.group.domain.GroupMemberDraft;
 import com.archive.backend.importer.domain.ExternalKind;
 import com.archive.backend.importer.domain.bkcatalog.BkCatalogSection;
@@ -96,6 +97,7 @@ class OpenApiConfig {
             entry("Ability", codes(Ability.values(), Ability::code)),
             entry("Language", codes(Language.values(), Language::code)),
             entry("CatalogOrder", codes(CatalogOrder.values(), CatalogOrder::code)),
+            entry("CommentTargetType", codes(CommentTargetType.values(), CommentTargetType::code)),
             entry("FoundKind", codes(FoundKind.values(), FoundKind::code)),
             entry("ImportRunState", codes(ImportRunState.values(), ImportRunState::code)),
             entry("SoftwareSupplement", codes(SoftwareSupplement.values(), SoftwareSupplement::code)),

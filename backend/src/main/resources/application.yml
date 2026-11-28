@@ -64,6 +64,10 @@ voting:
   # The average vote of the archive every rating leans towards, as on ZX-Art (docs/domain/voting.md#rating).
   average-vote: 3.8
 
+# How long after posting the author may still edit and delete a comment (docs/domain/comments.md).
+comments:
+  edit-window: 2h
+
 auth:
   # Local development only; production sets its own secret of at least 32 bytes.
   jwt-secret: local-development-secret-of-32-bytes-at-least
