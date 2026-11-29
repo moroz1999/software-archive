@@ -43,15 +43,15 @@ import org.springframework.stereotype.Component;
 
 /**
  * Answers a conversation: tells the model the conversation and the tools that read, runs each call it makes as the
- * editor and tells it the result, until it answers without a call, proposes a plan, is stopped, or runs out of its 50
- * steps or 5 minutes. A call that fails is told to the model, which goes on. A picture a call showed is shown to the
- * model in this run only.
+ * editor and tells it the result, until it answers without a call, proposes a plan, is stopped, or reaches a run
+ * limit. A call that fails is told to the model, which goes on. A picture a call showed is shown to the model in
+ * this run only.
  */
 @Component
 @RequiredArgsConstructor
 public class AgentRunner {
 
-    static final int MAX_STEPS = 50;
+    static final int MAX_STEPS = 80;
     static final Duration MAX_TIME = Duration.ofMinutes(5);
     private static final Logger log = LoggerFactory.getLogger(AgentRunner.class);
 

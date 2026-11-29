@@ -612,17 +612,17 @@ class AssistantChatIT {
     }
 
     @Test
-    void endsAfter50StepsAsFailed() {
+    void endsAfter80StepsAsFailed() {
         UUID conversation = chat.create(EDITOR);
         model.always(request -> call("get_software", "{\"id\": \"%s\"}".formatted(elite)));
 
         send(EDITOR, conversation, "Изучай без конца");
 
-        assertThat(model.requests()).hasSize(50);
-        assertThat(chat.state(EDITOR, conversation, 0).messages())
-                .extracting(ChatMessage::kind)
-                .last()
-                .isEqualTo("error");
+        assertThat(model.requests().size()).isEqualTo(80);
+        assertThat(chat.state(EDITOR, conversation, 0).messages()).last().satisfies(message -> {
+            assertThat(message.kind()).isEqualTo("error");
+            assertThat(message.text()).contains("stopped after 80 steps");
+        });
     }
 
     @Test
