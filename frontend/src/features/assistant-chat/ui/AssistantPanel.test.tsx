@@ -1,5 +1,5 @@
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
-import {screen, waitFor, within} from '@testing-library/react';
+import {act, screen, waitFor, within} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {MemoryRouter} from 'react-router';
 import {subscribeSystemErrors, type SystemErrorReport} from '@/shared/api';
@@ -132,6 +132,29 @@ async function openConversation(conversationState: unknown, routes: [string, () 
     return fetchMock;
 }
 
+/** Stands for the scroll of the browser, which jsdom lacks: which element was scrolled into view. */
+const scrollIntoView = vi.fn<(options?: ScrollIntoViewOptions) => void>();
+
+type ObserverCallback = (entries: readonly Pick<IntersectionObserverEntry, 'isIntersecting'>[]) => void;
+
+/** Stands for the browser telling whether the end of the conversation is in sight, which jsdom cannot. */
+const observers: ObserverCallback[] = [];
+
+/** The editor scrolls up and reads what is above the end of the conversation. */
+function readAbove() {
+    act(() => {
+        observers.forEach((callback) => {
+            callback([{isIntersecting: false}]);
+        });
+    });
+}
+
+/** Whether the panel was last scrolled to an element after the one given: to the end of the conversation. */
+function scrolledPast(element: HTMLElement): boolean {
+    const target: unknown = scrollIntoView.mock.contexts.at(-1);
+    return target instanceof Element && (element.compareDocumentPosition(target) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
+}
+
 async function send(text: string) {
     await userEvent.type(within(assistant()).getByRole('textbox', {name: 'Message'}), text);
     await userEvent.click(within(assistant()).getByRole('button', {name: 'Send'}));
@@ -142,9 +165,20 @@ describe(AssistantPanel, () => {
 
     beforeEach(() => {
         document.title = 'Elite — Archive';
+        Object.defineProperty(Element.prototype, 'scrollIntoView', {configurable: true, value: scrollIntoView});
+        vi.stubGlobal('IntersectionObserver', class {
+            constructor(callback: ObserverCallback) {
+                observers.push(callback);
+            }
+            observe = vi.fn<() => void>();
+            disconnect = vi.fn<() => void>();
+        });
     });
 
     afterEach(() => {
+        Reflect.deleteProperty(Element.prototype, 'scrollIntoView');
+        scrollIntoView.mockReset();
+        observers.length = 0;
         vi.useRealTimers();
         vi.unstubAllGlobals();
         unsubscribers.forEach((unsubscribe) => {
@@ -608,6 +642,65 @@ describe(AssistantPanel, () => {
 
         expect(panel.getByText('Ask about the archive, or tell what to add or fix.')).toBeInTheDocument();
         expect(panel.queryByText(/игра 1984 года/u)).not.toBeInTheDocument();
+    });
+
+    it('shows a conversation opened from the list from its end', async () => {
+        await openConversation(state({messages: [QUESTION, ANSWER]}));
+
+        const answer = await within(assistant()).findByText(/игра 1984 года/u);
+
+        await waitFor(() => {
+            expect(scrolledPast(answer)).toBe(true);
+        });
+    });
+
+    it('shows the open conversation from its end when the panel opens again', async () => {
+        await openConversation(state({messages: [QUESTION, ANSWER]}));
+        await within(assistant()).findByText(/игра 1984 года/u);
+        readAbove();
+        await userEvent.click(within(assistant()).getByRole('button', {name: 'Close'}));
+        scrollIntoView.mockClear();
+
+        await open();
+
+        await waitFor(() => {
+            expect(scrolledPast(within(assistant()).getByText(/игра 1984 года/u))).toBe(true);
+        });
+    });
+
+    it('keeps the conversation at its end as new messages come', async () => {
+        vi.useFakeTimers({shouldAdvanceTime: true});
+        await openConversation(state({messages: [QUESTION], activeRun: run()}), [
+            [stateUrl(CONVERSATION, 1), json(state({messages: [ANSWER], activeRun: null}))],
+        ]);
+        await within(assistant()).findByText('Working…');
+        await waitFor(() => {
+            expect(scrolledPast(within(assistant()).getByText(QUESTION.text))).toBe(true);
+        });
+        scrollIntoView.mockClear();
+
+        await vi.advanceTimersByTimeAsync(2000);
+
+        const answer = await within(assistant()).findByText(/игра 1984 года/u);
+
+        await waitFor(() => {
+            expect(scrolledPast(answer)).toBe(true);
+        });
+    });
+
+    it('leaves the editor where they read above as new messages come', async () => {
+        vi.useFakeTimers({shouldAdvanceTime: true});
+        await openConversation(state({messages: [QUESTION], activeRun: run()}), [
+            [stateUrl(CONVERSATION, 1), json(state({messages: [ANSWER], activeRun: null}))],
+        ]);
+        await within(assistant()).findByText('Working…');
+        readAbove();
+        scrollIntoView.mockClear();
+
+        await vi.advanceTimersByTimeAsync(2000);
+        await within(assistant()).findByText(/игра 1984 года/u);
+
+        expect(scrollIntoView).not.toHaveBeenCalled();
     });
 
     it('names a conversation without a title in the list', async () => {
