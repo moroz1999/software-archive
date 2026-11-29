@@ -1,5 +1,6 @@
 import {type ReactNode, useEffect, useRef} from 'react';
 import {useMutation} from '@tanstack/react-query';
+import posthog from 'posthog-js';
 import {businessErrorOf} from '@/shared/api';
 import {confirmEmail} from '../api/confirm-api';
 import {ConfirmEmailContext, type ConfirmationOutcome} from './confirm-email-context';
@@ -17,6 +18,9 @@ export interface ConfirmEmailProviderProps {
 export function ConfirmEmailProvider({token, children}: ConfirmEmailProviderProps) {
     const {mutate, isSuccess, isError, error} = useMutation({
         mutationFn: confirmEmail,
+        onSuccess: () => {
+            posthog.capture('account_email_confirmed');
+        },
     });
     // A link is used once: the effect running again (StrictMode) must not send it twice.
     const sent = useRef(false);

@@ -1,5 +1,6 @@
 import {type ReactNode, useState} from 'react';
 import {useMutation} from '@tanstack/react-query';
+import posthog from 'posthog-js';
 import {useTranslation} from 'react-i18next';
 import {passwordProblem} from '@/entities/users';
 import {businessErrorMessage, businessErrorOf} from '@/shared/api';
@@ -37,12 +38,14 @@ export function SignInProvider({children}: {readonly children: ReactNode}) {
         mutationFn: logIn,
         onSuccess: () => {
             setValues({login: '', password: '', remember: true});
+            posthog.capture('account_signed_in');
         },
     });
     const resend = useMutation({mutationFn: resendConfirmation});
     const signOut = useMutation({
         mutationFn: logOut,
         onSuccess: () => {
+            posthog.capture('account_signed_out');
             signIn.reset();
             resend.reset();
         },
