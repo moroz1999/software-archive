@@ -45,7 +45,7 @@ release-archives:
   storage-path: ../upload/releases
 
 release-files:
-  # ZIP contents are bounded independently of the uploaded archive's compressed size.
+  # Expanded contents share one limit across every level of an archive.
   max-expanded-bytes: 524288000
   max-container-depth: 10
 
