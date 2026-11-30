@@ -1,5 +1,6 @@
 import type {ReactNode} from 'react';
 import {useMutation, useQueryClient} from '@tanstack/react-query';
+import posthog from 'posthog-js';
 import {useTranslation} from 'react-i18next';
 import {createRelease, type Hardware, type ReleaseDraft, ReleaseFormProvider, SOFTWARE_QUERY_KEY, type SoftwareDetails} from '@/entities/software';
 import {businessErrorOf} from '@/shared/api';
@@ -20,6 +21,7 @@ export function CreateReleaseProvider({software, hardware, onCreated, children}:
     const {mutate, isPending, error} = useMutation({
         mutationFn: (draft: ReleaseDraft) => createRelease(software.id, draft),
         onSuccess: async (id) => {
+            posthog.capture('release_created');
             await queryClient.invalidateQueries({queryKey: SOFTWARE_QUERY_KEY, refetchType: 'none'});
             onCreated(id);
         },

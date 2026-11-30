@@ -1,5 +1,6 @@
 import {type ReactNode, useState} from 'react';
 import {useMutation} from '@tanstack/react-query';
+import posthog from 'posthog-js';
 import {useTranslation} from 'react-i18next';
 import {emailProblem, passwordProblem, userNameProblem} from '@/entities/users';
 import {businessErrorOf, splitRefusal, unedited} from '@/shared/api';
@@ -42,6 +43,9 @@ export function RegisterProvider({children}: {readonly children: ReactNode}) {
         mutationFn: register,
         onMutate: () => {
             setEdited(new Set());
+        },
+        onSuccess: () => {
+            posthog.capture('account_registered');
         },
     });
     const refusal = splitRefusal(businessErrorOf(error), registerMessages(t), ['name', 'email']);

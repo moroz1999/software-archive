@@ -1,5 +1,6 @@
 import {type ReactNode, useState} from 'react';
 import {useMutation, useQuery, useQueryClient} from '@tanstack/react-query';
+import posthog from 'posthog-js';
 import {useTranslation} from 'react-i18next';
 import {businessErrorMessage, businessErrorOf} from '@/shared/api';
 import {startBasisImport, startBkCatalogImport, startVektorImport} from '../api/import-api';
@@ -32,7 +33,18 @@ export function SourceImportProvider({children}: {readonly children: ReactNode})
             }
         },
         // The run is written down before the start answers: its report shows at once.
-        onSuccess: () => queryClient.invalidateQueries({queryKey: lastImportRunQuery().queryKey}),
+        onSuccess: (_, variables) => {
+            posthog.capture('source_import_started', {
+                source: variables.source,
+                has_section: variables.section !== null,
+            });
+            posthog.logger.info('source import started', {
+                event: 'source_import_started',
+                source: variables.source,
+                has_section: variables.section !== null,
+            });
+            return queryClient.invalidateQueries({queryKey: lastImportRunQuery().queryKey});
+        },
     });
     const businessError = businessErrorOf(error);
 

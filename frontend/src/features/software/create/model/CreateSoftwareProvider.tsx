@@ -1,5 +1,6 @@
 import type {ReactNode} from 'react';
 import {useMutation, useQuery, useQueryClient} from '@tanstack/react-query';
+import posthog from 'posthog-js';
 import {useTranslation} from 'react-i18next';
 import {platformsQuery, usePlatformSelection} from '@/entities/platforms';
 import {createSoftware, SOFTWARE_QUERY_KEY, SoftwareFormProvider, toSoftwareFormValues} from '@/entities/software';
@@ -21,6 +22,7 @@ export function CreateSoftwareProvider({onCreated, children}: CreateSoftwareProv
     const {mutate, isPending, error} = useMutation({
         mutationFn: createSoftware,
         onSuccess: async (id) => {
+            posthog.capture('software_created');
             await queryClient.invalidateQueries({queryKey: SOFTWARE_QUERY_KEY, refetchType: 'none'});
             onCreated(id);
         },

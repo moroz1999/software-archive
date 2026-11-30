@@ -1,5 +1,6 @@
 import {type ReactNode, useState} from 'react';
 import {useMutation, useQuery, useQueryClient} from '@tanstack/react-query';
+import posthog from 'posthog-js';
 import {useTranslation} from 'react-i18next';
 import {businessErrorMessage, businessErrorOf} from '@/shared/api';
 import {approvePlan, cancelPlan, createConversation, deleteConversation, sendMessage, stopRun} from '../api/assistant-api';
@@ -50,13 +51,26 @@ export function AssistantChatProvider({children}: {readonly children: ReactNode}
         onSuccess: async (sent) => {
             if (sent) {
                 setDraft('');
+                posthog.capture('assistant_message_sent');
             }
             await reread();
         },
     });
     const stop = useMutation({mutationFn: stopRun, onSettled: reread});
-    const approve = useMutation({mutationFn: approvePlan, onSettled: reread});
-    const cancel = useMutation({mutationFn: cancelPlan, onSettled: reread});
+    const approve = useMutation({
+        mutationFn: approvePlan,
+        onSuccess: () => {
+            posthog.capture('assistant_plan_approved');
+        },
+        onSettled: reread,
+    });
+    const cancel = useMutation({
+        mutationFn: cancelPlan,
+        onSuccess: () => {
+            posthog.capture('assistant_plan_cancelled');
+        },
+        onSettled: reread,
+    });
     const remove = useMutation({
         mutationFn: deleteConversation,
         onSuccess: async (_, id) => {
