@@ -1,0 +1,172 @@
+import {type ReactNode, useEffect, useId} from 'react';
+import {useTranslation} from 'react-i18next';
+import {useLocation} from 'react-router';
+import {
+    compoAnchor, compoEditPath, compoNewPath, type CompoResults, type EventDetails, EventCompoResultsProvider, EventDetailsProvider, eventDatesText,
+    eventEditPath, EventHeaderSkeleton, EVENTS_PATH, EventTitleSkeleton, PlaceMark, useEventCompoResults, useEventDetails,
+} from '@/entities/events';
+import {locationText, primaryFirst} from '@/entities/locations';
+import {SoftwareCardSkeleton, softwarePath} from '@/entities/software';
+import {SoftwareCard} from '@/features/software/vote';
+import {useSkeleton} from '@/shared/lib/loading';
+import {Button} from '@/shared/ui/button';
+import {CardGrid} from '@/shared/ui/card-grid';
+import {Inline} from '@/shared/ui/inline';
+import {PageLayout} from '@/shared/ui/page-layout';
+import {Stack} from '@/shared/ui/stack';
+import {Heading, Text, TextLink} from '@/shared/ui/typography';
+
+export interface EventViewProps {
+    readonly id: string;
+}
+
+/** The page of one event: its header, then every compo under its official title with its works as cards. */
+export function EventView({id}: EventViewProps) {
+    return (
+        <EventDetailsProvider key={id} id={id}>
+            <LoadedView id={id}/>
+        </EventDetailsProvider>
+    );
+}
+
+function LoadedView({id}: EventViewProps) {
+    const {t} = useTranslation();
+    const query = useEventDetails();
+    const skeleton = useSkeleton(query);
+
+    if (skeleton || query.isPending) {
+        return (
+            <PageLayout title={<EventTitleSkeleton/>}>
+                <div data-testid="event-view-skeleton"><EventHeaderSkeleton/></div>
+            </PageLayout>
+        );
+    }
+    if (query.isLoadingError) {
+        // The error dialog shows why it failed (docs/error-handling.md).
+        return null;
+    }
+    const event = query.data;
+    return (
+        <PageLayout
+            title={event.title}
+            breadcrumbs={[{label: t('pages.events'), href: EVENTS_PATH}, {label: event.title}]}
+            actions={event.canChange && (
+                <Inline gap="sm" wrap>
+                    <Button href={eventEditPath(id)} color="secondary">{t('events.editEvent')}</Button>
+                    <Button href={compoNewPath(id)}>{t('events.addCompo')}</Button>
+                </Inline>
+            )}
+        >
+            <Stack gap="xl">
+                <Header event={event}/>
+                <EventCompoResultsProvider event={id}><Compos event={id} canChange={event.canChange}/></EventCompoResultsProvider>
+            </Stack>
+        </PageLayout>
+    );
+}
+
+function Header({event}: {readonly event: EventDetails}) {
+    const {t, i18n} = useTranslation();
+    const dates = eventDatesText(event, i18n.language) ?? t('events.dateUnknown');
+    const places = event.format === 'online'
+        ? t('events.formats.online')
+        : event.locations.length === 0 ? null : primaryFirst(event.locations).map(locationText).join('; ');
+    const description = event.description?.split('\n').filter((line) => line.trim() !== '') ?? [];
+    return (
+        <Stack gap="lg">
+            <Section label={t('events.kind')}><Text>{t(`events.kinds.${event.kind}`)}</Text></Section>
+            <Section label={t('events.dates')}><Text>{dates}</Text></Section>
+            {places !== null && <Section label={t('events.place')}><Text>{places}</Text></Section>}
+            {event.website !== null && (
+                <Section label={t('events.website')}><Text><TextLink href={event.website}>{event.website}</TextLink></Text></Section>
+            )}
+            {description.length > 0 && (
+                <Section label={t('fields.description')}>
+                    <Stack gap="sm">{description.map((line, index) => <Text key={index}>{line}</Text>)}</Stack>
+                </Section>
+            )}
+        </Stack>
+    );
+}
+
+function Section({label, children}: {readonly label: string; readonly children: ReactNode}) {
+    return (
+        <Stack gap="xs">
+            <Text variant="label" tone="muted">{label}</Text>
+            {children}
+        </Stack>
+    );
+}
+
+const SKELETON_CARDS = [1, 2, 3, 4] as const;
+
+/** Every compo of the event, each a section of its own that a link to the compo leads to. */
+function Compos({event, canChange}: {readonly event: string; readonly canChange: boolean}) {
+    const {t} = useTranslation();
+    const query = useEventCompoResults();
+    const skeleton = useSkeleton(query);
+    const loaded = !skeleton && query.isSuccess;
+    const {hash} = useLocation();
+
+    // The sections come after the page: a link to a compo is followed once its section is there.
+    useEffect(() => {
+        if (loaded && hash !== '') {
+            document.getElementById(decodeURIComponent(hash.slice(1)))?.scrollIntoView();
+        }
+    }, [loaded, hash]);
+
+    if (skeleton || query.isPending) {
+        return (
+            <div data-testid="event-results-skeleton">
+                <CardGrid>{SKELETON_CARDS.map((card) => <li key={card}><SoftwareCardSkeleton/></li>)}</CardGrid>
+            </div>
+        );
+    }
+    if (query.isLoadingError) {
+        return null;
+    }
+    if (query.data.length === 0) {
+        return <Text tone="muted">{t('events.noCompos')}</Text>;
+    }
+    return (
+        <Stack gap="xl">
+            {query.data.map((compo) => <Compo key={compo.id} event={event} compo={compo} canChange={canChange}/>)}
+        </Stack>
+    );
+}
+
+function Compo({event, compo, canChange}: {readonly event: string; readonly compo: CompoResults; readonly canChange: boolean}) {
+    const {t} = useTranslation();
+    const headingId = useId();
+    return (
+        <section id={compoAnchor(compo.id)} aria-labelledby={headingId}>
+            <Stack gap="md">
+                <Inline gap="md" align="baseline" justify="between" wrap>
+                    <Inline gap="md" align="baseline" wrap>
+                        <Heading level={2} variant="title" id={headingId}>{compo.title}</Heading>
+                        {compo.type !== null && <Text as="span" tone="muted">{t(`events.compoTypes.${compo.type}`)}</Text>}
+                    </Inline>
+                    {canChange && <Button href={compoEditPath(event, compo.id)} color="secondary" size="sm">{t('events.editCompo')}</Button>}
+                </Inline>
+                {compo.entries.length === 0 ? (
+                    <Text tone="muted">{t('events.noEntries')}</Text>
+                ) : (
+                    <CardGrid>
+                        {compo.entries.map((entry) => (
+                            <li key={entry.id}>
+                                <SoftwareCard software={entry.software} href={softwarePath(entry.software.id)}>
+                                    <Stack gap="xs">
+                                        {entry.place === null
+                                            ? <Text variant="label" tone="muted">{t('events.noPlace')}</Text>
+                                            : <PlaceMark place={entry.place}/>}
+                                        {entry.notes !== null && <Text variant="bodySm" tone="muted">{entry.notes}</Text>}
+                                    </Stack>
+                                </SoftwareCard>
+                            </li>
+                        ))}
+                    </CardGrid>
+                )}
+            </Stack>
+        </section>
+    );
+}

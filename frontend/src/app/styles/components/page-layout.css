@@ -1,6 +1,6 @@
 :root {
     /* Maximal width of the page content. */
-    --page-layout-max-width: 1200px;
+    --page-layout-max-width: 1900px;
 
     /* Space between the page content and the viewport edges. */
     --page-layout-padding: var(--space-32) var(--space-16);

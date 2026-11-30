@@ -4,6 +4,7 @@ import com.archive.backend.category.domain.CategoryCatalog;
 import com.archive.backend.category.domain.CategoryId;
 import com.archive.backend.category.domain.CategorySet;
 import com.archive.backend.software.domain.Software;
+import com.archive.backend.software.domain.SoftwareHasCompoEntriesException;
 import com.archive.backend.software.domain.SoftwareId;
 import com.archive.backend.software.domain.SoftwareLink;
 import com.archive.backend.software.domain.SoftwareRepository;
@@ -14,6 +15,7 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
@@ -95,6 +97,11 @@ public class JpaSoftwareRepository implements SoftwareRepository {
     @Override
     public void delete(Software software) {
         springDataSoftwareRepository.deleteById(software.getId().value());
-        springDataSoftwareRepository.flush();
+        try {
+            springDataSoftwareRepository.flush();
+        } catch (DataIntegrityViolationException e) {
+            // An entry stored while the software was being deleted keeps it (docs/domain/events.md).
+            throw new SoftwareHasCompoEntriesException();
+        }
     }
 }

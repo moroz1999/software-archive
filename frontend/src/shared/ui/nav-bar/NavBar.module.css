@@ -3,9 +3,10 @@
     box-shadow: var(--nav-bar-shadow);
 }
 
+/* One row at every width: below 992px the links leave it for the panel of the menu. */
 .row {
     display: flex;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     align-items: center;
     gap: var(--nav-bar-actions-gap);
     max-width: var(--nav-bar-max-width);
@@ -15,23 +16,54 @@
 
 .row > nav {
     flex: 1 1 auto;
-    max-width: 100%;
+    min-width: 0;
+}
+
+/* Takes the place of the links on a narrow screen, keeping the controls at the end. */
+.spacer {
+    flex: 1 1 auto;
 }
 
 .brandImage {
     display: block;
 }
 
+/* The controls at the end of the bar, in one row. */
 .actions {
+    display: flex;
     flex: none;
-    max-width: 100%;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: var(--nav-bar-action-gap);
     margin-inline-start: auto;
 }
 
 .list {
     display: flex;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     justify-content: center;
+    gap: var(--nav-bar-gap);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+/* The panel of the menu: the links, then the controls that left the bar. */
+.panel {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--nav-bar-panel-gap);
+}
+
+.panel > nav {
+    align-self: stretch;
+}
+
+/* The links in the panel of the menu, one under another, each as wide as the panel. */
+.panelList {
+    display: flex;
+    flex-direction: column;
     gap: var(--nav-bar-gap);
     margin: 0;
     padding: 0;
@@ -48,6 +80,7 @@
     font-size: var(--nav-bar-link-font-size);
     font-weight: var(--nav-bar-link-font-weight);
     text-decoration: none;
+    white-space: nowrap;
     transition: background var(--nav-bar-transition) ease, color var(--nav-bar-transition) ease;
 }
 
@@ -64,4 +97,9 @@
 .active:hover {
     background: var(--nav-bar-link-active-bg);
     color: var(--nav-bar-link-active-text);
+}
+
+/* A link of the panel takes its whole width. */
+.panelList .link {
+    display: flex;
 }

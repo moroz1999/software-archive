@@ -48,4 +48,33 @@ describe(Drawer, () => {
 
         expect(onClose).toHaveBeenCalledExactlyOnceWith();
     });
+
+    it('may be a modal panel at the start edge, over a backdrop, holding the focus', () => {
+        render(<Drawer open modal side="start" title="Main menu" onClose={vi.fn<() => void>()}><input aria-label="Field"/></Drawer>);
+
+        const drawer = screen.getByRole('dialog', {name: 'Main menu'});
+
+        expect(drawer).toHaveAttribute('aria-modal', 'true');
+        expect(drawer).toHaveClass('drawer', 'start');
+        expect(drawer).toContainElement(document.activeElement instanceof HTMLElement ? document.activeElement : null);
+    });
+
+    it('closes a modal panel by a click on the backdrop and by Escape anywhere', async () => {
+        const onClose = vi.fn<() => void>();
+        render(<Drawer open modal side="start" title="Main menu" onClose={onClose}>Body</Drawer>);
+
+        await userEvent.click(screen.getByTestId('drawer-backdrop'));
+        await userEvent.keyboard('{Escape}');
+
+        expect(onClose).toHaveBeenCalledTimes(2);
+    });
+
+    it('is not closed by a click inside a modal panel', async () => {
+        const onClose = vi.fn<() => void>();
+        render(<Drawer open modal side="start" title="Main menu" onClose={onClose}>Body</Drawer>);
+
+        await userEvent.click(screen.getByText('Body'));
+
+        expect(onClose).not.toHaveBeenCalled();
+    });
 });

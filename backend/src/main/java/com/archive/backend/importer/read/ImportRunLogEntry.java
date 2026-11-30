@@ -10,4 +10,6 @@ public sealed interface ImportRunLogEntry
                 ImportRunFailedEntry,
                 ImportRunAuthorEntry,
                 ImportRunPlaceEntry,
+                ImportRunEventEntry,
+                ImportRunCompoEntry,
                 ImportRunWarningEntry {}

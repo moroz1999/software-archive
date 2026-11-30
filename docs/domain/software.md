@@ -11,7 +11,7 @@ Software (a production) is a release of a program: the work itself, as it is kno
 - It has instructions: how it is loaded, run and played, kept apart from the description and written the same way. The instructions may be unknown.
 - The title follows the common title rules (see the domain index). The description and the release date may be unknown.
 - Software can be added, edited and deleted, its base hardware with it, chosen from the hardware of its platform. For now anyone can do it; access rules come later.
-- Deleting software deletes what belongs only to it: its releases with their files and file trees, screenshots, maps, covers, adverts, alternative titles, languages, links, credits and where it was imported from. The people, groups and labels it credited stay, with their groups.
+- Deleting software deletes what belongs only to it: its releases with their files and file trees, screenshots, maps, covers, adverts, alternative titles, languages, links, credits and where it was imported from. The people, groups and labels it credited stay, with their groups. Software with competition results is not deleted until its results are removed ([events.md](events.md#results)).
 - It can be known under alternative titles; an alternative title can be tied to a language.
 - It lists the languages it is available in.
 - Languages — of the software and of its alternative titles — are chosen from the archive's fixed list of languages, each known by its code.

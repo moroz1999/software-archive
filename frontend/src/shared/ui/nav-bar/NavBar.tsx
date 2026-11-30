@@ -1,6 +1,10 @@
-import type {ReactNode} from 'react';
+import {type ReactNode, useState} from 'react';
 import {Link, useLocation} from 'react-router';
 import {classNames} from '@/shared/lib/class-names';
+import {useMediaQuery} from '@/shared/lib/screen';
+import {Button} from '../button';
+import {Drawer} from '../drawer';
+import {MenuIcon} from '../icon';
 import styles from './NavBar.module.css';
 
 interface NavBarBrand {
@@ -20,19 +24,67 @@ export interface NavBarProps {
     readonly brand?: NavBarBrand;
     /** Controls at the end of the bar, apart from the links. */
     readonly actions?: ReactNode;
+    /** Controls before them that leave the bar for the panel of the menu on a screen narrower than 768px. */
+    readonly secondaryActions?: ReactNode;
 }
 
-/** The bar of the app's sections over every page: a row of section links within the page width, controls at its end. */
-export function NavBar({label, children, brand, actions}: NavBarProps) {
+/**
+ * Below it the links fit the bar no more and move into the panel of the menu: the widest bar, an administrator's in
+ * Russian, needs about 1280px, and a scrollbar takes some more (docs/styles.md#breakpoints).
+ */
+const MENU_QUERY = '(max-width: 1319.98px)';
+
+/** Below it the secondary controls fit the bar beside the menu button no more and move into its panel. */
+const SECONDARY_IN_MENU_QUERY = '(max-width: 767.98px)';
+
+/**
+ * The bar of the app's sections over every page: a row of section links within the page width, controls at its end.
+ * Where the links fit no more, they move into a panel at the left, opened by a menu button before the branding; on a
+ * still narrower screen the secondary controls follow them.
+ */
+export function NavBar({label, children, brand, actions, secondaryActions}: NavBarProps) {
+    const narrow = useMediaQuery(MENU_QUERY);
+    const secondaryInMenu = useMediaQuery(SECONDARY_IN_MENU_QUERY) && narrow;
+    const {key} = useLocation();
+    // The panel is open at the address it was opened at: choosing a section, even the current one, is a navigation,
+    // and the panel has done its job.
+    const [openedAt, setOpenedAt] = useState<string | null>(null);
+    const open = openedAt === key;
+
+    const links = (
+        <nav aria-label={label}>
+            <ul className={narrow ? styles.panelList : styles.list}>{children}</ul>
+        </nav>
+    );
     return (
         <header className={styles.bar}>
             <div className={styles.row}>
+                {narrow && (
+                    <Button color="transparent" square ariaLabel={label} ariaHasPopup="dialog" ariaExpanded={open} onClick={() => {
+                        setOpenedAt(key);
+                    }}>
+                        <MenuIcon/>
+                    </Button>
+                )}
                 {brand !== undefined && <Brand {...brand}/>}
-                <nav aria-label={label}>
-                    <ul className={styles.list}>{children}</ul>
-                </nav>
-                {actions !== undefined && <div className={styles.actions}>{actions}</div>}
+                {narrow ? <span className={styles.spacer}/> : links}
+                {(actions !== undefined || (secondaryActions !== undefined && !secondaryInMenu)) && (
+                    <div className={styles.actions}>
+                        {!secondaryInMenu && secondaryActions}
+                        {actions}
+                    </div>
+                )}
             </div>
+            {narrow && (
+                <Drawer open={open} modal side="start" title={label} onClose={() => {
+                    setOpenedAt(null);
+                }}>
+                    <div className={styles.panel}>
+                        {links}
+                        {secondaryInMenu && secondaryActions}
+                    </div>
+                </Drawer>
+            )}
         </header>
     );
 }

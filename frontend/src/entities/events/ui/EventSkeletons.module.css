@@ -1,0 +1,27 @@
+.row {
+    height: var(--event-skeletons-row-height);
+}
+
+.title {
+    width: var(--event-skeletons-title-width);
+    height: var(--event-skeletons-title-height);
+}
+
+.label {
+    width: var(--event-skeletons-label-width);
+    height: var(--event-skeletons-label-height);
+}
+
+.line {
+    width: var(--event-skeletons-line-width);
+    height: var(--event-skeletons-line-height);
+}
+
+.form {
+    max-width: var(--event-skeletons-form-max-width);
+}
+
+.input {
+    width: 100%;
+    height: var(--event-skeletons-input-height);
+}

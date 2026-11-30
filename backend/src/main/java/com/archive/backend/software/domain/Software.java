@@ -327,6 +327,17 @@ public final class Software {
         markChanged();
     }
 
+    /**
+     * Software with recorded competition results stays until they are removed or corrected (docs/domain/events.md);
+     * otherwise it is going like {@link #delete()}.
+     */
+    public void delete(SoftwareResults results) {
+        if (results.recordedFor(id)) {
+            throw new SoftwareHasCompoEntriesException();
+        }
+        delete();
+    }
+
     /** Tells the software is going: its repository deletes it. */
     public void delete() {
         events.add(new SoftwareChanged(id));

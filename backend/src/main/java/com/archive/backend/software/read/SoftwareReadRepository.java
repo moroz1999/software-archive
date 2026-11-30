@@ -17,7 +17,7 @@ public interface SoftwareReadRepository {
      */
     Page<SoftwareSummary> findLatest(@Nullable String platform, Pageable pageable);
 
-    List<SoftwareLink> findTitles(String phrase, int limit);
+    List<FoundSoftware> findTitles(String phrase, int limit, String language);
 
     List<SoftwareSummary> findCompilationPrograms(UUID compilation);
 

@@ -36,6 +36,7 @@ import com.archive.backend.software.domain.ScreenshotImage;
 import com.archive.backend.software.domain.SoftwareCreditDraft;
 import com.archive.backend.software.domain.SoftwareId;
 import com.archive.backend.software.domain.SoftwareSupplement;
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
@@ -65,6 +66,7 @@ public class ImportProgramHandler {
     private final RecordImportOutcomeHandler recordOutcome;
     private final RecordImportLogHandler logged;
     private final AddSoftwareLinksHandler addLinks;
+    private final ImportResultsHandler importResults;
 
     @Transactional
     public ImportProgramResult handle(ImportProgramCommand c) {
@@ -93,7 +95,7 @@ public class ImportProgramHandler {
                                     program.title().value(),
                                     supplements),
                             imported.taken())));
-            logWarnings(c, program);
+            logResultsAndWarnings(c, program, known.get());
             return ImportProgramResult.KNOWN;
         }
         SoftwareId software = add(program, credits);
@@ -106,13 +108,18 @@ public class ImportProgramHandler {
                                 new ImportedEntryId(software.value()),
                                 program.title().value()),
                         imported.taken())));
-        logWarnings(c, program);
+        logResultsAndWarnings(c, program, software);
         return ImportProgramResult.ADDED;
     }
 
-    /** What of the program could not be taken as the source gives it, after what it came to. */
-    private void logWarnings(ImportProgramCommand c, SourceProgram program) {
-        logged.handle(new RecordImportLogCommand(c.run(), ImportLogEntry.warningsOf(program)));
+    /**
+     * After what the program came to: its results, with the events and compos they created, and what of the program
+     * could not be taken as the source gives it.
+     */
+    private void logResultsAndWarnings(ImportProgramCommand c, SourceProgram program, SoftwareId software) {
+        List<ImportLogEntry> lines = new ArrayList<>(importResults.handle(new ImportResultsCommand(program, software)));
+        lines.addAll(ImportLogEntry.warningsOf(program));
+        logged.handle(new RecordImportLogCommand(c.run(), lines));
     }
 
     /**

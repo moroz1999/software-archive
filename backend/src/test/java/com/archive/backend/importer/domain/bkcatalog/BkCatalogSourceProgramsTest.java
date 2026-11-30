@@ -3,9 +3,13 @@ package com.archive.backend.importer.domain.bkcatalog;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.archive.backend.category.domain.CategoryId;
+import com.archive.backend.event.domain.EventTitle;
+import com.archive.backend.event.domain.compo.CompoTitle;
+import com.archive.backend.event.domain.compo.Placement;
 import com.archive.backend.hardware.domain.HardwareCode;
 import com.archive.backend.importer.domain.ExternalPage;
 import com.archive.backend.importer.domain.source.SourceAuthor;
+import com.archive.backend.importer.domain.source.SourceCompoEntry;
 import com.archive.backend.importer.domain.source.SourceProgram;
 import com.archive.backend.importer.domain.source.SourceRelease;
 import com.archive.backend.importer.domain.source.SourceWarning;
@@ -36,6 +40,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 /** An entry of bk-catalog read by the rules of the site (docs/domain/imports.md#bk-catalog). */
 class BkCatalogSourceProgramsTest {
@@ -516,6 +521,53 @@ class BkCatalogSourceProgramsTest {
         assertThat(program.lineage()).isEqualTo(new SoftwareLineage(LineageKind.PORT, null, Set.of(), null));
         assertThat(program.warnings())
                 .containsExactly(new SourceWarning(SourceWarning.Kind.LINEAGE_SOURCE_TOO_LONG, title));
+    }
+
+    @Test
+    void takesTheResultOfADemoAtTheCompoOfTheParty() {
+        SourceProgram program = BkCatalogSourcePrograms.of(
+                demo(Map.of("Демопати", "CAFe 2019", "Компо", "BK intro", "Место", "2")), site);
+
+        assertThat(program.compoEntries())
+                .containsExactly(new SourceCompoEntry(
+                        new EventTitle("CAFe 2019"), Year.of(2019), new CompoTitle("BK intro"), new Placement(2)));
+        assertThat(program.warnings()).isEmpty();
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"n/a", "", "not shown", "disqualified"})
+    void takesAResultWithoutAPlaceWhenThePlaceIsNoNumber(String place) {
+        SourceProgram program = BkCatalogSourcePrograms.of(
+                demo(Map.of("Демопати", "BK-Mania 1997", "Компо", "BK demo", "Место", place)), site);
+
+        assertThat(program.compoEntries())
+                .containsExactly(new SourceCompoEntry(
+                        new EventTitle("BK-Mania 1997"), Year.of(1997), new CompoTitle("BK demo"), null));
+    }
+
+    @Test
+    void takesNoYearOfAPartyWhoseTitleEndsInNone() {
+        SourceProgram program = BkCatalogSourcePrograms.of(
+                demo(Map.of("Демопати", "Forgotten Party", "Компо", "BK demo", "Место", "1")), site);
+
+        assertThat(program.compoEntries())
+                .singleElement()
+                .satisfies(result -> assertThat(result.year()).isNull());
+    }
+
+    @Test
+    void warnsOfAResultWhoseCompoIsNotNamedAndTakesNone() {
+        SourceProgram program = BkCatalogSourcePrograms.of(
+                demo(Map.of("Демопати", "Demodulation 2021", "Компо", "n/a", "Место", "n/a")), site);
+
+        assertThat(program.compoEntries()).isEmpty();
+        assertThat(program.warnings()).containsExactly(new SourceWarning(SourceWarning.Kind.COMPO_UNKNOWN, "n/a"));
+    }
+
+    @Test
+    void hasNoResultOfAnEntryNamingNoParty() {
+        assertThat(BkCatalogSourcePrograms.of(demo(Map.of()), site).compoEntries())
+                .isEmpty();
     }
 
     private static BkCatalogEntry game(Map<String, String> columns) {

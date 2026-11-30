@@ -10,7 +10,7 @@ Countries and cities are listed by the name visitors see. Cities are chosen with
 
 ## Keeping
 
-Administrators keep the countries and the cities in the management, as a tree: every country with its cities under it, each with how many places of people, groups and labels are in it — a country counting those in its cities too.
+Administrators keep the countries and the cities in the management, as a tree: every country with its cities under it, each with how many places of people, groups, labels and events are in it — a country counting those in its cities too.
 
 - A country or a city is added and edited with its names and its coordinates, a latitude and a longitude given both or not at all; coordinates are kept for later use and may stay unknown.
 - The cities of no known country are listed apart, over the tree, each with how many places are in it, and are put in a country one by one; the places in such a city are then in that country.

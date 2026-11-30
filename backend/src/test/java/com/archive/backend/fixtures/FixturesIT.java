@@ -5,6 +5,7 @@ import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.containsInAnyOrder;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.greaterThan;
+import static org.hamcrest.Matchers.greaterThanOrEqualTo;
 import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.hasItems;
 import static org.hamcrest.Matchers.hasSize;
@@ -265,6 +266,27 @@ class FixturesIT {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.page.totalElements").value(6))
                 .andExpect(jsonPath("$.content[0].target.title").value("Elite"));
+    }
+
+    @Test
+    void fixtureEventsCoverEveryPrecisionOfDatesAndBothFormats() throws Exception {
+        mvc.perform(get("/api/events?size=50"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content[?(@.format == 'online')]", hasSize(greaterThanOrEqualTo(1))))
+                .andExpect(jsonPath("$.content[?(@.place != null)]", hasSize(greaterThanOrEqualTo(1))))
+                .andExpect(jsonPath(
+                        "$.content[?(@.startDate == null && @.endDate == null && @.year != null)]",
+                        hasSize(greaterThanOrEqualTo(1))))
+                .andExpect(jsonPath(
+                        "$.content[?(@.startDate =~ /\\d{4}-12-.*/ && @.endDate =~ /\\d{4}-01-.*/)]",
+                        hasSize(greaterThanOrEqualTo(1))));
+    }
+
+    @Test
+    void aFixtureSoftwareHasResultsInMoreThanOneCompo() throws Exception {
+        mvc.perform(get("/api/software/{id}/compo-entries", ELITE))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[*].entries[*]", hasSize(greaterThanOrEqualTo(2))));
     }
 
     @Test

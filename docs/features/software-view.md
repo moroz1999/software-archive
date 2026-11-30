@@ -22,6 +22,7 @@ The page of one software ([domain/software.md](../domain/software.md)) at `/soft
   - a table of Title (leading to the release page, with the first screenshot beside it and the description under it), Release date, Version, Type, Hardware, Credits (the names credited on the release with their role chips, leading as the authors of the software do), Archive ("Download" when an archive is available) and "Edit", in the order they come; Title sorts from A, Release date from the newest with unknown dates last, a second click turns the order round;
   - "Type" shows the releases of one type, offered only when they are of more than one; an unknown type is not shown;
   - "Table / Cards" switches to cards with the release details, credits, screenshots, and "Download" alongside the archive size. A phone always shows cards.
+- "Competition results", below the releases: the events and compos the software took part in, with its places ([events.md](events.md#on-a-works-page)). Left out when it entered no compo.
 - "Compilation programs", directly below the releases, uses the catalog's cards with their screenshots. It appears when the compilation has programs.
 - Votes follow the releases and any compilation programs. Each voter is shown with their stars and the day, newest first. "Nobody has voted yet." appears without votes.
 - Then who added the software and on which day ("Added by Zork on 4 March 2026"), only the day once their account is gone ([domain/users.md](../domain/users.md#who-added-an-entry)).
@@ -38,6 +39,7 @@ Each release shows its effective hardware ([domain/hardware.md](../domain/hardwa
 - The page preloads the software's details and its rating ([data-loading.md](../data-loading.md)): within 300 ms it appears filled, otherwise with a skeleton of the heading and the details.
 - The votes are a lazy block below the releases, with a skeleton of their rows.
 - The compilation programs load when their card skeletons come near the viewport.
+- The competition results load when their place comes near the viewport; nothing stands in for them until then.
 - Unknown software, and an id in the URL that cannot be one, show the not found page ([error-handling.md](../error-handling.md)); a malformed id is never sent to the backend.
 - Any other business error is shown inline with Retry; system errors go to the error dialog ([error-handling.md](../error-handling.md)).
 

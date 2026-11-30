@@ -4,6 +4,7 @@ import type {TFunction} from 'i18next';
 import {Trans, useTranslation} from 'react-i18next';
 import {authorPath} from '@/entities/authors';
 import {groupPath} from '@/entities/groups';
+import {compoPath, eventPath} from '@/entities/events';
 import {labelPath} from '@/entities/labels';
 import {fileSizeText, softwarePath} from '@/entities/software';
 import {Chip} from '@/shared/ui/chip';
@@ -84,7 +85,7 @@ function Progress({progress}: {readonly progress: ImportRunProgress}) {
     return progress.url === null ? <Text>{text}</Text> : <TextLink href={progress.url}>{text}</TextLink>;
 }
 
-/** What a line of the log tells, leading to what it names: software, a page of the source, an author. */
+/** What a line of the log tells, leading to what it names: software, a page of the source, an author, an event. */
 function LogEntryText({line}: {readonly line: ImportLogLine}) {
     const {t} = useTranslation();
     switch (line.kind) {
@@ -157,6 +158,22 @@ function LogEntryText({line}: {readonly line: ImportLogLine}) {
             );
         case 'place':
             return t(`imports.lines.place.${line.entry.kind}`, {name: line.entry.name});
+        case 'event':
+            return (
+                <Trans
+                    i18nKey="imports.lines.event"
+                    values={{title: line.entry.exists ? line.entry.title : t('imports.deleted', {title: line.entry.title})}}
+                    components={{event: line.entry.exists ? <LinkTo href={eventPath(line.entry.id)}/> : <span/>}}
+                />
+            );
+        case 'compo':
+            return (
+                <Trans
+                    i18nKey="imports.lines.compo"
+                    values={{title: line.entry.exists ? line.entry.title : t('imports.deleted', {title: line.entry.title}), event: line.entry.eventTitle}}
+                    components={{compo: line.entry.exists ? <LinkTo href={compoPath(line.entry.event, line.entry.id)}/> : <span/>}}
+                />
+            );
     }
 }
 

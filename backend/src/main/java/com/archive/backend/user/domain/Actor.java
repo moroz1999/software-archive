@@ -83,6 +83,13 @@ public record Actor(@Nullable UserId id, Set<UserGroup> groups) {
     }
 
     /**
+     * Whether they may keep the events, their compos and results: administrators only.
+     */
+    public boolean mayKeepEvents() {
+        return isAdministrator();
+    }
+
+    /**
      * Whether they may keep the countries and the cities: administrators only.
      */
     public boolean mayKeepPlaces() {

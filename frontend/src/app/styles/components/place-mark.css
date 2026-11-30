@@ -1,0 +1,9 @@
+:root {
+    /* Diameter of the mark of the first three places. */
+    --place-mark-size: var(--space-12);
+
+    /* Colors of the marks of the first, second and third place. */
+    --place-mark-gold: var(--warning-500);
+    --place-mark-silver: var(--secondary-400);
+    --place-mark-bronze: var(--warning-800);
+}

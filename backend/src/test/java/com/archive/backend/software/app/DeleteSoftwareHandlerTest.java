@@ -10,6 +10,7 @@ import com.archive.backend.category.domain.CategorySet;
 import com.archive.backend.hardware.domain.HardwareSet;
 import com.archive.backend.hardware.domain.PlatformCode;
 import com.archive.backend.shared.domain.error.NotFoundException;
+import com.archive.backend.shared.domain.error.RuleViolationException;
 import com.archive.backend.software.domain.Software;
 import com.archive.backend.software.domain.SoftwareCredits;
 import com.archive.backend.software.domain.SoftwareId;
@@ -25,7 +26,7 @@ class DeleteSoftwareHandlerTest {
     private static final PlatformCode VECTOR = new PlatformCode("vector");
 
     private final InMemorySoftwareRepository repository = new InMemorySoftwareRepository();
-    private final DeleteSoftwareHandler handler = new DeleteSoftwareHandler(repository, event -> {});
+    private final DeleteSoftwareHandler handler = new DeleteSoftwareHandler(repository, software -> false, event -> {});
 
     @Test
     void removesTheSoftware() {
@@ -42,6 +43,26 @@ class DeleteSoftwareHandlerTest {
         handler.handle(new DeleteSoftwareCommand(ADMIN, ID));
 
         assertThat(repository.findById(ID)).isEmpty();
+    }
+
+    @Test
+    void keepsSoftwareWithCompetitionResults() {
+        repository.save(Software.create(
+                ID,
+                new SoftwareTitle("Elite"),
+                null,
+                null,
+                HardwareSet.restore(VECTOR, Set.of()),
+                CategorySet.EMPTY,
+                SoftwareCredits.EMPTY,
+                BY_OTHER));
+        DeleteSoftwareHandler withResults = new DeleteSoftwareHandler(repository, ID::equals, event -> {});
+
+        assertThatThrownBy(() -> withResults.handle(new DeleteSoftwareCommand(ADMIN, ID)))
+                .isInstanceOfSatisfying(
+                        RuleViolationException.class,
+                        e -> assertThat(e.code()).isEqualTo("software.has-compo-entries"));
+        assertThat(repository.findById(ID)).isPresent();
     }
 
     @Test

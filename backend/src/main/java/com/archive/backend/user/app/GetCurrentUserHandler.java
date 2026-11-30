@@ -46,6 +46,9 @@ public class GetCurrentUserHandler {
         if (actor.mayKeepCategories()) {
             abilities.add(Ability.KEEP_CATEGORIES.code());
         }
+        if (actor.mayKeepEvents()) {
+            abilities.add(Ability.KEEP_EVENTS.code());
+        }
         if (actor.mayUseAssistant()) {
             abilities.add(Ability.USE_ASSISTANT.code());
         }

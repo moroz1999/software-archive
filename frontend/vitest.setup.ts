@@ -45,6 +45,11 @@ Object.defineProperty(globalThis, 'matchMedia', {
     value: (query: string) => ({matches: false, media: query, addEventListener: () => undefined, removeEventListener: () => undefined}),
 });
 
+// jsdom does not scroll: an element scrolled into view stays where it is.
+if (typeof Element !== 'undefined') {
+    Element.prototype.scrollIntoView = () => undefined;
+}
+
 // jsdom has no Popover API, yet hides every popover until it is shown. Showing and hiding one toggle a marker that
 // this stylesheet shows, as the browser shows an open popover; tests spy on the calls to see that overlays make them.
 // jsdom weighs its own stylesheet against the page's by specificity alone, so the rule needs `!important` to win as an

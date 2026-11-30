@@ -1,8 +1,12 @@
 package com.archive.backend.importer.domain.bkcatalog;
 
+import com.archive.backend.event.domain.EventTitle;
+import com.archive.backend.event.domain.compo.CompoTitle;
+import com.archive.backend.event.domain.compo.Placement;
 import com.archive.backend.hardware.domain.PlatformCode;
 import com.archive.backend.importer.domain.ExternalPage;
 import com.archive.backend.importer.domain.source.SourceAuthor;
+import com.archive.backend.importer.domain.source.SourceCompoEntry;
 import com.archive.backend.importer.domain.source.SourceProgram;
 import com.archive.backend.importer.domain.source.SourceRelease;
 import com.archive.backend.importer.domain.source.SourceWarning;
@@ -24,6 +28,7 @@ import com.archive.backend.software.domain.SoftwareLinkType;
 import com.archive.backend.software.domain.SoftwareTitle;
 import com.archive.backend.software.domain.SoftwareUrl;
 import java.io.ByteArrayInputStream;
+import java.time.Year;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.EnumSet;
@@ -32,6 +37,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import org.jspecify.annotations.Nullable;
@@ -48,6 +54,11 @@ public final class BkCatalogSourcePrograms {
     private static final int SCREENSHOTS = 12;
     private static final Pattern COMMA = Pattern.compile("\\s*,\\s*");
     private static final Pattern GAME_ID = Pattern.compile("\\d+");
+    private static final Pattern PLACE = Pattern.compile("[1-9]\\d*");
+    /** The year a party is titled by, at the end of its title: "CAFe 2019". */
+    private static final Pattern PARTY_YEAR = Pattern.compile("(?:^|\\s)((?:19|20)\\d{2})$");
+    /** What the catalog writes for a compo it does not know. */
+    private static final String NO_COMPO = "n/a";
 
     /** The columns of the people of an entry, each with the role it credits them with. */
     private static final Map<String, String> ROLES = rolesByColumn();
@@ -111,6 +122,7 @@ public final class BkCatalogSourcePrograms {
                 releasesOf(entry, site, came, warnings),
                 linksOf(entry),
                 lineageOf(entry, warnings),
+                compoEntriesOf(entry, warnings),
                 warnings);
     }
 
@@ -226,6 +238,30 @@ public final class BkCatalogSourcePrograms {
         } catch (InvalidValueException e) {
             return Optional.empty();
         }
+    }
+
+    /**
+     * The result of a demo at a party: the party with the year its title ends in, the compo and the place; a place that
+     * is no number ("n/a", "not shown", "disqualified") is none. A compo the entry does not name takes no result and
+     * warns of it.
+     */
+    private static List<SourceCompoEntry> compoEntriesOf(BkCatalogEntry entry, List<SourceWarning> warnings) {
+        String party = entry.get("Демопати");
+        if (party.isEmpty()) {
+            return List.of();
+        }
+        String compo = entry.get("Компо");
+        if (compo.isEmpty() || compo.equals(NO_COMPO)) {
+            warnings.add(new SourceWarning(SourceWarning.Kind.COMPO_UNKNOWN, compo));
+            return List.of();
+        }
+        Matcher year = PARTY_YEAR.matcher(party);
+        String place = entry.get("Место");
+        return List.of(new SourceCompoEntry(
+                new EventTitle(party),
+                year.find() ? Year.of(Integer.parseInt(year.group(1))) : null,
+                new CompoTitle(compo),
+                PLACE.matcher(place).matches() ? new Placement(Integer.parseInt(place)) : null));
     }
 
     /**

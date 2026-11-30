@@ -50,10 +50,8 @@ describe(MainMenu, () => {
 
         const menu = within(screen.getByRole('navigation', {name: 'Main menu'}));
 
-        expect(menu.getByRole('link', {name: 'Home'})).toHaveAttribute('href', '/');
-        expect(menu.getByRole('link', {name: 'Software'})).toHaveAttribute('href', '/software');
-        expect(menu.getByRole('link', {name: 'Authors'})).toHaveAttribute('href', '/authors');
-        expect(menu.getByRole('link', {name: 'Groups'})).toHaveAttribute('href', '/groups');
+        expect(['Home', 'Software', 'Authors', 'Groups', 'Events'].map((name) => menu.getByRole('link', {name}).getAttribute('href')))
+            .toStrictEqual(['/', '/software', '/authors', '/groups', '/events']);
         expect(menu.queryByRole('link', {name: 'Management'})).not.toBeInTheDocument();
     });
 

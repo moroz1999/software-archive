@@ -44,6 +44,8 @@ class ImportBkCatalogIT {
     private static final String HOME = "https://kalininskiy.github.io/bk-catalog/";
     private static final String HEADER = "ID,Название,Авторы,Издатель,Год выпуска,Платформа,Жанр,Описание,"
             + "Имя файла 1,Описание файла 1,Скриншот 1,Ссылка на страницу\n";
+    private static final String DEMOSCENE_HEADER = "ID,Название,Авторы,Издатель,Год выпуска,Платформа,Жанр,Описание,"
+            + "Имя файла 1,Описание файла 1,Скриншот 1,Ссылка на страницу,Демопати,Компо,Место\n";
     private static final UUID ADULT = UUID.fromString("c3d2848f-3803-5b6b-b52d-102ebd3fa715");
     private static final UUID WILD = UUID.fromString("64ad90af-cf42-59c0-ad1f-52500c3ec926");
     private static final byte[] PNG = {(byte) 0x89, 'P', 'N', 'G', '\r', '\n', 0x1A, '\n', 0, 0, 0, 0};
@@ -82,8 +84,9 @@ class ImportBkCatalogIT {
                         + "2026342,БЕЙСИК 85,,,1985,,Язык программирования,,basic01bk.zip,,,\n");
         http.serve(
                 FILES + "content/demoscene.csv",
-                HEADER
-                        + "3000215,Bad Apple,,Excess Team,2021,БК0011М,wild,Шикарная демка.,bad_apple_bk.zip,,lost.png,\n");
+                DEMOSCENE_HEADER
+                        + "3000215,Bad Apple,,Excess Team,2021,БК0011М,wild,Шикарная демка.,bad_apple_bk.zip,,lost.png,,"
+                        + "DiHALT Summer 2021,wild demo,3\n");
         http.serve(FILES + "bk_games_files/digger.zip", FakeSourceHttp.zip("DIGGER.BIN"));
         http.serve(FILES + "bk_games_files/kama.zip", FakeSourceHttp.zip("KAMA.BIN"));
         http.serve(FILES + "bk_games_screenshots/digger.png", PNG);
@@ -94,6 +97,10 @@ class ImportBkCatalogIT {
     @AfterEach
     void cleanUp() {
         UUID importer = Importer.ID.value();
+        jdbc.update(
+                "DELETE FROM compo_entry WHERE software_id IN (SELECT id FROM software WHERE added_by = ?)", importer);
+        jdbc.update("DELETE FROM compo WHERE event_id IN (SELECT id FROM event WHERE name = 'DiHALT Summer 2021')");
+        jdbc.update("DELETE FROM event WHERE name = 'DiHALT Summer 2021'");
         jdbc.update("DELETE FROM software WHERE added_by = ?", importer);
         jdbc.update("DELETE FROM label WHERE added_by = ?", importer);
         jdbc.update("DELETE FROM external_origin");
@@ -192,6 +199,19 @@ class ImportBkCatalogIT {
                 .containsExactly(new ImportRunWarningEntry(
                         "demo-3000215", HOME + "#demo-3000215", "Bad Apple", "screenshot-missing", "lost.png"));
         assertThat(software("Bad Apple")).isNotNull();
+    }
+
+    @Test
+    void entersADemoInTheCompoOfThePartyItWasShownAt() {
+        run(BkCatalogSection.DEMOSCENE);
+
+        assertThat(jdbc.queryForList(
+                        "SELECT e.name || ' ' || e.type || ' ' || e.year || ' / ' || c.name || ' / ' || ce.placement"
+                                + " FROM compo_entry ce JOIN compo c ON c.id = ce.compo_id"
+                                + " JOIN event e ON e.id = c.event_id WHERE ce.software_id = ?",
+                        String.class,
+                        software("Bad Apple")))
+                .containsExactly("DiHALT Summer 2021 demoparty 2021 / wild demo / 3");
     }
 
     @Test

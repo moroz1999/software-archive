@@ -4,6 +4,7 @@ import {AUTHOR_EDIT_ROUTE, AUTHOR_NEW_PATH, AUTHOR_ROUTE, AUTHORS_PATH} from '@/
 import {CATEGORIES_PATH, CATEGORY_EDIT_ROUTE, CATEGORY_NEW_PATH} from '@/entities/categories';
 import {HARDWARE_EDIT_ROUTE, HARDWARE_GROUP_EDIT_ROUTE, HARDWARE_GROUP_NEW_PATH, HARDWARE_NEW_PATH, HARDWARE_PATH} from '@/entities/hardware';
 import {CITY_EDIT_ROUTE, CITY_NEW_PATH, COUNTRY_EDIT_ROUTE, COUNTRY_NEW_PATH, GEOGRAPHY_PATH} from '@/entities/locations';
+import {COMPO_EDIT_ROUTE, COMPO_NEW_ROUTE, EVENT_EDIT_ROUTE, EVENT_NEW_PATH, EVENT_ROUTE, EVENTS_PATH} from '@/entities/events';
 import {GROUP_EDIT_ROUTE, GROUP_NEW_PATH, GROUP_ROUTE, GROUPS_PATH} from '@/entities/groups';
 import {COMMENTS_PATH} from '@/features/comment/latest';
 import {LABEL_EDIT_ROUTE, LABEL_NEW_PATH, LABEL_ROUTE} from '@/entities/labels';
@@ -25,6 +26,12 @@ import {loadCityEditPage, loadCountryEditPage, preloadCityEditPage, preloadCount
 import {loadCityNewPage, loadCountryNewPage, preloadCityNewPage} from '@/pages/management/place-new';
 import {loadManagementUserEditPage, preloadManagementUserEditPage} from '@/pages/management/user-edit';
 import {loadManagementUsersPage, preloadManagementUsersPage, shouldPreloadManagementUsersPage} from '@/pages/management/users';
+import {loadCompoEditPage, preloadCompoEditPage, shouldPreloadCompoEditPage} from '@/pages/event/compo-edit';
+import {loadCompoNewPage, preloadCompoNewPage} from '@/pages/event/compo-new';
+import {loadEventEditPage, preloadEventEditPage} from '@/pages/event/event-edit';
+import {loadEventNewPage, preloadEventNewPage} from '@/pages/event/event-new';
+import {loadEventViewPage, preloadEventViewPage} from '@/pages/event/event-view';
+import {loadEventsPage, preloadEventsPage, shouldPreloadEventsPage} from '@/pages/event/events';
 import {loadGroupEditPage, preloadGroupEditPage} from '@/pages/group-edit';
 import {loadGroupNewPage, preloadGroupNewPage} from '@/pages/group-new';
 import {loadGroupViewPage, preloadGroupViewPage} from '@/pages/group-view';
@@ -109,6 +116,24 @@ const routes = (queryClient: QueryClient): RouteObject[] => [{Component: AppLayo
         {path: GROUP_NEW_PATH, loader: preloadGroupNewPage(queryClient), lazy: {Component: loadGroupNewPage}, HydrateFallback: nothing},
         {path: GROUP_ROUTE, loader: preloadGroupViewPage(queryClient), lazy: {Component: loadGroupViewPage}, HydrateFallback: nothing},
         {path: GROUP_EDIT_ROUTE, loader: preloadGroupEditPage(queryClient), lazy: {Component: loadGroupEditPage}, HydrateFallback: nothing},
+        {
+            path: EVENTS_PATH,
+            loader: preloadEventsPage(queryClient),
+            shouldRevalidate: shouldPreloadEventsPage,
+            lazy: {Component: loadEventsPage},
+            HydrateFallback: nothing,
+        },
+        {path: EVENT_NEW_PATH, loader: preloadEventNewPage(queryClient), lazy: {Component: loadEventNewPage}, HydrateFallback: nothing},
+        {path: EVENT_ROUTE, loader: preloadEventViewPage(queryClient), lazy: {Component: loadEventViewPage}, HydrateFallback: nothing},
+        {path: EVENT_EDIT_ROUTE, loader: preloadEventEditPage(queryClient), lazy: {Component: loadEventEditPage}, HydrateFallback: nothing},
+        {path: COMPO_NEW_ROUTE, loader: preloadCompoNewPage(queryClient), lazy: {Component: loadCompoNewPage}, HydrateFallback: nothing},
+        {
+            path: COMPO_EDIT_ROUTE,
+            loader: preloadCompoEditPage(queryClient),
+            shouldRevalidate: shouldPreloadCompoEditPage,
+            lazy: {Component: loadCompoEditPage},
+            HydrateFallback: nothing,
+        },
         {path: LABEL_NEW_PATH, loader: preloadLabelNewPage(queryClient), lazy: {Component: loadLabelNewPage}, HydrateFallback: nothing},
         {path: LABEL_ROUTE, loader: preloadLabelViewPage(queryClient), lazy: {Component: loadLabelViewPage}, HydrateFallback: nothing},
         {path: LABEL_EDIT_ROUTE, loader: preloadLabelEditPage(queryClient), lazy: {Component: loadLabelEditPage}, HydrateFallback: nothing},

@@ -5,6 +5,10 @@ import com.archive.backend.category.domain.CategoryCatalog;
 import com.archive.backend.category.domain.CategoryHierarchy;
 import com.archive.backend.category.domain.CategoryParents;
 import com.archive.backend.category.domain.CategorySets;
+import com.archive.backend.event.domain.compo.ArchivedEvents;
+import com.archive.backend.event.domain.compo.ArchivedWorks;
+import com.archive.backend.event.domain.compo.EnteredWorks;
+import com.archive.backend.event.domain.compo.KnownEvents;
 import com.archive.backend.geo.domain.GeoCatalog;
 import com.archive.backend.geo.domain.KnownCountries;
 import com.archive.backend.geo.domain.Places;
@@ -68,6 +72,16 @@ public class DomainServicesConfig {
     @Bean
     public KnownCountries knownCountries(GeoCatalog catalog) {
         return new KnownCountries(catalog);
+    }
+
+    @Bean
+    public EnteredWorks enteredWorks(ArchivedWorks works) {
+        return new EnteredWorks(works);
+    }
+
+    @Bean
+    public KnownEvents knownEvents(ArchivedEvents events) {
+        return new KnownEvents(events);
     }
 
     @Bean

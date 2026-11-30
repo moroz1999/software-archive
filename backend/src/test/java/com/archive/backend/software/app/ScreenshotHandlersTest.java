@@ -219,7 +219,8 @@ class ScreenshotHandlersTest {
         List<ScreenshotId> own = added(null, PNG);
         List<ScreenshotId> ofRelease = added(AY_MOD, GIF);
 
-        new DeleteSoftwareHandler(repository, events).handle(new DeleteSoftwareCommand(ADMIN, ELITE));
+        new DeleteSoftwareHandler(repository, software -> false, events)
+                .handle(new DeleteSoftwareCommand(ADMIN, ELITE));
 
         assertThat(files.discarded).containsExactlyInAnyOrder(own.get(0), ofRelease.get(0));
     }

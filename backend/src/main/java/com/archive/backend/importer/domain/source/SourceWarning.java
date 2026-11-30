@@ -27,7 +27,10 @@ public record SourceWarning(Kind kind, String value) {
         LINEAGE,
         LINEAGE_SOURCE_TOO_LONG,
         FILE_MISSING,
-        SCREENSHOT_MISSING;
+        SCREENSHOT_MISSING,
+        COMPO_UNKNOWN,
+        EVENT_AMBIGUOUS,
+        COMPO_AMBIGUOUS;
 
         /** The code it is known by outside the backend: {@code FILE_MISSING} as {@code file-missing}. */
         public String code() {

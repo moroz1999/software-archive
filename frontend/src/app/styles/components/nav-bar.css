@@ -4,7 +4,7 @@
     --nav-bar-shadow: var(--shadow-lg);
 
     /* Width of the bar's row, the same as the page content, and its padding. */
-    --nav-bar-max-width: 1200px;
+    --nav-bar-max-width: 1900px;
     --nav-bar-padding: var(--space-8) var(--space-16);
 
     /* Gap between the links. */
@@ -12,6 +12,12 @@
 
     /* Gap between the links and the controls next to them. */
     --nav-bar-actions-gap: var(--space-16);
+
+    /* Gap between the controls at the end of the bar. */
+    --nav-bar-action-gap: var(--space-8);
+
+    /* Gap between the links and the controls in the panel of the menu. */
+    --nav-bar-panel-gap: var(--space-24);
 
     /* Link: height, padding, corner radius, text. */
     --nav-bar-link-height: 36px;

@@ -78,6 +78,7 @@ interface Galleries {
     readonly votes?: () => Response;
     readonly vote?: () => Response;
     readonly comments?: () => Response;
+    readonly results?: () => Response;
 }
 
 const RATED = {rating: 4.0769, votesAmount: 3, myVote: null};
@@ -99,6 +100,7 @@ function stubFetch(details: () => Response, releases: () => Response = json([AY_
         [`/api/software/${ID}/votes`, galleries.votes ?? json([])],
         [`/api/software/${ID}/vote`, galleries.vote ?? json(RATED)],
         [`/api/software/${ID}/comments`, galleries.comments ?? json([])],
+        [`/api/software/${ID}/compo-entries`, galleries.results ?? json([])],
         ['/api/auth/me', me],
     ]));
 }
@@ -121,6 +123,47 @@ describe(SoftwareView, () => {
             unsubscribe();
         });
         unsubscribers.length = 0;
+    });
+
+    it('shows the competition results of the work by event, newest first, leading to each event and compo', async () => {
+        const CC = '00000000-0000-0000-00e0-000000000001';
+        const DIHALT = '00000000-0000-0000-00e0-000000000002';
+        const TINY = '00000000-0000-0000-00e1-000000000001';
+        const WILD = '00000000-0000-0000-00e1-000000000002';
+        const BYTES = '00000000-0000-0000-00e1-000000000003';
+        stubFetch(json(ELITE), json([AY_MOD]), json(MEMBER), json([]), {
+            results: json([
+                {
+                    event: {id: DIHALT, title: 'DiHalt 2025', startDate: '2025-01-04', endDate: null, year: null},
+                    entries: [{id: '00000000-0000-0000-00e2-000000000003', compo: {id: BYTES, title: '256 Byte Intro'}, place: null, notes: null}],
+                },
+                {
+                    event: {id: CC, title: 'Chaos Constructions 2024', startDate: '2024-08-24', endDate: '2024-08-25', year: null},
+                    entries: [
+                        {id: '00000000-0000-0000-00e2-000000000001', compo: {id: TINY, title: 'Tiny Intro'}, place: 1, notes: null},
+                        {id: '00000000-0000-0000-00e2-000000000002', compo: {id: WILD, title: 'Wild'}, place: 3, notes: 'Party version'},
+                    ],
+                },
+            ] satisfies components['schemas']['SoftwareCompoEntriesDto'][]),
+        });
+        renderView(ID);
+
+        const results = await screen.findByRole('region', {name: 'Competition results'});
+        const events = within(results).getAllByRole('link').filter((link) => link.getAttribute('href')?.includes('#') === false);
+
+        expect(events.map((link) => link.textContent)).toStrictEqual(['DiHalt 2025', 'Chaos Constructions 2024']);
+        expect(within(results).getByRole('link', {name: 'DiHalt 2025'})).toHaveAttribute('href', `/events/${DIHALT}`);
+        expect(within(results).getByRole('link', {name: 'Tiny Intro'})).toHaveAttribute('href', `/events/${CC}#compo-${TINY}`);
+        expect(['No place recorded', '1', '3', 'Party version'].map((text) => within(results).queryByText(text) !== null)).toStrictEqual([true, true, true, true]);
+    });
+
+    it('shows no competition results for a work that entered no compo', async () => {
+        stubFetch(json(ELITE));
+        renderView(ID);
+        await screen.findByRole('heading', {level: 1, name: 'Elite'});
+        await screen.findByRole('region', {name: 'Releases'});
+
+        expect(screen.queryByRole('region', {name: 'Competition results'})).not.toBeInTheDocument();
     });
 
     it('shows a skeleton until the software arrives', async () => {

@@ -7,7 +7,7 @@ export interface InputProps {
     readonly value: string;
     /** The new text, not the event. */
     readonly onChange: (value: string) => void;
-    readonly type?: 'text' | 'date' | 'search' | 'email' | 'password';
+    readonly type?: 'text' | 'date' | 'number' | 'search' | 'email' | 'password';
     /** What the browser may fill in: `username`, `email`, `current-password`, `new-password`. */
     readonly autoComplete?: string;
     /** A hint shown while the input is empty. */

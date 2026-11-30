@@ -22,6 +22,8 @@ final class ImportLogRows {
             case ImportLogEntry.Failed f -> "FAILED";
             case ImportLogEntry.Author a -> "AUTHOR";
             case ImportLogEntry.Place p -> "PLACE";
+            case ImportLogEntry.CreatedEvent e -> "EVENT";
+            case ImportLogEntry.CreatedCompo c -> "COMPO";
             case ImportLogEntry.Warning w -> "WARNING";
         };
     }
@@ -81,6 +83,16 @@ final class ImportLogRows {
             case ImportLogEntry.Place p -> {
                 json.put("kind", p.place().kind().name());
                 json.put("name", p.place().name());
+            }
+            case ImportLogEntry.CreatedEvent e -> {
+                json.put("eventId", e.event());
+                json.put("title", e.title());
+            }
+            case ImportLogEntry.CreatedCompo c -> {
+                json.put("eventId", c.event());
+                json.put("compoId", c.compo());
+                json.put("title", c.title());
+                json.put("eventTitle", c.eventTitle());
             }
             case ImportLogEntry.Warning w -> {
                 json.put("externalId", w.externalId());

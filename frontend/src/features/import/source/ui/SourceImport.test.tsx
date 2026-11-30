@@ -26,6 +26,9 @@ const AT = '2026-11-14T12:01:00Z';
 const BK_CATALOG_START = '/api/imports/bk-catalog';
 const DIGGER = 'https://kalininskiy.github.io/bk-catalog/#game-555893';
 const BK_TURBO = 'https://kalininskiy.github.io/bk-catalog/#software-2026321';
+const LION = 'https://kalininskiy.github.io/bk-catalog/#demo-3000150';
+const CAFE = '00000000-0000-0000-00e0-000000000001';
+const BK_INTRO = '00000000-0000-0000-00e1-000000000001';
 const LOG = [
     {seq: 1, at: AT, kind: 'list', entry: {url: LIST_PAGE, number: 1, pages: 24, programs: 10}},
     {seq: 2, at: AT, kind: 'download', entry: {externalId: '599', title: 'Disk Loader', file: 'archive', name: 'disk.zip', size: 2048}},
@@ -275,6 +278,41 @@ describe(SourceImport, () => {
             'WarningDigger: the screenshot lost.png is not in the source',
         ]);
         expect(within(screen.getByRole('list', {name: 'Log'})).getAllByRole('link', {name: 'Digger'}).at(0)).toHaveAttribute('href', DIGGER);
+    });
+
+    it('tells the events and the compos a run created, leading to those still in the archive, and why a result was not taken', async () => {
+        const warning = (seq: number, kind: string, value: string) => ({
+            seq, at: AT, kind: 'warning', entry: {externalId: 'demo-3000150', url: LION, title: 'Lion', kind, value},
+        });
+        stubFetchRoutes(new Map([
+            [LAST_RUN, json({run: {...RUN, archive: 'bk-catalog', section: 'demoscene', warnings: 3, log: [
+                {seq: 1, at: AT, kind: 'event', entry: {id: CAFE, title: 'CAFe 2019', exists: true}},
+                {seq: 2, at: AT, kind: 'compo', entry: {event: CAFE, id: BK_INTRO, title: 'BK intro', eventTitle: 'CAFe 2019', exists: true}},
+                {seq: 3, at: AT, kind: 'event', entry: {id: '00000000-0000-0000-00e0-000000000002', title: 'Enlight 1996', exists: false}},
+                warning(4, 'compo-unknown', 'n/a'),
+                warning(5, 'event-ambiguous', 'CAFe 2019'),
+                warning(6, 'compo-ambiguous', 'BK intro'),
+            ]}})],
+            [SECTIONS, json(['zagruzchiki'])],
+        ]));
+        renderImport();
+
+        const lines = await logLines();
+        const log = within(screen.getByRole('list', {name: 'Log'}));
+
+        expect(lines.map((line) => line.replace(/^\d{2}:\d{2}:\d{2}/u, ''))).toStrictEqual([
+            'Created the event CAFe 2019',
+            'Created the compo BK intro of CAFe 2019',
+            'Created the event Enlight 1996 (deleted since)',
+            'WarningLion: the compo is not named (n/a), the result is not taken',
+            'WarningLion: the archive has several events CAFe 2019, the result is not taken',
+            'WarningLion: the event has several compos BK intro, the result is not taken',
+        ]);
+        expect([
+            log.getByRole('link', {name: 'CAFe 2019'}).getAttribute('href'),
+            log.getByRole('link', {name: 'BK intro'}).getAttribute('href'),
+        ]).toStrictEqual([`/events/${CAFE}`, `/events/${CAFE}#compo-${BK_INTRO}`]);
+        expect(log.queryByRole('link', {name: 'Enlight 1996'})).not.toBeInTheDocument();
     });
 
     it('tells a program left out by its platform and the lineage added to a known one', async () => {

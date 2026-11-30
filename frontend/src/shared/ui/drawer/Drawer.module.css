@@ -1,16 +1,38 @@
 .drawer {
     position: fixed;
     inset-block: 0;
-    right: 0;
     z-index: var(--drawer-layer);
     display: flex;
     flex-direction: column;
     width: var(--drawer-width);
     max-width: 100%;
-    border-left: var(--drawer-border);
     background: var(--drawer-bg);
     box-shadow: var(--drawer-shadow);
     color: var(--drawer-text);
+}
+
+.end {
+    right: 0;
+    border-left: var(--drawer-border);
+}
+
+/* At the start edge: as wide as a menu needs. */
+.start {
+    left: 0;
+    width: var(--drawer-start-width);
+    border-right: var(--drawer-border);
+}
+
+.drawer:focus {
+    outline: none;
+}
+
+/* Dims the page under a modal drawer; a click on it closes the drawer. */
+.backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: var(--drawer-layer);
+    background: var(--drawer-backdrop-bg);
 }
 
 .header {

@@ -2,6 +2,12 @@
     /* Width of the drawer; the whole window when it is narrower. */
     --drawer-width: 440px;
 
+    /* Width of a drawer at the start edge, the menu of the app. */
+    --drawer-start-width: 300px;
+
+    /* Backdrop dimming the page under a modal drawer. */
+    --drawer-backdrop-bg: var(--overlay-bg);
+
     /* Surface, text and the line between the drawer and the page, and between its parts. */
     --drawer-bg: var(--surface);
     --drawer-text: var(--text-color);

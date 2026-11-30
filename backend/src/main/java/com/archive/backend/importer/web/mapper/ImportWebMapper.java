@@ -3,7 +3,9 @@ package com.archive.backend.importer.web.mapper;
 import com.archive.backend.importer.domain.run.ImportRunState;
 import com.archive.backend.importer.read.ImportRunAddedEntry;
 import com.archive.backend.importer.read.ImportRunAuthorEntry;
+import com.archive.backend.importer.read.ImportRunCompoEntry;
 import com.archive.backend.importer.read.ImportRunDownloadedEntry;
+import com.archive.backend.importer.read.ImportRunEventEntry;
 import com.archive.backend.importer.read.ImportRunFailedEntry;
 import com.archive.backend.importer.read.ImportRunKnownEntry;
 import com.archive.backend.importer.read.ImportRunListReadEntry;
@@ -15,8 +17,10 @@ import com.archive.backend.importer.read.ImportRunSkippedEntry;
 import com.archive.backend.importer.read.ImportRunWarningEntry;
 import com.archive.backend.importer.web.dto.ImportRunAddedDto;
 import com.archive.backend.importer.web.dto.ImportRunAuthorDto;
+import com.archive.backend.importer.web.dto.ImportRunCompoDto;
 import com.archive.backend.importer.web.dto.ImportRunDownloadedDto;
 import com.archive.backend.importer.web.dto.ImportRunDto;
+import com.archive.backend.importer.web.dto.ImportRunEventDto;
 import com.archive.backend.importer.web.dto.ImportRunFailedDto;
 import com.archive.backend.importer.web.dto.ImportRunKnownDto;
 import com.archive.backend.importer.web.dto.ImportRunListReadDto;
@@ -49,6 +53,10 @@ public interface ImportWebMapper {
 
     ImportRunPlaceDto toDto(ImportRunPlaceEntry entry);
 
+    ImportRunEventDto toDto(ImportRunEventEntry entry);
+
+    ImportRunCompoDto toDto(ImportRunCompoEntry entry);
+
     ImportRunProgressDto toDto(ImportRunProgressEntry entry);
 
     ImportRunListReadDto toDto(ImportRunListReadEntry entry);
@@ -71,6 +79,8 @@ public interface ImportWebMapper {
             case ImportRunAuthorEntry e -> new ImportRunLogLineDto.Author(seq, at, toDto(e));
             case ImportRunPlaceEntry e -> new ImportRunLogLineDto.Place(seq, at, toDto(e));
             case ImportRunWarningEntry e -> new ImportRunLogLineDto.Warning(seq, at, toDto(e));
+            case ImportRunEventEntry e -> new ImportRunLogLineDto.Event(seq, at, toDto(e));
+            case ImportRunCompoEntry e -> new ImportRunLogLineDto.Compo(seq, at, toDto(e));
         };
     }
 

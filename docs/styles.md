@@ -59,6 +59,8 @@ Three levels, top to bottom:
 
 Layout components switch at two widths: tablet below 992px, mobile below 576px. Media queries cannot read custom properties, so these two values are written in the modules of the layout components that react to them. Markup that changes with the screen, not only its look, asks `useMediaQuery` (`shared/lib/screen`), which holds the phone width as `MOBILE_QUERY`.
 
+The page and the bar of the site are at most 1900px wide, so a wide screen shows more cards in a row. The bar never wraps to a second line: below 1320px — where the widest bar, an administrator's in Russian, stops fitting with a scrollbar — its links move into the menu panel, and below 768px its secondary controls follow them ([NavBar](design-system/nav-bar.md)). Both widths are the bar's own and live in `NavBar`.
+
 ## Automatic checks
 
 A local Stylelint plugin (`frontend/stylelint/plugin.js`, with its own tests) enforces the hierarchy, next to the standard rules listed in [frontend.md](frontend.md#static-checks):

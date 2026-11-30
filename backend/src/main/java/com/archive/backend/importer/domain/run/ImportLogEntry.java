@@ -11,6 +11,7 @@ import com.archive.backend.software.domain.ScreenshotImage;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.UUID;
 import org.jspecify.annotations.Nullable;
 
 /** One step of a run as its log tells it (docs/domain/imports.md). */
@@ -88,6 +89,28 @@ public sealed interface ImportLogEntry {
     /** A city or a country added. */
     @ValueObject
     record Place(AddedPlace place) implements ImportLogEntry {}
+
+    /** An event created for a result of a program, under the title the source gave. */
+    @ValueObject
+    record CreatedEvent(UUID event, String title) implements ImportLogEntry {
+
+        public CreatedEvent {
+            Objects.requireNonNull(event, "event");
+            Objects.requireNonNull(title, "title");
+        }
+    }
+
+    /** A compo created in an event for a result of a program, under the title the source gave. */
+    @ValueObject
+    record CreatedCompo(UUID event, UUID compo, String title, String eventTitle) implements ImportLogEntry {
+
+        public CreatedCompo {
+            Objects.requireNonNull(event, "event");
+            Objects.requireNonNull(compo, "compo");
+            Objects.requireNonNull(title, "title");
+            Objects.requireNonNull(eventTitle, "eventTitle");
+        }
+    }
 
     /** What of the program the import could not take as the source gives it, one line each. */
     static List<ImportLogEntry> warningsOf(SourceProgram program) {

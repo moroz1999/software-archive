@@ -82,8 +82,8 @@ class GetCurrentUserHandlerTest {
     void tellsWhatAnAdministratorMayDo() {
         assertThat(handler.handle(
                         new GetCurrentUserQuery(new Actor(id(1), Set.of(UserGroup.MEMBER, UserGroup.ADMIN)), null)))
-                .hasValueSatisfying(
-                        user -> assertThat(user.abilities()).containsExactly("add-entries", "keep-categories"));
+                .hasValueSatisfying(user ->
+                        assertThat(user.abilities()).containsExactly("add-entries", "keep-categories", "keep-events"));
     }
 
     @Test

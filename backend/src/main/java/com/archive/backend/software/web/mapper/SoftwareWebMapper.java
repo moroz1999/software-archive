@@ -21,6 +21,7 @@ import com.archive.backend.software.domain.SoftwareTitle;
 import com.archive.backend.software.domain.SoftwareUrl;
 import com.archive.backend.software.read.CreditedRelease;
 import com.archive.backend.software.read.CreditedSoftware;
+import com.archive.backend.software.read.FoundSoftware;
 import com.archive.backend.software.read.ReleaseArchiveDetails;
 import com.archive.backend.software.read.SoftwareCredit;
 import com.archive.backend.software.read.SoftwareDetails;
@@ -60,6 +61,8 @@ public interface SoftwareWebMapper {
     SoftwareDetailsDto toDetails(SoftwareDetails details);
 
     List<SoftwareLinkDto> toLinkDtos(List<SoftwareLink> linked);
+
+    List<SoftwareLinkDto.FoundDto> toFoundDtos(List<FoundSoftware> found);
 
     List<com.archive.backend.software.web.dto.SoftwareHardwareDto> toHardwareDtos(
             List<com.archive.backend.software.read.SoftwareHardware> hardware);

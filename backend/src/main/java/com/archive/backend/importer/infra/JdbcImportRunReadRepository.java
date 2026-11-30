@@ -7,7 +7,9 @@ import com.archive.backend.importer.domain.run.SkipReason;
 import com.archive.backend.importer.domain.source.SourceWarning;
 import com.archive.backend.importer.read.ImportRunAddedEntry;
 import com.archive.backend.importer.read.ImportRunAuthorEntry;
+import com.archive.backend.importer.read.ImportRunCompoEntry;
 import com.archive.backend.importer.read.ImportRunDownloadedEntry;
+import com.archive.backend.importer.read.ImportRunEventEntry;
 import com.archive.backend.importer.read.ImportRunFailedEntry;
 import com.archive.backend.importer.read.ImportRunKnownEntry;
 import com.archive.backend.importer.read.ImportRunListReadEntry;
@@ -88,6 +90,10 @@ public class JdbcImportRunReadRepository implements ImportRunReadRepository {
                                        ELSE EXISTS (
                                            SELECT 1 FROM label b WHERE b.id = (l.entry ->> 'entityId')::uuid)
                                    END
+                                   WHEN l.kind = 'EVENT' THEN EXISTS (
+                                       SELECT 1 FROM event e WHERE e.id = (l.entry ->> 'eventId')::uuid)
+                                   WHEN l.kind = 'COMPO' THEN EXISTS (
+                                       SELECT 1 FROM compo c WHERE c.id = (l.entry ->> 'compoId')::uuid)
                                    ELSE false
                                END AS present
                         FROM import_run_log l
@@ -163,6 +169,14 @@ public class JdbcImportRunReadRepository implements ImportRunReadRepository {
                         present);
             case "PLACE" ->
                 new ImportRunPlaceEntry(AddedPlace.Kind.valueOf(text(e, "kind")).code(), text(e, "name"));
+            case "EVENT" -> new ImportRunEventEntry(UUID.fromString(text(e, "eventId")), text(e, "title"), present);
+            case "COMPO" ->
+                new ImportRunCompoEntry(
+                        UUID.fromString(text(e, "eventId")),
+                        UUID.fromString(text(e, "compoId")),
+                        text(e, "title"),
+                        text(e, "eventTitle"),
+                        present);
             case "WARNING" ->
                 new ImportRunWarningEntry(
                         text(e, "externalId"),

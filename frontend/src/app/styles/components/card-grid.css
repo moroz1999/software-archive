@@ -1,6 +1,6 @@
 :root {
     /* Fixed width of a card track on wide screens; narrow screens use one full-width column. */
-    --card-grid-column-width: 256px;
+    --card-grid-column-width: 288px;
 
     /* Vertical gap between card rows. */
     --card-grid-row-gap: var(--space-32);

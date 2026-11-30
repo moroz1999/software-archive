@@ -2,10 +2,10 @@ package com.archive.backend.software.app;
 
 import com.archive.backend.software.read.CreditedRelease;
 import com.archive.backend.software.read.CreditedSoftware;
+import com.archive.backend.software.read.FoundSoftware;
 import com.archive.backend.software.read.ReleaseDetails;
 import com.archive.backend.software.read.SoftwareCredit;
 import com.archive.backend.software.read.SoftwareDetails;
-import com.archive.backend.software.read.SoftwareLink;
 import com.archive.backend.software.read.SoftwareReadRepository;
 import com.archive.backend.software.read.SoftwareRelease;
 import com.archive.backend.software.read.SoftwareScreenshot;
@@ -80,11 +80,12 @@ class InMemorySoftwareReadRepository implements SoftwareReadRepository {
     }
 
     @Override
-    public List<SoftwareLink> findTitles(String phrase, int limit) {
+    public List<FoundSoftware> findTitles(String phrase, int limit, String language) {
         return items.stream()
                 .filter(details -> details.title().toLowerCase(Locale.ROOT).contains(phrase.toLowerCase(Locale.ROOT)))
                 .limit(limit)
-                .map(details -> new SoftwareLink(details.id(), details.title()))
+                .map(details -> new FoundSoftware(
+                        details.id(), details.title(), details.platform().name()))
                 .toList();
     }
 

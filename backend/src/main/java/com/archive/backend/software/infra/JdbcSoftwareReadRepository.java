@@ -8,6 +8,7 @@ import com.archive.backend.software.read.CardMadeBySql;
 import com.archive.backend.software.read.CardScreenshotsSql;
 import com.archive.backend.software.read.CreditedRelease;
 import com.archive.backend.software.read.CreditedSoftware;
+import com.archive.backend.software.read.FoundSoftware;
 import com.archive.backend.software.read.LineageDetails;
 import com.archive.backend.software.read.ReleaseArchiveDetails;
 import com.archive.backend.software.read.ReleaseDateSql;
@@ -87,16 +88,18 @@ public class JdbcSoftwareReadRepository implements SoftwareReadRepository {
     }
 
     @Override
-    public List<SoftwareLink> findTitles(String phrase, int limit) {
+    public List<FoundSoftware> findTitles(String phrase, int limit, String language) {
         return jdbc.sql("""
-                        SELECT id, title FROM software
-                        WHERE strpos(lower(title), lower(:phrase)) > 0
-                        ORDER BY strpos(lower(title), lower(:phrase)), lower(title), id
+                        SELECT s.id, s.title, %s AS platform FROM software s
+                        WHERE strpos(lower(s.title), lower(:phrase)) > 0
+                        ORDER BY strpos(lower(s.title), lower(:phrase)), lower(s.title), s.id
                         LIMIT :limit
-                        """)
+                        """.formatted(HardwareNameSql.platform("s.platform_code")))
                 .param("phrase", phrase)
                 .param("limit", limit)
-                .query(JdbcSoftwareReadRepository::softwareLink)
+                .param("language", language)
+                .query((rs, row) -> new FoundSoftware(
+                        rs.getObject("id", UUID.class), rs.getString("title"), rs.getString("platform")))
                 .list();
     }
 

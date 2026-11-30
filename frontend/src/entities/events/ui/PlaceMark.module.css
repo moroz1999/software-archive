@@ -1,0 +1,20 @@
+.gold,
+.silver,
+.bronze {
+    display: inline-block;
+    width: var(--place-mark-size);
+    height: var(--place-mark-size);
+    border-radius: 50%;
+}
+
+.gold {
+    background: var(--place-mark-gold);
+}
+
+.silver {
+    background: var(--place-mark-silver);
+}
+
+.bronze {
+    background: var(--place-mark-bronze);
+}

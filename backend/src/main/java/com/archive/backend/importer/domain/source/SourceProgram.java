@@ -27,6 +27,7 @@ import org.jspecify.annotations.Nullable;
  * @param hardware the base hardware of the software
  * @param releases its releases, each with its file; most sources give one
  * @param lineage where the work comes from, unknown when the source does not tell
+ * @param compoEntries the results of the program at parties, as the source tells them
  * @param warnings what of the program the import could not take as the source gives it
  */
 @ValueObject
@@ -46,6 +47,7 @@ public record SourceProgram(
         List<SourceRelease> releases,
         List<SoftwareLink> links,
         SoftwareLineage lineage,
+        List<SourceCompoEntry> compoEntries,
         List<SourceWarning> warnings) {
 
     public SourceProgram {
@@ -62,6 +64,7 @@ public record SourceProgram(
         screenshots = List.copyOf(screenshots);
         releases = List.copyOf(releases);
         links = List.copyOf(links);
+        compoEntries = List.copyOf(compoEntries);
         warnings = List.copyOf(warnings);
     }
 
@@ -98,6 +101,7 @@ public record SourceProgram(
                 List.of(new SourceRelease(null, releaseDate, releaseHardware, file)),
                 List.of(),
                 SoftwareLineage.UNKNOWN,
+                List.of(),
                 List.of());
     }
 }

@@ -12,6 +12,9 @@ import com.archive.backend.author.app.DeleteAuthorHandler;
 import com.archive.backend.author.domain.AuthorId;
 import com.archive.backend.author.domain.RealName;
 import com.archive.backend.category.domain.CategoryId;
+import com.archive.backend.event.domain.EventTitle;
+import com.archive.backend.event.domain.compo.CompoTitle;
+import com.archive.backend.event.domain.compo.Placement;
 import com.archive.backend.geo.domain.CityId;
 import com.archive.backend.geo.domain.LocationDraft;
 import com.archive.backend.group.app.AttachLabelToGroupCommand;
@@ -32,12 +35,15 @@ import com.archive.backend.importer.domain.run.ImportRunRepository;
 import com.archive.backend.importer.domain.run.ImportScope;
 import com.archive.backend.importer.domain.source.SourceAuthor;
 import com.archive.backend.importer.domain.source.SourceAuthorKind;
+import com.archive.backend.importer.domain.source.SourceCompoEntry;
 import com.archive.backend.importer.domain.source.SourcePlace;
 import com.archive.backend.importer.domain.source.SourcePlaceKind;
 import com.archive.backend.importer.domain.source.SourceProgram;
 import com.archive.backend.importer.domain.source.SourceRelease;
 import com.archive.backend.importer.domain.source.SourceWarning;
 import com.archive.backend.importer.read.ImportRunAuthorEntry;
+import com.archive.backend.importer.read.ImportRunCompoEntry;
+import com.archive.backend.importer.read.ImportRunEventEntry;
 import com.archive.backend.importer.read.ImportRunKnownEntry;
 import com.archive.backend.importer.read.ImportRunLogEntry;
 import com.archive.backend.importer.read.ImportRunLogLine;
@@ -195,6 +201,13 @@ class ImportProgramIT {
 
     @AfterEach
     void cleanUp() {
+        // The results, compos and events of the tests, before the software they name.
+        jdbc.update(
+                "DELETE FROM compo_entry WHERE compo_id IN (SELECT c.id FROM compo c JOIN event e ON e.id = c.event_id"
+                        + " WHERE e.name ILIKE '%cafe%' OR e.name ILIKE '%dihalt%')");
+        jdbc.update(
+                "DELETE FROM compo WHERE event_id IN (SELECT id FROM event WHERE name ILIKE '%cafe%' OR name ILIKE '%dihalt%')");
+        jdbc.update("DELETE FROM event WHERE name ILIKE '%cafe%' OR name ILIKE '%dihalt%'");
         jdbc.update("DELETE FROM software WHERE added_by IN (?, ?)", Importer.ID.value(), TestActors.ADMIN_ID.value());
         // What the import added, and what the archive had before it: people and groups an administrator added.
         for (UUID adder : List.of(Importer.ID.value(), TestActors.ADMIN_ID.value())) {
@@ -382,6 +395,157 @@ class ImportProgramIT {
         long last = lastReport().log().getLast().seq();
 
         assertThat(reports.findLatest(last).orElseThrow().warnings()).isOne();
+    }
+
+    @Test
+    void entersANewProgramInANewCompoOfANewPartyAndReportsTheEventAndTheCompoItCreated() {
+        importProgram(program("1", "Lion", zip(Map.of("LION.ROM", ELITE_ROM)))
+                .compoEntries(result("CAFe 2019", 2019, "BK intro", 2))
+                .build());
+
+        assertThat(jdbc.queryForMap(
+                        "SELECT type, format, year, date_start, date_end FROM event WHERE name = 'CAFe 2019'"))
+                .containsEntry("type", "demoparty")
+                .containsEntry("format", null)
+                .containsEntry("year", 2019)
+                .containsEntry("date_start", null)
+                .containsEntry("date_end", null);
+        assertThat(results(software("Lion"))).containsExactly("CAFe 2019 / BK intro (no type) / 2");
+        UUID event = event("CAFe 2019");
+        UUID compo = compo(event, "BK intro");
+        ImportRunReport report = lastReport();
+        assertThat(report.log()).extracting(ImportRunLogLine::kind).containsExactly("added", "event", "compo");
+        assertThat(entries(report, ImportRunEventEntry.class))
+                .containsExactly(new ImportRunEventEntry(event, "CAFe 2019", true));
+        assertThat(entries(report, ImportRunCompoEntry.class))
+                .containsExactly(new ImportRunCompoEntry(event, compo, "BK intro", "CAFe 2019", true));
+    }
+
+    @Test
+    void findsThePartyAndTheCompoOfTheArchiveByTheirLettersAndDigitsWhateverTheCase() {
+        UUID event = insertEvent("cafe'2019");
+        insertCompo(event, "bk-intro");
+
+        importProgram(program("1", "Lion", zip(Map.of("LION.ROM", ELITE_ROM)))
+                .compoEntries(result("CAFe 2019", 2019, "BK Intro", 2))
+                .build());
+
+        assertThat(results(software("Lion"))).containsExactly("cafe'2019 / bk-intro (no type) / 2");
+        assertThat(lastReport().log()).extracting(ImportRunLogLine::kind).containsExactly("added");
+    }
+
+    @Test
+    void createsInThePartyFoundTheCompoItLacks() {
+        UUID event = insertEvent("CAFe 2019");
+        insertCompo(event, "Wild");
+
+        importProgram(program("1", "Lion", zip(Map.of("LION.ROM", ELITE_ROM)))
+                .compoEntries(result("CAFe 2019", 2019, "BK intro", null))
+                .build());
+
+        assertThat(jdbc.queryForList("SELECT name FROM compo WHERE event_id = ? ORDER BY name", String.class, event))
+                .containsExactly("BK intro", "Wild");
+        assertThat(results(software("Lion"))).containsExactly("CAFe 2019 / BK intro (no type) / -");
+        assertThat(lastReport().log()).extracting(ImportRunLogLine::kind).containsExactly("added", "compo");
+    }
+
+    @Test
+    void takesNoResultWhenTheArchiveHasTwoPartiesOfItsTitleAndWarnsOfIt() {
+        insertEvent("CAFe 2019");
+        insertEvent("CAFE-2019");
+
+        importProgram(program("1", "Lion", zip(Map.of("LION.ROM", ELITE_ROM)))
+                .compoEntries(result("CAFe 2019", 2019, "BK intro", 2))
+                .build());
+
+        assertThat(results(software("Lion"))).isEmpty();
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM event WHERE name ILIKE '%cafe%'", Integer.class))
+                .isEqualTo(2);
+        ImportRunReport report = lastReport();
+        assertThat(report.warnings()).isOne();
+        assertThat(entries(report, ImportRunWarningEntry.class))
+                .containsExactly(new ImportRunWarningEntry(
+                        "1", "https://test-archive.invalid/1", "Lion", "event-ambiguous", "CAFe 2019"));
+    }
+
+    @Test
+    void takesNoResultWhenThePartyHasTwoComposOfItsTitleAndWarnsOfIt() {
+        UUID event = insertEvent("CAFe 2019");
+        insertCompo(event, "BK intro");
+        insertCompo(event, "BK-Intro");
+
+        importProgram(program("1", "Lion", zip(Map.of("LION.ROM", ELITE_ROM)))
+                .compoEntries(result("CAFe 2019", 2019, "BK intro", 2))
+                .build());
+
+        assertThat(results(software("Lion"))).isEmpty();
+        assertThat(entries(lastReport(), ImportRunWarningEntry.class))
+                .containsExactly(new ImportRunWarningEntry(
+                        "1", "https://test-archive.invalid/1", "Lion", "compo-ambiguous", "BK intro"));
+    }
+
+    @Test
+    void takesNoResultOfSoftwareThatHasResultsAlready() {
+        importProgram(program("1", "Lion", zip(Map.of("LION.ROM", ELITE_ROM)))
+                .compoEntries(result("CAFe 2019", 2019, "BK intro", 2))
+                .build());
+
+        importProgram(program("1", "Lion", zip(Map.of("LION.ROM", ELITE_ROM)))
+                .compoEntries(result("DiHALT Summer 2021", 2021, "oldskool demo", 1))
+                .build());
+
+        assertThat(results(software("Lion"))).containsExactly("CAFe 2019 / BK intro (no type) / 2");
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM event WHERE name ILIKE '%dihalt%'", Integer.class))
+                .isZero();
+        assertThat(lastReport().log()).extracting(ImportRunLogLine::kind).containsExactly("known");
+    }
+
+    @Test
+    void entersAKnownProgramWithoutResultsInTheCompoTheSourceNames() {
+        importProgram(program("1", "Lion", zip(Map.of("LION.ROM", ELITE_ROM))).build());
+
+        importProgram(program("1", "Lion", zip(Map.of("LION.ROM", ELITE_ROM)))
+                .compoEntries(result("CAFe 2019", 2019, "BK intro", 1))
+                .build());
+
+        assertThat(results(software("Lion"))).containsExactly("CAFe 2019 / BK intro (no type) / 1");
+    }
+
+    private static SourceCompoEntry result(String event, int year, String compo, @Nullable Integer place) {
+        return new SourceCompoEntry(
+                new EventTitle(event),
+                Year.of(year),
+                new CompoTitle(compo),
+                place == null ? null : new Placement(place));
+    }
+
+    /** The results of the software, one line each: the event, the compo with its type, the place. */
+    private List<String> results(UUID software) {
+        return jdbc.queryForList(
+                "SELECT e.name || ' / ' || c.name || ' (' || coalesce(c.category, 'no type') || ') / '"
+                        + " || coalesce(ce.placement::text, '-')"
+                        + " FROM compo_entry ce JOIN compo c ON c.id = ce.compo_id JOIN event e ON e.id = c.event_id"
+                        + " WHERE ce.software_id = ? ORDER BY 1",
+                String.class,
+                software);
+    }
+
+    private UUID insertEvent(String title) {
+        UUID id = UUID.randomUUID();
+        jdbc.update("INSERT INTO event (id, name, type) VALUES (?, ?, 'demoparty')", id, title);
+        return id;
+    }
+
+    private void insertCompo(UUID event, String title) {
+        jdbc.update("INSERT INTO compo (id, event_id, name) VALUES (?, ?, ?)", UUID.randomUUID(), event, title);
+    }
+
+    private UUID event(String title) {
+        return jdbc.queryForObject("SELECT id FROM event WHERE name = ?", UUID.class, title);
+    }
+
+    private UUID compo(UUID event, String title) {
+        return jdbc.queryForObject("SELECT id FROM compo WHERE event_id = ? AND name = ?", UUID.class, event, title);
     }
 
     private static final SoftwareLineage PORT_OF_DIGGER = new SoftwareLineage(
@@ -1328,6 +1492,7 @@ class ImportProgramIT {
         private @Nullable List<SourceRelease> releases;
         private List<SoftwareLink> links = List.of();
         private SoftwareLineage lineage = SoftwareLineage.UNKNOWN;
+        private List<SourceCompoEntry> compoEntries = List.of();
         private List<SourceWarning> warnings = List.of();
 
         private ProgramBuilder(String id, String title, ReleaseArchiveUpload file) {
@@ -1387,6 +1552,11 @@ class ImportProgramIT {
             return this;
         }
 
+        ProgramBuilder compoEntries(SourceCompoEntry... values) {
+            compoEntries = List.of(values);
+            return this;
+        }
+
         ProgramBuilder warnings(SourceWarning... values) {
             warnings = List.of(values);
             return this;
@@ -1409,6 +1579,7 @@ class ImportProgramIT {
                     releases == null ? List.of(new SourceRelease(null, null, releaseHardware, file)) : releases,
                     links,
                     lineage,
+                    compoEntries,
                     warnings);
         }
     }

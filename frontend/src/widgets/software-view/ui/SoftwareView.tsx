@@ -3,6 +3,7 @@ import {useTranslation} from 'react-i18next';
 import {type CommentTarget, CommentThread, CommentThreadProvider} from '@/features/comment/thread';
 import {authorPath} from '@/entities/authors';
 import {labelPath} from '@/entities/labels';
+import {SoftwareCompoEntriesProvider, SoftwareCompoResults} from '@/entities/events';
 import {groupPath} from '@/entities/groups';
 import {CompilationProgramsProvider, HardwareList, releaseDateText, releaseEditPath, releaseYear, releaseNewPath, type SoftwareCategory, type SoftwareCredit, type SoftwareDetails, SoftwareDetailsProvider, type SoftwareLineage, softwareEditPath, softwarePath, type SoftwareProgram, SoftwareCardSkeleton, SoftwareCreditList, SoftwareReleases, SoftwareReleasesProvider, type Gallery, SoftwareScreenshots, ScreenshotsProvider, useCompilationPrograms, useSoftwareDetails} from '@/entities/software';
 import {catalogHrefOf, softwareBreadcrumbs} from '@/features/software/catalog';
@@ -65,6 +66,7 @@ function LoadedView({id}: SoftwareViewProps) {
                 <SoftwareRatingProvider id={id}><SoftwareRating/></SoftwareRatingProvider>
                 {GALLERIES.map((gallery) => <Screenshots key={gallery} id={id} title={query.data.title} canChange={query.data.canChange} gallery={gallery}/>)}
                 <Releases id={id}/>
+                <CompetitionResults id={id}/>
                 <CompilationPrograms id={id} programs={query.data.compilationItems}/>
                 <Votes id={id}/>
                 <AdditionNote addition={query.data.added}/>
@@ -235,6 +237,12 @@ function RelatedPrograms({label, programs = []}: {readonly label: string; readon
             </Stack>
         </Stack>
     );
+}
+
+/** The compos the software entered, asked for once the block comes into view; none shows nothing. */
+function CompetitionResults({id}: SoftwareViewProps) {
+    const [ref, visible] = useInViewport();
+    return <SoftwareCompoEntriesProvider software={id} enabled={visible}><SoftwareCompoResults viewportRef={ref}/></SoftwareCompoEntriesProvider>;
 }
 
 /** Who voted on the software, asked for once the block comes into view. */

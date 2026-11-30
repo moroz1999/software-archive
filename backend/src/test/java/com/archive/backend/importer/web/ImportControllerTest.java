@@ -26,7 +26,9 @@ import com.archive.backend.importer.domain.run.ImportSource;
 import com.archive.backend.importer.domain.vektor.VektorSection;
 import com.archive.backend.importer.read.ImportRunAddedEntry;
 import com.archive.backend.importer.read.ImportRunAuthorEntry;
+import com.archive.backend.importer.read.ImportRunCompoEntry;
 import com.archive.backend.importer.read.ImportRunDownloadedEntry;
+import com.archive.backend.importer.read.ImportRunEventEntry;
 import com.archive.backend.importer.read.ImportRunFailedEntry;
 import com.archive.backend.importer.read.ImportRunKnownEntry;
 import com.archive.backend.importer.read.ImportRunListReadEntry;
@@ -181,6 +183,34 @@ class ImportControllerTest {
                 .andExpect(jsonPath("$.run.log[0].entry.title").value("Artillery 2026"))
                 .andExpect(jsonPath("$.run.log[0].entry.kind").value("genre"))
                 .andExpect(jsonPath("$.run.log[0].entry.value").value("Симулятор"));
+    }
+
+    @Test
+    void reportsTheEventsAndTheComposTheRunCreated() throws Exception {
+        UUID event = UUID.fromString("00000000-0000-0000-00e0-000000000001");
+        UUID compo = UUID.fromString("00000000-0000-0000-00e1-000000000001");
+        Instant at = Instant.parse("2026-11-14T10:01:00Z");
+        when(lastRunHandler.handle(any()))
+                .thenReturn(Optional.of(report(List.of(
+                        new ImportRunLogLine(1, at, "event", new ImportRunEventEntry(event, "CAFe 2019", true)),
+                        new ImportRunLogLine(
+                                2,
+                                at,
+                                "compo",
+                                new ImportRunCompoEntry(event, compo, "BK intro", "CAFe 2019", false))))));
+
+        mvc.perform(get("/api/imports/last-run"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.run.log[0].kind").value("event"))
+                .andExpect(jsonPath("$.run.log[0].entry.id").value(event.toString()))
+                .andExpect(jsonPath("$.run.log[0].entry.title").value("CAFe 2019"))
+                .andExpect(jsonPath("$.run.log[0].entry.exists").value(true))
+                .andExpect(jsonPath("$.run.log[1].kind").value("compo"))
+                .andExpect(jsonPath("$.run.log[1].entry.event").value(event.toString()))
+                .andExpect(jsonPath("$.run.log[1].entry.id").value(compo.toString()))
+                .andExpect(jsonPath("$.run.log[1].entry.title").value("BK intro"))
+                .andExpect(jsonPath("$.run.log[1].entry.eventTitle").value("CAFe 2019"))
+                .andExpect(jsonPath("$.run.log[1].entry.exists").value(false));
     }
 
     @Test

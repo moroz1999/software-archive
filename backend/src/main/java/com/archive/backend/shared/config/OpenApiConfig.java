@@ -10,6 +10,10 @@ import com.archive.backend.assistant.domain.chat.RunStatus;
 import com.archive.backend.assistant.domain.chat.RunType;
 import com.archive.backend.author.domain.PersonReferenceType;
 import com.archive.backend.comment.domain.CommentTargetType;
+import com.archive.backend.event.domain.EventFormat;
+import com.archive.backend.event.domain.EventKind;
+import com.archive.backend.event.domain.EventOrder;
+import com.archive.backend.event.domain.compo.CompoType;
 import com.archive.backend.group.domain.GroupMemberDraft;
 import com.archive.backend.importer.domain.ExternalKind;
 import com.archive.backend.importer.domain.bkcatalog.BkCatalogSection;
@@ -98,6 +102,10 @@ class OpenApiConfig {
             entry("Language", codes(Language.values(), Language::code)),
             entry("CatalogOrder", codes(CatalogOrder.values(), CatalogOrder::code)),
             entry("CommentTargetType", codes(CommentTargetType.values(), CommentTargetType::code)),
+            entry("EventKind", codes(EventKind.values(), EventKind::code)),
+            entry("EventFormat", codes(EventFormat.values(), EventFormat::code)),
+            entry("EventOrder", codes(EventOrder.values(), EventOrder::code)),
+            entry("CompoType", codes(CompoType.values(), CompoType::code)),
             entry("FoundKind", codes(FoundKind.values(), FoundKind::code)),
             entry("ImportRunState", codes(ImportRunState.values(), ImportRunState::code)),
             entry("SoftwareSupplement", codes(SoftwareSupplement.values(), SoftwareSupplement::code)),

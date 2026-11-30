@@ -47,7 +47,8 @@ class SoftwareCompilationsIT {
         mvc.perform(get("/api/software/lookup").param("query", "bowling"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.items[0].id").value(program))
-                .andExpect(jsonPath("$.items[0].title").value("Galactic Bowling"));
+                .andExpect(jsonPath("$.items[0].title").value("Galactic Bowling"))
+                .andExpect(jsonPath("$.items[0].platform").value("Vector"));
     }
 
     @Test

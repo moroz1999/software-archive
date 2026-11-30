@@ -19,6 +19,7 @@
 @import url("./drawer.css");
 @import url("./edit-label-form-skeleton.css");
 @import url("./edit-user-form-skeleton.css");
+@import url("./event-skeletons.css");
 @import url("./form.css");
 @import url("./full-search.css");
 @import url("./grid.css");
@@ -50,6 +51,7 @@
 @import url("./pagination.css");
 @import url("./panel.css");
 @import url("./place-filters.css");
+@import url("./place-mark.css");
 @import url("./software-catalog.css");
 @import url("./radio.css");
 @import url("./release-view.css");

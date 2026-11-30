@@ -77,9 +77,9 @@ public class SoftwareController {
     }
 
     @GetMapping("/lookup")
-    public SoftwareLinkDto.Lookup lookup(@RequestParam(defaultValue = "") String query) {
-        return new SoftwareLinkDto.Lookup(webMapper.toLinkDtos(
-                lookupHandler.handle(new LookupSoftwareTitlesQuery(new SoftwareReferencePhrase(query)))));
+    public SoftwareLinkDto.Lookup lookup(@RequestParam(defaultValue = "") String query, Language language) {
+        return new SoftwareLinkDto.Lookup(webMapper.toFoundDtos(
+                lookupHandler.handle(new LookupSoftwareTitlesQuery(new SoftwareReferencePhrase(query), language))));
     }
 
     /**

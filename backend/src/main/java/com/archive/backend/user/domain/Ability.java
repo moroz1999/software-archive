@@ -7,6 +7,7 @@ import com.archive.backend.shared.domain.ddd.ValueObject;
 public enum Ability {
     ADD_ENTRIES("add-entries"),
     KEEP_CATEGORIES("keep-categories"),
+    KEEP_EVENTS("keep-events"),
     USE_ASSISTANT("use-assistant");
 
     private final String code;

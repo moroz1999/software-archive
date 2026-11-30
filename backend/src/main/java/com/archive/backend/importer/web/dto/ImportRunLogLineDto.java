@@ -16,6 +16,8 @@ import org.jspecify.annotations.Nullable;
             ImportRunLogLineDto.Failed.class,
             ImportRunLogLineDto.Author.class,
             ImportRunLogLineDto.Place.class,
+            ImportRunLogLineDto.Event.class,
+            ImportRunLogLineDto.Compo.class,
             ImportRunLogLineDto.Warning.class
         },
         discriminatorProperty = "kind",
@@ -28,6 +30,8 @@ import org.jspecify.annotations.Nullable;
             @DiscriminatorMapping(value = "failed", schema = ImportRunLogLineDto.Failed.class),
             @DiscriminatorMapping(value = "author", schema = ImportRunLogLineDto.Author.class),
             @DiscriminatorMapping(value = "place", schema = ImportRunLogLineDto.Place.class),
+            @DiscriminatorMapping(value = "event", schema = ImportRunLogLineDto.Event.class),
+            @DiscriminatorMapping(value = "compo", schema = ImportRunLogLineDto.Compo.class),
             @DiscriminatorMapping(value = "warning", schema = ImportRunLogLineDto.Warning.class)
         })
 public sealed interface ImportRunLogLineDto {
@@ -110,6 +114,26 @@ public sealed interface ImportRunLogLineDto {
             ImportRunPlaceDto entry) implements ImportRunLogLineDto {
         public Place(long seq, @Nullable Instant at, ImportRunPlaceDto entry) {
             this(seq, at, "place", entry);
+        }
+    }
+
+    record Event(
+            long seq,
+            @Nullable Instant at,
+            @Schema(allowableValues = "event") String kind,
+            ImportRunEventDto entry) implements ImportRunLogLineDto {
+        public Event(long seq, @Nullable Instant at, ImportRunEventDto entry) {
+            this(seq, at, "event", entry);
+        }
+    }
+
+    record Compo(
+            long seq,
+            @Nullable Instant at,
+            @Schema(allowableValues = "compo") String kind,
+            ImportRunCompoDto entry) implements ImportRunLogLineDto {
+        public Compo(long seq, @Nullable Instant at, ImportRunCompoDto entry) {
+            this(seq, at, "compo", entry);
         }
     }
 
