@@ -14,6 +14,10 @@ Named volumes keep what must survive a rebuild of the containers: the database, 
 
 Letters (the confirmation links of registration) go through an external SMTP relay given in `.env.prod`, over STARTTLS. A mail server of our own is not run: its letters would land in spam, and many hosts block outgoing port 25. The sender domain must have SPF and DKIM set up at the relay, otherwise letters are rejected or marked as spam. When the relay cannot be reached, registration fails with a system error and nothing is kept; the first administrator is created by the `create-admin` command, which needs no mail.
 
+## Analytics
+
+Visits, errors and the main actions of visitors (registration, sign-in, votes, imports, the assistant) go to PostHog, so we see how the archive is used and what breaks for its visitors. A signed-in visitor is known to it only by the id of the account: no email or name leaves the archive. The project token is built into the static site from `POSTHOG_PROJECT_TOKEN` in `.env.prod`, so a change of it needs a rebuild of the frontend; left empty, the site sends nothing.
+
 ## Not set up yet
 
 - Permissions of accounts are configured in the database.

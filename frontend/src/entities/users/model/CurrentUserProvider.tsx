@@ -41,7 +41,7 @@ export function CurrentUserProvider({children}: {readonly children: ReactNode}) 
             if (identifiedUserId.current !== null) {
                 posthog.reset();
             }
-            posthog.identify(user.id, {email: user.email, name: user.name});
+            posthog.identify(user.id);
             identifiedUserId.current = user.id;
         }
     }, [user]);

@@ -67,7 +67,11 @@ services:
     networks: [internal]
 
   caddy:
-    build: ./frontend
+    build:
+      context: ./frontend
+      args:
+        VITE_PUBLIC_POSTHOG_PROJECT_TOKEN: ${POSTHOG_PROJECT_TOKEN:-}
+        VITE_PUBLIC_POSTHOG_HOST: ${POSTHOG_HOST:-https://eu.i.posthog.com}
     restart: unless-stopped
     depends_on: [backend]
     environment:

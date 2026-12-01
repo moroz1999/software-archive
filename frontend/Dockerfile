@@ -4,6 +4,11 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
 COPY . .
+# Analytics is compiled into the static build; empty values build the site without it.
+ARG VITE_PUBLIC_POSTHOG_PROJECT_TOKEN=""
+ARG VITE_PUBLIC_POSTHOG_HOST=""
+ENV VITE_PUBLIC_POSTHOG_PROJECT_TOKEN=$VITE_PUBLIC_POSTHOG_PROJECT_TOKEN \
+    VITE_PUBLIC_POSTHOG_HOST=$VITE_PUBLIC_POSTHOG_HOST
 RUN npm run build
 
 FROM caddy:2-alpine
