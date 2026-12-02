@@ -23,6 +23,7 @@ import com.archive.backend.software.read.CreditedRelease;
 import com.archive.backend.software.read.CreditedSoftware;
 import com.archive.backend.software.read.FoundSoftware;
 import com.archive.backend.software.read.ReleaseArchiveDetails;
+import com.archive.backend.software.read.ReleaseLaunch;
 import com.archive.backend.software.read.SoftwareCredit;
 import com.archive.backend.software.read.SoftwareDetails;
 import com.archive.backend.software.read.SoftwareLink;
@@ -32,6 +33,7 @@ import com.archive.backend.software.read.SoftwareSummary;
 import com.archive.backend.software.web.dto.CreditedReleaseDto;
 import com.archive.backend.software.web.dto.CreditedSoftwareDto;
 import com.archive.backend.software.web.dto.ReleaseArchiveDto;
+import com.archive.backend.software.web.dto.ReleaseLaunchDto;
 import com.archive.backend.software.web.dto.ScreenshotDto;
 import com.archive.backend.software.web.dto.SoftwareCreatedDto;
 import com.archive.backend.software.web.dto.SoftwareDetailsDto;
@@ -82,11 +84,15 @@ public interface SoftwareWebMapper {
                 toHardwareDtos(release.hardware()),
                 release.screenshots().stream().map(this::toScreenshot).toList(),
                 toArchive(softwareId, release.id(), release.archive()),
+                toLaunch(release.launch()),
                 new SoftwareReleaseDto.AddedDto(
                         release.added().by(), release.added().at()),
                 release.canChange(),
                 toCreditDtos(release.credits()));
     }
+
+    @Nullable
+    ReleaseLaunchDto toLaunch(@Nullable ReleaseLaunch launch);
 
     List<SoftwareDetailsDto.SoftwareCreditDto> toCreditDtos(List<SoftwareCredit> credits);
 

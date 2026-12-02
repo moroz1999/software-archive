@@ -11,7 +11,6 @@ import com.archive.backend.software.domain.ReleaseFileName;
 import com.archive.backend.software.domain.ReleaseFileStructureParser;
 import com.archive.backend.software.infra.ReleaseArchiveReader.Entry;
 import java.io.BufferedInputStream;
-import java.io.FilterInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -19,14 +18,12 @@ import java.io.UncheckedIOException;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.HexFormat;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
-import java.util.zip.CRC32;
 import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Component;
 
@@ -57,7 +54,7 @@ public class ReleaseFileTreeParser implements ReleaseFileStructureParser {
             PlatformCode platform, ReleaseFileName name, InputStream input, int depth, ExpandedBytes expanded)
             throws IOException {
         boolean executable = ExecutableFiles.isExecutable(platform, name);
-        ReleaseArchiveReader reader = executable ? null : findReader(input);
+        ReleaseArchiveReader reader = executable ? null : ReleaseArchiveReader.of(readers, input);
         if (reader == null) {
             return new ReleaseFile(newId(), name, md5(input), false, executable, false, List.of());
         }
@@ -77,18 +74,6 @@ public class ReleaseFileTreeParser implements ReleaseFileStructureParser {
         }
     }
 
-    private @Nullable ReleaseArchiveReader findReader(InputStream input) throws IOException {
-        input.mark(ReleaseArchiveReader.SIGNATURE_BYTES);
-        byte[] signature = input.readNBytes(ReleaseArchiveReader.SIGNATURE_BYTES);
-        input.reset();
-        for (ReleaseArchiveReader reader : readers) {
-            if (reader.matches(signature)) {
-                return reader;
-            }
-        }
-        return null;
-    }
-
     private List<ReleaseFile> parseChildren(
             PlatformCode platform, byte[] bytes, ReleaseArchiveReader reader, int depth, ExpandedBytes expanded)
             throws IOException {
@@ -96,7 +81,7 @@ public class ReleaseFileTreeParser implements ReleaseFileStructureParser {
         reader.withEntries(bytes, entries -> {
             List<PendingEntry> pending = new ArrayList<>();
             for (Entry entry : entries) {
-                ParsedNode node = add(roots, pathParts(entry.name()), entry.directory());
+                ParsedNode node = add(roots, entry.path(), entry.directory());
                 ReleaseArchiveContent content = entry.content();
                 if (content != null) {
                     pending.add(new PendingEntry(entry, content, node));
@@ -150,12 +135,6 @@ public class ReleaseFileTreeParser implements ReleaseFileStructureParser {
         return null;
     }
 
-    private static List<String> pathParts(String path) {
-        return Arrays.stream(path.replace('\\', '/').split("/"))
-                .filter(part -> !part.isEmpty() && !part.equals(".") && !part.equals(".."))
-                .toList();
-    }
-
     private static ReleaseFileHash md5(InputStream input) throws IOException {
         MessageDigest digest = md5();
         byte[] buffer = new byte[BUFFER_SIZE];
@@ -199,70 +178,4 @@ public class ReleaseFileTreeParser implements ReleaseFileStructureParser {
             Entry entry,
             ReleaseArchiveContent content,
             @Nullable ParsedNode node) {}
-
-    private static final class ExpandedBytes {
-
-        private long remaining;
-
-        private ExpandedBytes(long maximum) {
-            remaining = maximum;
-        }
-
-        private int readLength(int requested) {
-            // Read one byte past the limit to distinguish EOF from an entry exceeding the budget.
-            return remaining < requested ? (int) remaining + 1 : requested;
-        }
-
-        private void use(int read) throws IOException {
-            if (read > remaining) {
-                throw new IOException("Release file exceeds the expanded size limit");
-            }
-            remaining -= read;
-        }
-    }
-
-    private static final class EntryInputStream extends FilterInputStream {
-
-        private final Entry entry;
-        private final ExpandedBytes expanded;
-        private final @Nullable CRC32 crc;
-        private long size;
-
-        private EntryInputStream(InputStream input, Entry entry, ExpandedBytes expanded) {
-            super(input);
-            this.entry = entry;
-            this.expanded = expanded;
-            crc = entry.crc() == ReleaseArchiveReader.UNKNOWN ? null : new CRC32();
-        }
-
-        @Override
-        public int read() throws IOException {
-            int value = in.read();
-            if (value >= 0 && crc != null) {
-                crc.update(value);
-            }
-            registerRead(value < 0 ? -1 : 1);
-            return value;
-        }
-
-        @Override
-        public int read(byte[] bytes, int offset, int length) throws IOException {
-            int read = in.read(bytes, offset, expanded.readLength(length));
-            if (read > 0 && crc != null) {
-                crc.update(bytes, offset, read);
-            }
-            registerRead(read);
-            return read;
-        }
-
-        private void registerRead(int read) throws IOException {
-            if (read >= 0) {
-                expanded.use(read);
-                size += read;
-            } else if ((entry.size() != ReleaseArchiveReader.UNKNOWN && size != entry.size())
-                    || (crc != null && crc.getValue() != entry.crc())) {
-                throw new IOException("Wrong size or checksum for archive entry " + entry.name());
-            }
-        }
-    }
 }

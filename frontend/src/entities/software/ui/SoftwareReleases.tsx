@@ -27,6 +27,8 @@ export interface SoftwareReleasesProps {
     readonly softwareId?: string;
     /** What can be done with a release, shown with it, such as a link to edit it. */
     readonly actions?: (release: SoftwareRelease) => ReactNode;
+    /** How a release is started, shown with its download. */
+    readonly play?: (release: SoftwareRelease) => ReactNode;
     /** Where the names credited on a release lead. */
     readonly creditHref?: CreditHref;
 }
@@ -40,7 +42,7 @@ interface Sort {
 }
 
 /** The releases of the software inside a SoftwareReleasesProvider: a table, or cards on a phone or when asked. */
-export function SoftwareReleases({softwareId, actions, creditHref}: SoftwareReleasesProps) {
+export function SoftwareReleases({softwareId, actions, play, creditHref}: SoftwareReleasesProps) {
     const {t} = useTranslation();
     const query = useSoftwareReleases();
     const skeleton = useSkeleton(query);
@@ -55,17 +57,18 @@ export function SoftwareReleases({softwareId, actions, creditHref}: SoftwareRele
     if (query.data.length === 0) {
         return <Text tone="muted">{t('empty.releases')}</Text>;
     }
-    return <ReleaseList softwareId={softwareId} releases={query.data} actions={actions} creditHref={creditHref}/>;
+    return <ReleaseList softwareId={softwareId} releases={query.data} actions={actions} play={play} creditHref={creditHref}/>;
 }
 
 interface ReleaseListProps {
     readonly softwareId: string | undefined;
     readonly releases: readonly SoftwareRelease[];
     readonly actions: SoftwareReleasesProps['actions'];
+    readonly play: SoftwareReleasesProps['play'];
     readonly creditHref: SoftwareReleasesProps['creditHref'];
 }
 
-function ReleaseList({softwareId, releases, actions, creditHref}: ReleaseListProps) {
+function ReleaseList({softwareId, releases, actions, play, creditHref}: ReleaseListProps) {
     const {t} = useTranslation();
     const phone = useMediaQuery(MOBILE_QUERY);
     const [view, setView] = useState<View>('table');
@@ -110,8 +113,8 @@ function ReleaseList({softwareId, releases, actions, creditHref}: ReleaseListPro
                 </Inline>
             )}
             {phone || view === 'cards'
-                ? <ReleaseCards softwareId={softwareId} releases={shown} actions={actions} creditHref={creditHref}/>
-                : <ReleaseTable softwareId={softwareId} releases={shown} actions={actions} creditHref={creditHref} sort={sort} onSort={sortBy}/>}
+                ? <ReleaseCards softwareId={softwareId} releases={shown} actions={actions} play={play} creditHref={creditHref}/>
+                : <ReleaseTable softwareId={softwareId} releases={shown} actions={actions} play={play} creditHref={creditHref} sort={sort} onSort={sortBy}/>}
         </Stack>
     );
 }
@@ -180,7 +183,7 @@ interface ReleaseTableProps extends ReleaseListProps {
     readonly onSort: (field: SortField) => void;
 }
 
-function ReleaseTable({softwareId, releases, actions, creditHref, sort, onSort}: ReleaseTableProps) {
+function ReleaseTable({softwareId, releases, actions, play, creditHref, sort, onSort}: ReleaseTableProps) {
     const {t} = useTranslation();
     return (
         <Table label={t('release.releases')}>
@@ -208,7 +211,14 @@ function ReleaseTable({softwareId, releases, actions, creditHref, sort, onSort}:
                             </Inline>
                         </TableCell>
                         <TableCell>{release.credits.length > 0 && <SoftwareCreditList credits={release.credits} creditHref={creditHref} compact/>}</TableCell>
-                        <TableCell>{release.archive != null && <Download release={release} archive={release.archive}/>}</TableCell>
+                        <TableCell>
+                            {release.archive != null && (
+                                <Inline gap="sm" wrap>
+                                    {play?.(release)}
+                                    <Download release={release} archive={release.archive}/>
+                                </Inline>
+                            )}
+                        </TableCell>
                         {actions !== undefined && <TableCell align="end">{actions(release)}</TableCell>}
                     </TableRow>
                 ))}
@@ -222,10 +232,10 @@ function Download({release, archive}: {readonly release: SoftwareRelease; readon
     return <Button href={archive.url} target="_self" color="secondary" ariaLabel={t('release.downloadNamed', {title: release.title})}>{t('release.download')}</Button>;
 }
 
-function ReleaseCards({softwareId, releases, actions, creditHref}: ReleaseListProps) {
+function ReleaseCards({softwareId, releases, actions, play, creditHref}: ReleaseListProps) {
     return (
         <CardGrid>
-            {releases.map((release) => <ReleaseCard key={release.id} softwareId={softwareId} release={release} actions={actions} creditHref={creditHref}/>)}
+            {releases.map((release) => <ReleaseCard key={release.id} softwareId={softwareId} release={release} actions={actions} play={play} creditHref={creditHref}/>)}
         </CardGrid>
     );
 }
@@ -234,10 +244,11 @@ interface ReleaseCardProps {
     readonly softwareId: string | undefined;
     readonly release: SoftwareRelease;
     readonly actions: SoftwareReleasesProps['actions'];
+    readonly play: SoftwareReleasesProps['play'];
     readonly creditHref: SoftwareReleasesProps['creditHref'];
 }
 
-function ReleaseCard({softwareId, release, actions, creditHref}: ReleaseCardProps) {
+function ReleaseCard({softwareId, release, actions, play, creditHref}: ReleaseCardProps) {
     const {t} = useTranslation();
     const titleId = useId();
     const facts = [
@@ -264,6 +275,7 @@ function ReleaseCard({softwareId, release, actions, creditHref}: ReleaseCardProp
                 {release.credits.length > 0 && <SoftwareCreditList credits={release.credits} creditHref={creditHref} compact/>}
                 {release.archive != null && (
                     <Inline gap="sm" align="center" wrap>
+                        {play?.(release)}
                         <Download release={release} archive={release.archive}/>
                         <Text as="span" variant="bodySm" tone="muted">{fileSizeText(release.archive.size)}</Text>
                     </Inline>

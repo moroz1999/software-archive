@@ -59,6 +59,13 @@ A release (a version) is a version of the software. It never lives apart from it
 - The tree is built after the release is saved, apart from it: a file that cannot be parsed never prevents saving or importing a release. Until its tree is built, the file is shown as waiting for its structure. Moving the software to another platform builds the trees of its releases again, because the platform decides what is executable. Whoever may change a release can have its tree built again on its page.
 - Disk and tape images can expose their own directories and files, but nothing inside such a medium is an executable file. This remains true even when an internal name looks executable for the platform.
 
+## Playing
+A release is played right on the site, in an emulator of its computer, without downloading anything.
+- A release can be played when the emulator has its machine ([hardware.md](hardware.md#machines-of-the-emulator)) and its file tree holds at least one file that starts on that machine. It does not matter whether the file was uploaded as it is or lies deep inside archives.
+- What starts a machine depends on the platform. On Vector these are, from the first choice to the last: `.rom`, `.r0m`, `.vec`, the floppy disk image `.fdd` and the DOS program `.com`. A floppy disk image starts the machine though it is not an executable file.
+- A release can have several such files. They are known in the order of choice, files of the same kind in the order of the tree, and the first one is started.
+- A release whose file has no tree yet, or is unreadable, cannot be played.
+
 ## Screenshots
 Screenshots are part of what the archive knows, as much as its records: they are kept as uploaded, never recompressed, and are not lost with the services the archive runs on.
 - Software and each of its releases can have any number of screenshots, in an order chosen by whoever may change them.

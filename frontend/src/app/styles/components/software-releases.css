@@ -8,8 +8,8 @@
     /* Whoever is credited on a release, one name with its roles to a line. */
     --software-releases-credits-column-width: 22%;
 
-    /* The Download button of an archive with its size beside it. */
-    --software-releases-archive-column-width: 176px;
+    /* The Play and Download buttons of an archive side by side. */
+    --software-releases-archive-column-width: 240px;
 
     /* The first screenshot beside the title of a release: its width, corners and the fill around a picture. */
     --software-releases-thumbnail-width: 64px;

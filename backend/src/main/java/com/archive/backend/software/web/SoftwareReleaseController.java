@@ -5,12 +5,15 @@ import com.archive.backend.software.app.CreateReleaseHandler;
 import com.archive.backend.software.app.DeleteReleaseHandler;
 import com.archive.backend.software.app.GetReleaseArchiveFileHandler;
 import com.archive.backend.software.app.GetReleaseArchiveFileQuery;
+import com.archive.backend.software.app.GetReleaseFileContentHandler;
+import com.archive.backend.software.app.GetReleaseFileContentQuery;
 import com.archive.backend.software.app.GetReleaseFilesHandler;
 import com.archive.backend.software.app.GetReleaseFilesQuery;
 import com.archive.backend.software.app.GetSoftwareReleaseHandler;
 import com.archive.backend.software.app.ReparseReleaseFileOnRequestCommand;
 import com.archive.backend.software.app.ReparseReleaseFileOnRequestHandler;
 import com.archive.backend.software.app.UpdateReleaseHandler;
+import com.archive.backend.software.domain.ReleaseFileId;
 import com.archive.backend.software.domain.ReleaseId;
 import com.archive.backend.software.domain.SoftwareId;
 import com.archive.backend.software.read.ReleaseArchiveFile;
@@ -62,6 +65,7 @@ public class SoftwareReleaseController {
     private final DeleteReleaseHandler deleteHandler;
     private final GetReleaseArchiveFileHandler archiveFileHandler;
     private final GetReleaseFilesHandler filesHandler;
+    private final GetReleaseFileContentHandler fileContentHandler;
     private final ReparseReleaseFileOnRequestHandler reparseHandler;
     private final ReleaseWebMapper webMapper;
 
@@ -78,6 +82,27 @@ public class SoftwareReleaseController {
     public ReleaseFilesDto files(@PathVariable UUID softwareId, @PathVariable UUID releaseId) {
         return webMapper.toFilesDto(
                 filesHandler.handle(new GetReleaseFilesQuery(new SoftwareId(softwareId), new ReleaseId(releaseId))));
+    }
+
+    /** One file of the tree, unpacked when it lies in an archive. */
+    @GetMapping("/{releaseId}/files/{fileId}/content")
+    @ApiResponse(
+            responseCode = "200",
+            description = "The file, unpacked from the archives it lies in",
+            content =
+                    @Content(
+                            mediaType = "application/octet-stream",
+                            schema = @Schema(type = "string", format = "binary")))
+    public ResponseEntity<byte[]> fileContent(
+            @PathVariable UUID softwareId, @PathVariable UUID releaseId, @PathVariable UUID fileId) {
+        byte[] content = fileContentHandler.handle(new GetReleaseFileContentQuery(
+                new SoftwareId(softwareId), new ReleaseId(releaseId), new ReleaseFileId(fileId)));
+        return ResponseEntity.ok()
+                .contentType(MediaType.APPLICATION_OCTET_STREAM)
+                .header(
+                        HttpHeaders.CONTENT_DISPOSITION,
+                        ContentDisposition.attachment().build().toString())
+                .body(content);
     }
 
     /** Builds the tree of the release file again, by whoever may change the release. */

@@ -18,6 +18,7 @@ import com.archive.backend.software.read.SoftwarePlatform;
 import com.archive.backend.software.read.SoftwareRelease;
 import com.archive.backend.user.domain.Actor;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 
@@ -30,7 +31,7 @@ class ListSoftwareReleasesHandlerTest {
     private static final SoftwareHardware AY = new SoftwareHardware("ay8910", "AY-3-8910", "sound", "Sound", 4);
 
     private final InMemorySoftwareReadRepository reads = new InMemorySoftwareReadRepository();
-    private final ListSoftwareReleasesHandler handler = new ListSoftwareReleasesHandler(reads);
+    private final ListSoftwareReleasesHandler handler = new ListSoftwareReleasesHandler(reads, software -> Map.of());
 
     @Test
     void returnsTheReleasesWithTheHardwareTheyShowOverTheSoftware() {

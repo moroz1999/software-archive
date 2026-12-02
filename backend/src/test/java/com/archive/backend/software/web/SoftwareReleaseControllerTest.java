@@ -25,6 +25,7 @@ import com.archive.backend.software.app.CreateReleaseHandler;
 import com.archive.backend.software.app.DeleteReleaseCommand;
 import com.archive.backend.software.app.DeleteReleaseHandler;
 import com.archive.backend.software.app.GetReleaseArchiveFileHandler;
+import com.archive.backend.software.app.GetReleaseFileContentHandler;
 import com.archive.backend.software.app.GetReleaseFilesHandler;
 import com.archive.backend.software.app.GetReleaseFilesQuery;
 import com.archive.backend.software.app.GetSoftwareReleaseHandler;
@@ -107,6 +108,9 @@ class SoftwareReleaseControllerTest {
 
     @MockitoBean
     private DeleteReleaseHandler deleteHandler;
+
+    @MockitoBean
+    private GetReleaseFileContentHandler fileContentHandler;
 
     @MockitoBean
     private GetReleaseArchiveFileHandler archiveFileHandler;

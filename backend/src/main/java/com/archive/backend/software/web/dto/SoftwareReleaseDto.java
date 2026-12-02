@@ -16,6 +16,7 @@ public record SoftwareReleaseDto(
         List<SoftwareHardwareDto> hardware,
         List<ScreenshotDto> screenshots,
         @Nullable ReleaseArchiveDto archive,
+        @Nullable ReleaseLaunchDto launch,
         AddedDto added,
         boolean canChange,
         List<SoftwareDetailsDto.SoftwareCreditDto> credits) {

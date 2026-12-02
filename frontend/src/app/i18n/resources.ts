@@ -363,6 +363,11 @@ export const resources = {
             versionFact: 'Version {{version}}', editNamed: 'Edit {{title}}', software: 'Software',
             hardwareHint: 'A group checked here replaces that group of the software.',
             archive: 'Archive', addArchive: 'Add archive', replaceArchive: 'Replace archive', removeArchive: 'Remove archive',
+            play: 'Play', playNamed: 'Play {{title}}', emulatorNamed: 'Emulator: {{title}}', restart: 'Restart', fullScreen: 'Full screen', emulator: 'Emulator:', emulatorLoading: 'The emulator is loading',
+            launchErrors: {
+                fileGone: 'The file is not in the release any more. Reload the page and try again.',
+                failed: 'The emulator could not start. Reload the page and try again.',
+            },
             downloadArchive: 'Download archive', download: 'Download', downloadNamed: 'Download {{title}}', archiveHint: 'Any file type, up to 100 MB.',
             fileStructure: 'File structure', structurePending: 'Waiting for the structure to be parsed', fileUnreadable: 'The file could not be read', reparseFiles: 'Parse again', executable: 'Executable', expandFile: 'Expand {{name}}', collapseFile: 'Collapse {{name}}',
             archiveErrors: {
@@ -834,6 +839,11 @@ export const resources = {
             editNamed: 'Редактировать {{title}}', software: 'Программа',
             hardwareHint: 'Выбранная здесь группа заменяет соответствующую группу оборудования программы.',
             archive: 'Архив', addArchive: 'Добавить архив', replaceArchive: 'Заменить архив', removeArchive: 'Удалить архив',
+            play: 'Запустить', playNamed: 'Запустить {{title}}', emulatorNamed: 'Эмулятор: {{title}}', restart: 'Перезапустить', fullScreen: 'На весь экран', emulator: 'Эмулятор:', emulatorLoading: 'Эмулятор загружается',
+            launchErrors: {
+                fileGone: 'Этого файла в релизе больше нет. Обновите страницу и попробуйте снова.',
+                failed: 'Не удалось запустить эмулятор. Обновите страницу и попробуйте снова.',
+            },
             downloadArchive: 'Скачать архив', download: 'Скачать', downloadNamed: 'Скачать {{title}}', archiveHint: 'Файл любого типа, до 100 МБ.',
             fileStructure: 'Структура файлов', structurePending: 'Ожидает парсинга структуры', fileUnreadable: 'Не удалось разобрать файл', reparseFiles: 'Разобрать заново', executable: 'Исполняемый файл', expandFile: 'Раскрыть {{name}}', collapseFile: 'Свернуть {{name}}',
             archiveErrors: {

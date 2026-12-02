@@ -18,6 +18,7 @@ const AY_MOD = {
     hardware: [{code: 'vector06c', name: 'Vector-06C', group: 'computers', groupName: 'Computers'}, {code: 'ay8910', name: 'AY-3-8910', group: 'sound', groupName: 'Sound'}],
     screenshots: [],
     archive: null,
+    launch: null,
     credits: [],
     added: {by: 'Zed', at: '2026-01-01T00:00:00Z'},
     canChange: true,

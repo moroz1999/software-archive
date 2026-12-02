@@ -68,6 +68,11 @@ Administrators add, edit and delete groups and hardware.
 - A release replaces whole groups. A group the release has replaces the same group of the software entirely; every other group comes from the software. Sound replaced → computers, controls and the rest from the software, all sound from the release.
 - A release without hardware shows the hardware of its software.
 
+## Machines of the emulator
+A release is played ([software.md](software.md#playing)) on the machine its platform and its effective hardware call for.
+- Vector: the Vector-06C, or the Vector-06C with the Z80 for a release with the Z80 processor. Programs for the Z80 show garbage on the 8080, so the hardware has to be stated. Everything else a Vector program may need — the AY chip, the timer, the beeper, floppy disks and a quasi-disk — is always in the machine.
+- The emulator has no BK. The other platforms have no machine chosen yet.
+
 ## Platform switch
 One switch at the top of every page picks a platform for the whole archive: every list and catalog follows it.
 - Nothing chosen: all software, people and groups of every platform.

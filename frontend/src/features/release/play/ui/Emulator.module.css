@@ -1,0 +1,20 @@
+/* The picture one to one; smaller, in its proportions, where the screen has no room for it. */
+.screen {
+    position: relative;
+    width: min(100%, var(--emulator-width), calc((100dvh - var(--emulator-window-height)) * var(--emulator-ratio)));
+    aspect-ratio: var(--emulator-ratio);
+    background: var(--emulator-bg);
+}
+
+.frame {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+}
+
+.wait {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+}

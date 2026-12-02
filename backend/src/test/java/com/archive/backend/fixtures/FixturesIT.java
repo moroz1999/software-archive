@@ -101,6 +101,21 @@ class FixturesIT {
     }
 
     @Test
+    void aFixtureReleaseStartsInTheEmulator() throws Exception {
+        String release = "00000000-0000-0000-0007-000000000003";
+        List<String> files = JsonPath.read(
+                body(get("/api/software/{id}/releases", ELITE)), "$[?(@.id == '" + release + "')].launch.files[*].id");
+
+        assertThat(files).hasSize(1);
+        mvc.perform(get(
+                        "/api/software/{softwareId}/releases/{releaseId}/files/{fileId}/content",
+                        ELITE,
+                        release,
+                        files.getFirst()))
+                .andExpect(status().isOk());
+    }
+
+    @Test
     void fixtureScreenshotsAreServedWithTheirPictures() throws Exception {
         mvc.perform(get("/api/software/{id}/screenshots", ELITE))
                 .andExpect(status().isOk())

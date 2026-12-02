@@ -41,6 +41,19 @@ export async function fetchReleaseFiles(softwareId: string, releaseId: string, s
     return data.root;
 }
 
+/** One file of the structure of a release, unpacked: `GET /api/software/{id}/releases/{releaseId}/files/{fileId}/content`. */
+export async function fetchReleaseFileContent(softwareId: string, releaseId: string, fileId: string, signal: AbortSignal): Promise<Blob> {
+    const {data, error, response} = await api.GET('/api/software/{softwareId}/releases/{releaseId}/files/{fileId}/content', {
+        params: {path: {softwareId, releaseId, fileId}},
+        parseAs: 'blob',
+        signal,
+    });
+    if (error !== undefined) {
+        throw apiError(response, error);
+    }
+    return data;
+}
+
 /** Builds the tree of a release file again; only whoever may change the release may ask. */
 export async function reparseReleaseFiles(softwareId: string, releaseId: string): Promise<void> {
     const {error, response} = await api.POST('/api/software/{softwareId}/releases/{releaseId}/files/reparse', {params: {path: {softwareId, releaseId}}});

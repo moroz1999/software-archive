@@ -6,6 +6,7 @@ import {labelPath} from '@/entities/labels';
 import {SoftwareCompoEntriesProvider, SoftwareCompoResults} from '@/entities/events';
 import {groupPath} from '@/entities/groups';
 import {CompilationProgramsProvider, HardwareList, releaseDateText, releaseEditPath, releaseYear, releaseNewPath, type SoftwareCategory, type SoftwareCredit, type SoftwareDetails, SoftwareDetailsProvider, type SoftwareLineage, softwareEditPath, softwarePath, type SoftwareProgram, SoftwareCardSkeleton, SoftwareCreditList, SoftwareReleases, SoftwareReleasesProvider, type Gallery, SoftwareScreenshots, ScreenshotsProvider, useCompilationPrograms, useSoftwareDetails} from '@/entities/software';
+import {PlayReleaseButton} from '@/features/release/play';
 import {catalogHrefOf, softwareBreadcrumbs} from '@/features/software/catalog';
 import {EditScreenshotsProvider, MoveScreenshotButtons, ScreenshotsChangeError} from '@/features/software/screenshots';
 import {SoftwareCard, SoftwareRating, SoftwareRatingProvider, SoftwareVotes, SoftwareVotesProvider} from '@/features/software/vote';
@@ -324,7 +325,7 @@ function Releases({id}: SoftwareViewProps) {
                     {addsEntries && <Button href={releaseNewPath(id)} color="secondary">{t('actions.addRelease')}</Button>}
                 </Inline>
                 <SoftwareReleasesProvider id={id} enabled={visible}>
-                    <SoftwareReleases softwareId={id} creditHref={creditHref} actions={(release) => release.canChange && (
+                    <SoftwareReleases softwareId={id} creditHref={creditHref} play={(release) => <PlayReleaseButton softwareId={id} release={release}/>} actions={(release) => release.canChange && (
                         <Button href={releaseEditPath(id, release.id)} color="secondary" ariaLabel={t('release.editNamed', {title: release.title})}>{t('actions.edit')}</Button>
                     )}/>
                 </SoftwareReleasesProvider>

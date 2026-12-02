@@ -1,3 +1,6 @@
 * text=auto eol=lf
 Makefile text eol=lf
 *.sh text eol=lf
+*.wasm binary
+*.rom binary
+/frontend/public/emu80/** -text

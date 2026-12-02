@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Emu80</title>
+    <style>
+        html, body {
+            height: 100%;
+            margin: 0;
+            overflow: hidden;
+            background: #000;
+        }
+
+        /* One to one while the frame has the size of the picture, and the proportions kept in any other. */
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            outline: none;
+        }
+    </style>
+</head>
+<body>
+<canvas id="canvas" tabindex="-1"></canvas>
+<script>
+    // The page of the emulator inside the window of the site (docs/features/release-play.md). Its query is what the
+    // emulator is started with: platform, run. It tells the site whether the emulator has started or failed.
+    const canvas = document.getElementById('canvas');
+
+    function tell(state) {
+        window.parent.postMessage({emulator: state}, window.location.origin);
+    }
+
+    canvas.addEventListener('contextmenu', (event) => {
+        event.preventDefault();
+    });
+
+    // The emulator gives the canvas the size of its picture once the machine is there.
+    const resized = new MutationObserver(() => {
+        resized.disconnect();
+        canvas.focus();
+        tell('started');
+    });
+    resized.observe(canvas, {attributes: true, attributeFilter: ['width', 'height']});
+
+    window.addEventListener('unhandledrejection', () => {
+        tell('failed');
+    });
+
+    var Module = {
+        canvas,
+        arguments: [...new URLSearchParams(window.location.search)].flatMap(([name, value]) => [`--${name}`, value]),
+        onAbort: () => {
+            tell('failed');
+        },
+    };
+</script>
+<script src="emuframe.js" onerror="tell('failed')"></script>
+</body>
+</html>

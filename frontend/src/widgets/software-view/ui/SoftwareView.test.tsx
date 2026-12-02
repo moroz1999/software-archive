@@ -56,6 +56,7 @@ const AY_MOD = {
     hardware: [VECTOR06C, {code: 'ay8910', name: 'AY-3-8910', group: 'sound', groupName: 'Sound'}],
     screenshots: [],
     archive: null,
+    launch: null,
     credits: [],
     added: {by: 'Zed', at: '2026-01-01T00:00:00Z'},
     canChange: true,
@@ -438,6 +439,16 @@ describe(SoftwareView, () => {
 
         expect(within(release).getByRole('link', {name: 'J.P. — Jane Publisher'})).toHaveAttribute('href', `/labels/${AUTHOR_LABEL}`);
         expect(within(release).getByRole('link', {name: 'Solar Studio'})).toHaveAttribute('href', `/groups/${GROUP}`);
+    });
+
+    it('offers to play the releases that can be started, right among the releases', async () => {
+        stubFetch(json(ELITE), json([{...AY_MOD, archive: {fileName: 'elite.zip', size: 1536, url: '/elite.zip'}, launch: {machine: 'vector', files: [{id: '00000000-0000-0000-000f-000000000001', name: 'elite.rom'}]}}, {...AY_MOD, id: '00000000-0000-0000-0007-000000000002', title: 'Elite Fix'}]));
+        renderView(ID);
+
+        const releases = await screen.findByRole('region', {name: 'Releases'});
+
+        await expect(within(releases).findByRole('button', {name: 'Play Elite AY'})).resolves.toBeInTheDocument();
+        expect(within(releases).queryByRole('button', {name: 'Play Elite Fix'})).not.toBeInTheDocument();
     });
 
     it('leads to adding a release and to the editing of each release', async () => {

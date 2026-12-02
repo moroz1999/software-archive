@@ -25,7 +25,40 @@ public record SoftwareRelease(
         Addition added,
         @Nullable UUID addedBy,
         boolean canChange,
-        List<SoftwareCredit> credits) {
+        List<SoftwareCredit> credits,
+        @Nullable ReleaseLaunch launch) {
+
+    /** As read, before the handler tells how it is started. */
+    public SoftwareRelease(
+            UUID id,
+            String title,
+            @Nullable String version,
+            String type,
+            @Nullable String releaseDate,
+            @Nullable String description,
+            List<SoftwareHardware> hardware,
+            List<SoftwareScreenshot> screenshots,
+            @Nullable ReleaseArchiveDetails archive,
+            Addition added,
+            @Nullable UUID addedBy,
+            boolean canChange,
+            List<SoftwareCredit> credits) {
+        this(
+                id,
+                title,
+                version,
+                type,
+                releaseDate,
+                description,
+                hardware,
+                screenshots,
+                archive,
+                added,
+                addedBy,
+                canChange,
+                credits,
+                null);
+    }
 
     public SoftwareRelease(
             UUID id,
@@ -111,7 +144,27 @@ public record SoftwareRelease(
                 added,
                 addedBy,
                 canChange,
-                credits);
+                credits,
+                launch);
+    }
+
+    /** The same release, telling how it is started in the emulator; null when it cannot be. */
+    public SoftwareRelease withLaunch(@Nullable ReleaseLaunch launch) {
+        return new SoftwareRelease(
+                id,
+                title,
+                version,
+                type,
+                releaseDate,
+                description,
+                hardware,
+                screenshots,
+                archive,
+                added,
+                addedBy,
+                canChange,
+                credits,
+                launch);
     }
 
     /**
@@ -137,6 +190,7 @@ public record SoftwareRelease(
                 added,
                 addedBy,
                 canChange,
-                credits);
+                credits,
+                launch);
     }
 }

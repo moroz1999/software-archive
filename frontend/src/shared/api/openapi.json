@@ -13662,6 +13662,120 @@
         "tags" : [ "software-release-controller" ]
       }
     },
+    "/api/software/{softwareId}/releases/{releaseId}/files/{fileId}/content" : {
+      "get" : {
+        "operationId" : "fileContent",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "softwareId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "releaseId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "fileId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/octet-stream" : {
+                "schema" : {
+                  "type" : "string",
+                  "format" : "binary"
+                }
+              }
+            },
+            "description" : "The file, unpacked from the archives it lies in"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Bad Request"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Not Found"
+          },
+          "409" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Conflict"
+          },
+          "422" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Unprocessable Entity"
+          },
+          "500" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Internal Server Error"
+          }
+        },
+        "tags" : [ "software-release-controller" ]
+      }
+    },
     "/api/software/{softwareId}/releases/{releaseId}/screenshots" : {
       "get" : {
         "operationId" : "listOfRelease",
@@ -16276,6 +16390,10 @@
         "type" : "string",
         "enum" : [ "archive", "screenshot" ]
       },
+      "EmulatorMachine" : {
+        "type" : "string",
+        "enum" : [ "vector", "vector.z80" ]
+      },
       "EntityRefDto" : {
         "type" : "object",
         "properties" : {
@@ -18664,6 +18782,35 @@
         },
         "required" : [ "root" ]
       },
+      "ReleaseLaunchDto" : {
+        "type" : "object",
+        "properties" : {
+          "files" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ReleaseLaunchDto.LaunchFileDto"
+            }
+          },
+          "machine" : {
+            "type" : "string",
+            "$ref" : "#/components/schemas/EmulatorMachine"
+          }
+        },
+        "required" : [ "files", "machine" ]
+      },
+      "ReleaseLaunchDto.LaunchFileDto" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "id", "name" ]
+      },
       "ReleaseRequestDto" : {
         "type" : "object",
         "properties" : {
@@ -19380,6 +19527,13 @@
             "type" : "string",
             "format" : "uuid"
           },
+          "launch" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/ReleaseLaunchDto"
+            }, {
+              "type" : "null"
+            } ]
+          },
           "releaseDate" : {
             "type" : [ "string", "null" ]
           },
@@ -19400,7 +19554,7 @@
             "type" : [ "string", "null" ]
           }
         },
-        "required" : [ "added", "archive", "canChange", "credits", "description", "hardware", "id", "releaseDate", "screenshots", "title", "type", "version" ]
+        "required" : [ "added", "archive", "canChange", "credits", "description", "hardware", "id", "launch", "releaseDate", "screenshots", "title", "type", "version" ]
       },
       "SoftwareReleaseDto.AddedDto" : {
         "type" : "object",

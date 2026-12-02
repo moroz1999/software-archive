@@ -7,6 +7,9 @@ export type ReleaseType = components['schemas']['ReleaseType'];
 /** A release of software, under its own title or the title of its software, with the hardware it shows. */
 export type SoftwareRelease = components['schemas']['SoftwareReleaseDto'];
 
+/** How a release is started in the emulator: the machine and every file that starts it, the first choice first. */
+export type ReleaseLaunch = components['schemas']['ReleaseLaunchDto'];
+
 /** A release as it states itself, to edit it: its own title, if any, only its own hardware, and its credits. */
 export type ReleaseDetails = components['schemas']['ReleaseDetailsDto'];
 

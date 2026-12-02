@@ -19,9 +19,9 @@ The page of one software ([domain/software.md](../domain/software.md)) at `/soft
 - Maps, Covers, Adverts: after the screenshots, a gallery each, the same way; each left out without any.
 - Links shows saved external addresses and the pages from import origins together. A saved link is named by its domain and an import link by its archive. If both give the same address, the archive name is used. The section appears when there is a link.
 - Releases: "Add release" next to the heading ([release-editing.md](release-editing.md)); "No releases known yet." when there are none. Otherwise:
-  - a table of Title (leading to the release page, with the first screenshot beside it and the description under it), Release date, Version, Type, Hardware, Credits (the names credited on the release with their role chips, leading as the authors of the software do), Archive ("Download" when an archive is available) and "Edit", in the order they come; Title sorts from A, Release date from the newest with unknown dates last, a second click turns the order round;
+  - a table of Title (leading to the release page, with the first screenshot beside it and the description under it), Release date, Version, Type, Hardware, Credits (the names credited on the release with their role chips, leading as the authors of the software do), Archive ("Download" when an archive is available, "Play" before it when the release can be played, [release-play.md](release-play.md)) and "Edit", in the order they come; Title sorts from A, Release date from the newest with unknown dates last, a second click turns the order round;
   - "Type" shows the releases of one type, offered only when they are of more than one; an unknown type is not shown;
-  - "Table / Cards" switches to cards with the release details, credits, screenshots, and "Download" alongside the archive size. A phone always shows cards.
+  - "Table / Cards" switches to cards with the release details, credits, screenshots, and "Play" and "Download" alongside the archive size. A phone always shows cards.
 - "Competition results", below the releases: the events and compos the software took part in, with its places ([events.md](events.md#on-a-works-page)). Left out when it entered no compo.
 - "Compilation programs", directly below the releases, uses the catalog's cards with their screenshots. It appears when the compilation has programs.
 - Votes follow the releases and any compilation programs. Each voter is shown with their stars and the day, newest first. "Nobody has voted yet." appears without votes.
@@ -48,7 +48,7 @@ Each release shows its effective hardware ([domain/hardware.md](../domain/hardwa
 | Call | Answer | Errors |
 |---|---|---|
 | `GET /api/software/{id}` | the same call as the editing ([software-editing.md](software-editing.md#rest)) | |
-| `GET /api/software/{id}/releases` | `[{id, title, version, type, releaseDate, description, hardware: [{code, name, group, groupName}], screenshots: [{id, url}], archive: {fileName, size, url}, credits}]` (`archive` is `null` without one; `credits` as in the software details) by release date — a year before the days of that year —, unknown dates last; `title` falls back to the software's title; `added: {by, at}` as for the software | `404 software.not-found`; `400` for a malformed id |
+| `GET /api/software/{id}/releases` | `[{id, title, version, type, releaseDate, description, hardware: [{code, name, group, groupName}], screenshots: [{id, url}], archive: {fileName, size, url}, launch, credits}]` (`archive` is `null` without one; `launch` as in [release-play.md](release-play.md#rest); `credits` as in the software details) by release date — a year before the days of that year —, unknown dates last; `title` falls back to the software's title; `added: {by, at}` as for the software | `404 software.not-found`; `400` for a malformed id |
 | `GET /api/software/{id}/compilation-items` | An array of software cards in title order | `404 software.not-found`, `400` for a malformed id |
 
 The rating and the votes: [voting.md](voting.md#rest).

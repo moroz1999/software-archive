@@ -26,6 +26,7 @@ import com.archive.backend.importer.domain.source.SourceWarning;
 import com.archive.backend.search.domain.CatalogOrder;
 import com.archive.backend.search.domain.FoundKind;
 import com.archive.backend.shared.domain.Language;
+import com.archive.backend.software.domain.EmulatorMachine;
 import com.archive.backend.software.domain.LineageKind;
 import com.archive.backend.software.domain.LineageReliability;
 import com.archive.backend.software.domain.LineageRework;
@@ -87,6 +88,7 @@ class OpenApiConfig {
      * document is the same on every run.
      */
     static final SortedMap<String, List<String>> VALUE_SETS = new TreeMap<>(Map.ofEntries(
+            entry("EmulatorMachine", codes(EmulatorMachine.values(), EmulatorMachine::code)),
             entry("ReleaseType", codes(ReleaseType.values(), ReleaseType::code)),
             entry("PreservationStatus", codes(PreservationStatus.values(), PreservationStatus::code)),
             entry("LineageKind", codes(LineageKind.values(), LineageKind::code)),

@@ -1,4 +1,4 @@
-export {createRelease, deleteRelease, fetchPlatformHardware, fetchReleaseFiles, fetchSoftwareRelease, reparseReleaseFiles, updateRelease} from './api/release-api';
+export {createRelease, deleteRelease, fetchPlatformHardware, fetchReleaseFileContent, fetchReleaseFiles, fetchSoftwareRelease, reparseReleaseFiles, updateRelease} from './api/release-api';
 export {createSoftware, deleteSoftware, fetchSoftware, fetchSoftwareParticipants, fetchSoftwareReleases, updateSoftware} from './api/software-api';
 export {fetchLatestSoftware} from './api/fetch-software-page';
 export {deleteScreenshot, reorderScreenshots, uploadScreenshots} from './api/screenshot-api';
@@ -21,7 +21,7 @@ export {
 export {releaseDateText} from './lib/release-date';
 export {galleryKey, type GalleryText} from './lib/gallery-texts';
 export {releaseYear} from './lib/release-year';
-export {type ReleaseDetails, type ReleaseType, requireReleaseId, type SoftwareRelease} from './model/release';
+export {type ReleaseDetails, type ReleaseLaunch, type ReleaseType, requireReleaseId, type SoftwareRelease} from './model/release';
 export {fileSizeText, type ReleaseArchive, RELEASE_ARCHIVE_MAX_BYTES, releaseArchiveProblem} from './model/release-archive';
 export {type ReleaseFile} from './model/release-file';
 export {useReleaseFiles} from './model/release-files-context';

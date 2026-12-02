@@ -32,6 +32,7 @@ const AY_MOD = {
     hardware: [],
     screenshots: [],
     archive: null,
+    launch: null,
     credits: [],
     added: {by: 'Zork', at: '2026-03-04T05:06:07Z'},
     canChange: false,
@@ -105,6 +106,19 @@ describe(ReleaseView, () => {
         await within(screenshots).findAllByRole('button', {name: /^Screenshot \d of 2$/u});
 
         expect(within(screenshots).queryByRole('button', {name: /^Move screenshot/u})).not.toBeInTheDocument();
+    });
+
+    it('offers to play a release that can be started', async () => {
+        renderView({...AY_MOD, archive: {fileName: 'elite.zip', size: 1536, url: '/elite.zip'}, launch: {machine: 'vector', files: [{id: '00000000-0000-0000-000f-000000000001', name: 'elite.rom'}]}});
+
+        await expect(screen.findByRole('button', {name: 'Play Elite AY'})).resolves.toBeInTheDocument();
+    });
+
+    it('offers no playing of a release that cannot be started', async () => {
+        renderView(AY_MOD);
+        await screen.findByRole('heading', {name: 'Elite AY'});
+
+        expect(screen.queryByRole('button', {name: 'Play Elite AY'})).not.toBeInTheDocument();
     });
 
     it('shows who is credited on the release with their roles, leading to their pages', async () => {

@@ -5,6 +5,7 @@ import {HardwareList, fileSizeText, releaseDateText, releaseEditPath, type Relea
 import {authorPath} from '@/entities/authors';
 import {groupPath} from '@/entities/groups';
 import {labelPath} from '@/entities/labels';
+import {PlayReleaseButton} from '@/features/release/play';
 import {ReparseReleaseFilesButton} from '@/features/release/reparse-files';
 import {softwareBreadcrumbs} from '@/features/software/catalog';
 import {EditScreenshotsProvider, MoveScreenshotButtons, ScreenshotsChangeError} from '@/features/software/screenshots';
@@ -88,7 +89,10 @@ function LoadedView({softwareId, releaseId}: ReleaseViewProps) {
                                 <Stack gap="xs" align="start">
                                     <Text>{release.archive.fileName}</Text>
                                     <Text variant="bodySm" tone="muted">{fileSizeText(release.archive.size)}</Text>
-                                    <Button href={release.archive.url} target="_self" color="primary">{t('release.downloadArchive')}</Button>
+                                    <Inline gap="sm" wrap>
+                                        <PlayReleaseButton softwareId={softwareId} release={release}/>
+                                        <Button href={release.archive.url} target="_self" color={release.launch == null ? 'primary' : 'secondary'}>{t('release.downloadArchive')}</Button>
+                                    </Inline>
                                 </Stack>
                             </Section>
                             <ReleaseFileStructure softwareId={softwareId} releaseId={releaseId} canChange={release.canChange}/>

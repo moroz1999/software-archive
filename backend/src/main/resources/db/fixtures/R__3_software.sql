@@ -150,6 +150,19 @@ INSERT INTO release_file (id, release_id, parent_id, file_name, position, md5, d
 VALUES ('00000000-0000-0000-000f-000000000001', '00000000-0000-0000-0007-000000000002', NULL,
         'elite-ay.txt', 0, '476ab158b8cfbec74fc36d548e72c518', FALSE, FALSE);
 
+-- The bugfix of Elite starts in the emulator: a program of a few bytes that fills the screen with a pattern.
+UPDATE software_release
+SET archive_id = '00000000-0000-0000-000b-000000000002',
+    archive_file_name = 'elite.zip',
+    archive_size = 130
+WHERE id = '00000000-0000-0000-0007-000000000003';
+
+INSERT INTO release_file (id, release_id, parent_id, file_name, position, md5, directory, executable)
+VALUES ('00000000-0000-0000-000f-000000000002', '00000000-0000-0000-0007-000000000003', NULL,
+        'elite.zip', 0, 'ab9b0397b48940ec88b5b8fe44ac35d2', FALSE, FALSE),
+       ('00000000-0000-0000-000f-000000000003', '00000000-0000-0000-0007-000000000003', '00000000-0000-0000-000f-000000000002',
+        'elite.rom', 0, '915c30ec400cf827774f94cd837d063b', FALSE, TRUE);
+
 INSERT INTO software_release_hardware (release_id, hardware_code)
 VALUES ('00000000-0000-0000-0007-000000000002', 'ay8910');
 

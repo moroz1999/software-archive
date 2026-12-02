@@ -1,0 +1,11 @@
+:root {
+    /* The native picture of the emulated machines, twice their 384×288 points. */
+    --emulator-width: 768px;
+    --emulator-ratio: 4 / 3;
+
+    /* What the window around the picture takes of the height of the screen: its title, buttons, paddings and gaps. */
+    --emulator-window-height: 200px;
+
+    /* The dark of a screen before the machine is on. */
+    --emulator-bg: var(--black);
+}
