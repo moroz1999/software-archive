@@ -22,6 +22,8 @@ export default defineConfig({
     },
     test: {
         environment: 'jsdom',
+        // With a worker on every core the tests starve each other and the long ones time out; the run is no faster.
+        maxWorkers: '50%',
         setupFiles: ['./vitest.setup.ts'],
         css: {
             modules: {classNameStrategy: 'non-scoped'},
