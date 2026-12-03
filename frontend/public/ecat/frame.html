@@ -11,16 +11,9 @@
             background: #000;
         }
 
-        body {
-            display: grid;
-            place-items: center;
-        }
-
-        /* The points of the Agat are not square: its picture fills a 4:3 screen whatever their number. */
         canvas {
-            display: block;
-            width: min(100vw, 100vh * 4 / 3);
-            aspect-ratio: 4 / 3;
+            position: absolute;
+            image-rendering: pixelated;
             outline: none;
         }
     </style>
@@ -85,6 +78,8 @@
     for (const letter of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ') {
         KEYS[`Key${letter}`] = letter.charCodeAt(0);
     }
+    /** The same as in emulators.ts of the site, which makes room for a whole multiple of it. */
+    const PICTURE = {width: 560, height: 512};
     /** Ctrl with it resets the Agat. */
     const RESET = 0x01020001;
     /** What these type depends on the layout and Shift, and the emulator wants the character. */
@@ -168,6 +163,25 @@
         window.addEventListener('blur', releaseAll);
     }
 
+    /**
+     * Shows the picture in the largest whole multiple the frame has room for, counted in points of the screen. The points
+     * are square: 256 lines, with 512 half points in a line, or 280 points in the Apple II mode.
+     */
+    function fit() {
+        const ratio = window.devicePixelRatio;
+        // The size of a frame is whole in CSS pixels, so it may miss a part of one.
+        const room = (size) => (size + 1) * ratio;
+        const multiple = Math.min(room(window.innerWidth) / PICTURE.width, room(window.innerHeight) / PICTURE.height);
+        const scale = multiple < 1 ? multiple : Math.floor(multiple);
+        const width = (canvas.width === 280 ? 560 : 512) * scale;
+        const height = PICTURE.height * scale;
+        const place = (size, outer) => `${Math.max(0, Math.round((outer * ratio - size) / 2)) / ratio}px`;
+        canvas.style.width = `${width / ratio}px`;
+        canvas.style.height = `${height / ratio}px`;
+        canvas.style.left = place(width, window.innerWidth);
+        canvas.style.top = place(height, window.innerHeight);
+    }
+
     /** Runs the machine by the clock of the page; what a hidden page has missed is left out. */
     function run(emulator) {
         const LONGEST_STEP = 100;
@@ -222,6 +236,10 @@
     canvas.addEventListener('contextmenu', (event) => {
         event.preventDefault();
     });
+    window.addEventListener('resize', fit);
+    // The Apple II mode has a picture of another width.
+    new MutationObserver(fit).observe(canvas, {attributes: true, attributeFilter: ['width', 'height']});
+    fit();
     start().catch((error) => {
         console.error(error);
         tell('failed');

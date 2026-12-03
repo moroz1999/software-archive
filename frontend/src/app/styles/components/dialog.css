@@ -8,8 +8,11 @@
     /* Maximal dialog width. */
     --dialog-max-width: 480px;
 
-    /* Maximal width of a dialog about a picture. */
+    /* Maximal width of a dialog that needs the room. */
     --dialog-wide-max-width: 960px;
+
+    /* Width of a dialog about a picture before the picture widens it. */
+    --dialog-picture-min-width: 640px;
 
     /* Inner padding. */
     --dialog-padding: var(--space-24);

@@ -14,6 +14,8 @@ export interface Emulator {
     readonly homepage: string;
     /** The picture can be switched between a colour and a black-and-white monitor. */
     readonly monitors: boolean;
+    /** The least picture in points of the screen, shown only in whole multiples of it; without it the window has one size for the picture. */
+    readonly picture?: {readonly width: number; readonly height: number};
     /** Its page started as the machine with the program and the files beside it. */
     readonly address: (machine: string, program: LoadedFile, companions: readonly LoadedFile[], monitor: Monitor) => string;
 }
@@ -50,11 +52,15 @@ const BK: Emulator = {
     },
 };
 
-/** The kind of the floppy disk is told by the extension of its name. */
+/**
+ * The kind of the floppy disk is told by the extension of its name. The picture is twice the 256×256 points of the Agat,
+ * as its narrow letters take half a point, and wide enough for the 280 points of the Apple II mode.
+ */
 const ECAT: Emulator = {
     name: 'eCat',
-    homepage: 'https://github.com/moroz1999/ecat3',
+    homepage: 'https://github.com/Ptr314/ecat3',
     monitors: false,
+    picture: {width: 560, height: 512},
     address: (machine, program) => `/ecat/frame.html?${new URLSearchParams({platform: machine, run: named(program)}).toString()}`,
 };
 

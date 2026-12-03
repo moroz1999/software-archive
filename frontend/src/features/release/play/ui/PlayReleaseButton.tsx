@@ -38,7 +38,7 @@ export function PlayReleaseButton({softwareId, release}: PlayReleaseButtonProps)
             >
                 {t('release.play')}
             </Button>
-            <Dialog open={open} title={release.title} onClose={close} dismissible width="wide">
+            <Dialog open={open} title={release.title} onClose={close} dismissible width="picture">
                 <PlayReleaseProvider softwareId={softwareId} releaseId={release.id} machine={release.launch.machine} file={file}>
                     <Stack gap="md" align="center">
                         <Emulator title={release.title}/>

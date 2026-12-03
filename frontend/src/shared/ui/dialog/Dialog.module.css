@@ -23,6 +23,12 @@
     max-width: var(--dialog-wide-max-width);
 }
 
+.picture {
+    width: fit-content;
+    min-width: min(100%, var(--dialog-picture-min-width));
+    max-width: 100%;
+}
+
 .dialog:focus {
     outline: none;
 }

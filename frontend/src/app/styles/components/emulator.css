@@ -1,10 +1,13 @@
 :root {
-    /* The native picture of the emulated machines, twice their 384×288 points. */
+    /* The picture of the Vector and the BK, twice the 384×288 points of the Vector. */
     --emulator-width: 768px;
     --emulator-ratio: 4 / 3;
 
     /* What the window around the picture takes of the height of the screen: its title, buttons, paddings and gaps. */
     --emulator-window-height: 200px;
+
+    /* What it takes of the width: its paddings and the space around it. */
+    --emulator-window-width: 80px;
 
     /* The dark of a screen before the machine is on. */
     --emulator-bg: var(--black);

@@ -1,9 +1,20 @@
 /* The picture one to one; smaller, in its proportions, where the screen has no room for it. */
 .screen {
     position: relative;
-    width: min(100%, var(--emulator-width), calc((100dvh - var(--emulator-window-height)) * var(--emulator-ratio)));
+    width: min(100vw - var(--emulator-window-width), var(--emulator-width), calc((100dvh - var(--emulator-window-height)) * var(--emulator-ratio)));
     aspect-ratio: var(--emulator-ratio);
     background: var(--emulator-bg);
+}
+
+/* The largest whole multiple of the picture the screen has room for; smaller than one only where even that does not fit. */
+.multiple {
+    /* Set by the code: one whole picture in points of the screen, and its proportions. */
+    --emulator-picture-width: 560px;
+    --emulator-picture-ratio: 560 / 512;
+    --emulator-room: min(100vw - var(--emulator-window-width), (100dvh - var(--emulator-window-height)) * var(--emulator-picture-ratio));
+
+    width: max(round(down, var(--emulator-room), var(--emulator-picture-width)), min(var(--emulator-room), var(--emulator-picture-width)));
+    aspect-ratio: var(--emulator-picture-ratio);
 }
 
 .frame {

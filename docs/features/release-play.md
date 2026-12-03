@@ -5,11 +5,12 @@
 ## Window
 
 - "Play" opens a dialog named by the release. Nothing of the emulator or the program is loaded before that.
-- The picture is shown in its native size, 768×576: the 384×288 points of the Vector doubled; the pictures of the BK and the Agat are fitted into the same window. It is smaller, in its proportions, only where the screen has no room for it.
+- The picture is shown in its native size, 768×576: the 384×288 points of the Vector doubled; the picture of the BK is fitted into the same window. It is smaller, in its proportions, only where the screen has no room for it.
+- The picture of the Agat is never filtered or stretched: it is shown only in whole multiples of its native size, counted in points of the screen, and the window grows to the largest one that fits.
 - A spinner stands over the dark screen until the machine is on; then the keyboard belongs to the emulator.
 - "Restart" starts the same program anew without loading it again. "Full screen" gives the whole screen to the picture. Closing the window ends the emulator.
 - "Black and white" / "Colour", for the BK only, switches the monitor of the running program. "Restart" keeps the choice; closing the window forgets it.
-- The name of the emulator in use links to its source.
+- The name of the emulator in use links to its home page.
 - The first file of `launch.files` is started.
 
 ## Errors

@@ -235,11 +235,29 @@ describe(PlayReleaseButton, () => {
             expect(decodeURIComponent(name ?? '')).toBe('КАРАТЭКА #1.DSK');
         });
 
-        it('names its emulator and leads to the source it is built from', async () => {
+        it('names its emulator and leads to its site', async () => {
             stubFetch(program);
             renderButton(KARATEKA);
 
-            expect(within(await play()).getByRole('link', {name: 'eCat'})).toHaveAttribute('href', 'https://github.com/moroz1999/ecat3');
+            expect(within(await play()).getByRole('link', {name: 'eCat'})).toHaveAttribute('href', 'https://github.com/Ptr314/ecat3');
+        });
+
+        it('makes room for whole multiples of the picture in points of the screen, also after a zoom', async () => {
+            const setProperty = vi.spyOn(CSSStyleDeclaration.prototype, 'setProperty');
+            vi.stubGlobal('devicePixelRatio', 2);
+            stubFetch(program);
+            renderButton(KARATEKA);
+            await play();
+
+            expect(setProperty).toHaveBeenLastCalledWith('--emulator-picture-ratio', '1.09375');
+            expect(setProperty).toHaveBeenCalledWith('--emulator-picture-width', '280px');
+
+            vi.stubGlobal('devicePixelRatio', 1);
+            fireEvent(window, new Event('resize'));
+
+            expect(setProperty).toHaveBeenCalledWith('--emulator-picture-width', '560px');
+
+            setProperty.mockRestore();
         });
     });
 
