@@ -5,3 +5,4 @@ Makefile text eol=lf
 *.rom binary
 /frontend/public/emu80/** -text
 /frontend/public/bk/** -text
+/frontend/public/ecat/** -text

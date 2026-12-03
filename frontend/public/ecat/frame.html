@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>eCat</title>
+    <style>
+        html, body {
+            height: 100%;
+            margin: 0;
+            overflow: hidden;
+            background: #000;
+        }
+
+        body {
+            display: grid;
+            place-items: center;
+        }
+
+        /* The points of the Agat are not square: its picture fills a 4:3 screen whatever their number. */
+        canvas {
+            display: block;
+            width: min(100vw, 100vh * 4 / 3);
+            aspect-ratio: 4 / 3;
+            outline: none;
+        }
+    </style>
+</head>
+<body>
+<canvas id="canvas" tabindex="-1"></canvas>
+<script>
+    // The page of the emulator inside the window of the site (docs/features/release-play.md). Its query says what to
+    // start: platform, the machine; run, the floppy disk. It tells the site whether the emulator has started or failed.
+    function tell(state) {
+        window.parent.postMessage({emulator: state}, window.location.origin);
+    }
+</script>
+<script src="ecat3.js" onerror="tell('failed')"></script>
+<script>
+    // The same files as in scripts/build-ecat.sh.
+    const MACHINE_FILES = [
+        'Agat-7.cfg', 'Agat-7-840.cfg', 'Agat-9.cfg', 'Agat-9-yazs.ext', 'agat.map', 'agat.keys', 'arrows_agat.remap', 'letters_agat.remap',
+        'files/A7-fnt.rom', 'files/A7-monitor.rom', 'files/A9-fnt.rom', 'files/A9-monitor.rom',
+        'files/flop140.boot.bin', 'files/flop140.boot.v2.bin', 'files/flop840.boot.zagorsk.bin',
+    ];
+    const FILES = {
+        ...Object.fromEntries(MACHINE_FILES.map((file) => [`/computers/agat/${file}`, `agat/${file}`])),
+        '/computers/agat/agat-9-140.ext': 'agat-9-140.ext',
+        '/data/koi8.chr': 'data/koi8.chr',
+        '/data/6502.dis': 'data/6502.dis',
+    };
+    // The machines of the archive with the drive their disk goes to: there are 140 KB and 840 KB drives.
+    const MACHINES = {
+        'agat-7': {
+            small: {config: 'Agat-7.cfg', drive: 'fdd0'},
+            large: {config: 'Agat-7-840.cfg', drive: 'fdd0'},
+        },
+        'agat-9': {
+            small: {config: 'agat-9-140.ext', drive: 'fdd1'},
+            large: {config: 'Agat-9-yazs.ext', drive: 'fdd0'},
+        },
+    };
+    /** A 140 KB disk has 35 tracks, up to 40 on some, of 16 sectors of 256 bytes; an 840 KB one has 80 on each side. */
+    const SMALL_TRACKS = 40;
+    const SMALL_SIZE = SMALL_TRACKS * 16 * 256;
+
+    // The keys as the emulator knows them, by their place on the keyboard.
+    const KEYPAD = 0x20000000;
+    const KEYS = {
+        Space: 0x20, Minus: 0x2d, Equal: 0x3d, BracketLeft: 0x5b, BracketRight: 0x5d, Backslash: 0x5c, Semicolon: 0x3b,
+        Quote: 0x27, Backquote: 0x60, Comma: 0x2c, Period: 0x2e, Slash: 0x2f,
+        Escape: 0x01000000, Tab: 0x01000001, Backspace: 0x01000003, Enter: 0x01000004, NumpadEnter: 0x01000005,
+        Insert: 0x01000006, Delete: 0x01000007, Pause: 0x01000008, Home: 0x01000010, End: 0x01000011,
+        ArrowLeft: 0x01000012, ArrowUp: 0x01000013, ArrowRight: 0x01000014, ArrowDown: 0x01000015,
+        PageUp: 0x01000016, PageDown: 0x01000017,
+        ShiftLeft: 0x01000020, ShiftRight: 0x01000020, ControlLeft: 0x01000021, ControlRight: 0x01000021,
+        AltLeft: 0x01000023, AltRight: 0x01000023, CapsLock: 0x01000024, ScrollLock: 0x01000026,
+        F1: 0x01000030, F2: 0x01000031, F3: 0x01000032,
+        NumpadMultiply: 0x2a | KEYPAD, NumpadAdd: 0x2b | KEYPAD, NumpadSubtract: 0x2d | KEYPAD,
+        NumpadDecimal: 0x2e | KEYPAD, NumpadDivide: 0x2f | KEYPAD,
+    };
+    for (let digit = 0; digit < 10; digit += 1) {
+        KEYS[`Digit${digit}`] = 0x30 + digit;
+        KEYS[`Numpad${digit}`] = (0x30 + digit) | KEYPAD;
+    }
+    for (const letter of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ') {
+        KEYS[`Key${letter}`] = letter.charCodeAt(0);
+    }
+    /** Ctrl with it resets the Agat. */
+    const RESET = 0x01020001;
+    /** What these type depends on the layout and Shift, and the emulator wants the character. */
+    const CHARACTERS = /^(?:Digit\d|Minus|Equal|Bracket(?:Left|Right)|(?:Intl)?Backslash|Semicolon|Quote|Backquote|Comma|Period|Slash)$/;
+
+    const query = new URLSearchParams(window.location.search);
+    const canvas = document.getElementById('canvas');
+
+    async function load(address) {
+        const answer = await fetch(address);
+        if (!answer.ok) {
+            throw new Error(`${address}: ${answer.status}`);
+        }
+        return new Uint8Array(await answer.arrayBuffer());
+    }
+
+    function isLarge(extension, data) {
+        switch (extension) {
+            case 'aim':
+                return true;
+            case 'nib':
+            case 'nic':
+                return false;
+            // Both begin with a signature and tell the number of tracks after it.
+            case 'hfe':
+                return data[9] > SMALL_TRACKS;
+            case 'mfm':
+                return data[7] + data[8] * 256 > SMALL_TRACKS;
+            default:
+                return data.length > SMALL_SIZE;
+        }
+    }
+
+    function keyOf(event) {
+        if (event.key === 'Cancel' || (event.code === 'Pause' && event.ctrlKey)) {
+            return RESET;
+        }
+        if (CHARACTERS.test(event.code) && event.key.length === 1) {
+            const character = event.key.toUpperCase().charCodeAt(0);
+            if (character > 0x20 && character < 0x7f) {
+                return character;
+            }
+        }
+        return KEYS[event.code];
+    }
+
+    function listenToKeys(emulator) {
+        // A key comes up as what it went down as, though Shift may have been let go in between.
+        const held = new Map();
+        const send = (key, event, pressed) => {
+            const modifiers = (event?.shiftKey ? 0x02000000 : 0) | (event?.ctrlKey ? 0x04000000 : 0) | (event?.altKey ? 0x08000000 : 0);
+            emulator.ccall('wasm_key_event', null, ['number', 'number', 'number'], [key, modifiers, pressed ? 1 : 0]);
+        };
+        const releaseAll = () => {
+            held.forEach((key) => {
+                send(key, undefined, false);
+            });
+            held.clear();
+        };
+        window.addEventListener('keydown', (event) => {
+            const key = keyOf(event);
+            if (key === undefined || event.metaKey) {
+                return;
+            }
+            event.preventDefault();
+            if (!event.repeat) {
+                // A browser that kept the sound off until now lets it go on from a key press.
+                window.miniaudio?.devices?.forEach((device) => device?.webaudio?.resume());
+                held.set(event.code, key);
+                send(key, event, true);
+            }
+        });
+        window.addEventListener('keyup', (event) => {
+            const key = held.get(event.code);
+            if (key !== undefined) {
+                event.preventDefault();
+                held.delete(event.code);
+                send(key, event, false);
+            }
+        });
+        window.addEventListener('blur', releaseAll);
+    }
+
+    /** Runs the machine by the clock of the page; what a hidden page has missed is left out. */
+    function run(emulator) {
+        const LONGEST_STEP = 100;
+        let last = performance.now();
+        let started = false;
+        const step = () => {
+            const now = performance.now();
+            const elapsed = Math.min(now - last, LONGEST_STEP);
+            last = now;
+            if (emulator.ccall('wasm_step', 'number', ['number'], [Math.round(elapsed * 1000)]) === 0) {
+                tell('failed');
+                return;
+            }
+            if (!started) {
+                started = true;
+                canvas.focus();
+                tell('started');
+            }
+            requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
+    }
+
+    async function start() {
+        const [address, name] = query.get('run').split('#');
+        const extension = decodeURIComponent(name).split('.').pop().toLowerCase();
+        const [disk, ...files] = await Promise.all([address, ...Object.values(FILES)].map(load));
+        const emulator = await EmuModule({
+            preRun: [(module) => {
+                module.FS.writeFile('/ecat.ini', '[Core]\n\n[Video]\nscale=1\nratio=1\nfiltering=0\n');
+                Object.keys(FILES).forEach((path, index) => {
+                    module.FS.mkdirTree(path.slice(0, path.lastIndexOf('/')));
+                    module.FS.writeFile(path, files[index]);
+                });
+                module.FS.mkdirTree('/release');
+                module.FS.writeFile(`/release/disk.${extension}`, disk);
+            }],
+            onAbort: () => {
+                tell('failed');
+            },
+        });
+        const machine = MACHINES[query.get('platform')][isLarge(extension, disk) ? 'large' : 'small'];
+        if (emulator.ccall('wasm_load_machine', 'number', ['string'], [`/computers/agat/${machine.config}`]) !== 0
+            || emulator.ccall('wasm_load_file', 'number', ['string', 'string'], [machine.drive, `/release/disk.${extension}`]) !== 0) {
+            throw new Error('The machine does not take the disk');
+        }
+        emulator.ccall('wasm_reset', null, ['number'], [1]);
+        listenToKeys(emulator);
+        run(emulator);
+    }
+
+    canvas.addEventListener('contextmenu', (event) => {
+        event.preventDefault();
+    });
+    start().catch((error) => {
+        console.error(error);
+        tell('failed');
+    });
+</script>
+</body>
+</html>

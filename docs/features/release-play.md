@@ -5,7 +5,7 @@
 ## Window
 
 - "Play" opens a dialog named by the release. Nothing of the emulator or the program is loaded before that.
-- The picture is shown in its native size, 768×576: the 384×288 points of the Vector doubled; the picture of the BK is fitted into the same window. It is smaller, in its proportions, only where the screen has no room for it.
+- The picture is shown in its native size, 768×576: the 384×288 points of the Vector doubled; the pictures of the BK and the Agat are fitted into the same window. It is smaller, in its proportions, only where the screen has no room for it.
 - A spinner stands over the dark screen until the machine is on; then the keyboard belongs to the emulator.
 - "Restart" starts the same program anew without loading it again. "Full screen" gives the whole screen to the picture. Closing the window ends the emulator.
 - "Black and white" / "Colour", for the BK only, switches the monitor of the running program. "Restart" keeps the choice; closing the window forgets it.
@@ -43,8 +43,19 @@ The [BK emulator](https://github.com/kalininskiy/bk-catalog/tree/main/emulator) 
 - The frame tells a disk system that starts on one model only by its boot sector.
 - Hard disk images, some programs in Focal saved as `.bin` and some disks of the BK-0011M do not start; they do not on the page of its author either.
 
+### Agat
+
+[eCat](https://github.com/Ptr314/ecat3), built to WebAssembly from [our fork](https://github.com/moroz1999/ecat3), is a set of static files in `frontend/public/ecat`, licensed under the GNU GPL v3 (`LICENSE.txt`, `COPYRIGHT.txt`; the source commit is in `README.txt`).
+
+- The fork adds one thing, a build without threads. The author's build needs them, and a browser gives a page threads with shared memory only under headers (COOP and COEP) that would cut the whole site off from other sites.
+- `scripts/build-ecat.sh` builds it in Docker from the commit of the fork named in it. Another version: merge it into the fork, change the commit, run the script, play a few releases, commit the files. `frame.html` and `agat-9-140.ext` are ours; the rest of the folder is written by the script and is not linted.
+- Only the Agat is taken, without the disks of the author.
+- The query of the frame: `platform`, the machine; `run`, the floppy disk, `blob:…#` and its name percent-encoded: the emulator tells the kind of an image by its extension.
+- The frame chooses the 140 KB or the 840 KB drive by the image itself. The Agat-9 of the author starts from the 840 KB drive alone, so a 140 KB disk gets a machine of ours without that drive, `agat-9-140.ext`.
+- The frame runs the machine step by step, on every frame of the browser, so a hidden page pauses it.
+
 ## REST
 
-Every release of `GET /api/software/{id}/releases` ([software-view.md](software-view.md#rest)) carries `launch`: `null` when it cannot be played, otherwise `{machine, files: [{id, name, companions: [{id, name}]}]}` with every file that starts it, the first choice first. `companions` are the files beside it that the program may load, empty on Vector and for a disk. `machine` is one of `vector`, `vector.z80`, `bk0010`, `bk0010.basic`, `bk0010.focal`, `bk0010.smk512`, `bk0011m`, `bk0011m.smk512`, `azbk` ([domain/hardware.md](../domain/hardware.md#machines-of-the-emulator)).
+Every release of `GET /api/software/{id}/releases` ([software-view.md](software-view.md#rest)) carries `launch`: `null` when it cannot be played, otherwise `{machine, files: [{id, name, companions: [{id, name}]}]}` with every file that starts it, the first choice first. `companions` are the files beside it that the program may load, empty on Vector, on Agat and for a disk. `machine` is one of `vector`, `vector.z80`, `bk0010`, `bk0010.basic`, `bk0010.focal`, `bk0010.smk512`, `bk0011m`, `bk0011m.smk512`, `azbk`, `agat-7`, `agat-9` ([domain/hardware.md](../domain/hardware.md#machines-of-the-emulator)).
 
 The program itself is the content of one file of the release ([release-files.md](release-files.md#rest)).

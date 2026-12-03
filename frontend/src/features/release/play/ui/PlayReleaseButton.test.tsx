@@ -215,6 +215,34 @@ describe(PlayReleaseButton, () => {
         expect(within(await play()).queryByRole('button', {name: 'Black and white'})).not.toBeInTheDocument();
     });
 
+    describe('of the Agat', () => {
+        const KARATEKA = {
+            ...ELITE,
+            launch: {machine: 'agat-9', files: [{id: FIRST, name: 'КАРАТЭКА #1.DSK', companions: []}]},
+        } satisfies components['schemas']['SoftwareReleaseDto'];
+
+        it('starts in its own emulator with the floppy disk under its name', async () => {
+            stubFetch(program);
+            renderButton(KARATEKA);
+
+            const frame = await within(await play()).findByTitle('Emulator: Elite AY');
+            const address = new URL(frame.getAttribute('src') ?? '', window.location.origin);
+            const [disk, name] = (address.searchParams.get('run') ?? '').split('#');
+
+            expect(address.pathname).toBe('/ecat/frame.html');
+            expect(address.searchParams.get('platform')).toBe('agat-9');
+            expect(disk).toBe(PROGRAM);
+            expect(decodeURIComponent(name ?? '')).toBe('КАРАТЭКА #1.DSK');
+        });
+
+        it('names its emulator and leads to the source it is built from', async () => {
+            stubFetch(program);
+            renderButton(KARATEKA);
+
+            expect(within(await play()).getByRole('link', {name: 'eCat'})).toHaveAttribute('href', 'https://github.com/moroz1999/ecat3');
+        });
+    });
+
     describe('of the BK', () => {
         const content = (file: string) => `/api/software/${SOFTWARE}/releases/${RELEASE}/files/${file}/content`;
 

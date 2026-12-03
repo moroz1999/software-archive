@@ -9,7 +9,7 @@ A family of computers: RK-compatible, Orion, Specialist, PK8000, Korvet, Vector,
 
 A platform holds all models and clones of its family. BK is one platform for every BK; a model or a clone is hardware inside it, not a platform of its own.
 
-The platforms are the families the archive plans for; their hardware is added only once it is confirmed. For now only the Vector family ([The Vector family](#the-vector-family)) and the BK family ([The BK family](#the-bk-family)) have hardware; every other platform has none yet.
+The platforms are the families the archive plans for; their hardware is added only once it is confirmed. For now only the Vector family ([The Vector family](#the-vector-family)) and the BK family ([The BK family](#the-bk-family)) have hardware; every other platform has none from the start. The computers of the Agat family ([The Agat family](#the-agat-family)) were added by administrators.
 
 ## Names
 Platforms and hardware have a Russian name and can also have names in the other site languages. Visitors see the name in their interface language, or the Russian one when there is none in it, and lists follow that name. In Russian the MSX platform is called «Ямаха КУВТ».
@@ -39,6 +39,11 @@ The BK platform is the family of the Elektronika BK, PDP-11 machines.
 - Expansion: the SMK-512 controller (СМК-512), memory up to 512 KB and hard disks.
 - ROM firmware: BASIC (Бейсик) and FOCAL (Фокал), the interpreters in the ROM of the BK that a program of theirs needs.
 - A program for the BK-0010 that also runs on the BK-0011M has both computers.
+
+## The Agat family
+The Agat platform is the family of the Agat computers, on a 6502 processor and partly compatible with the Apple II.
+- Computers: the Agat-7 (`agat-7`) and the Agat-9 (`agat-9`). The Agat-9 starts many disks of the Agat-7; the Agat-7 does not start disks made for the Agat-9.
+- Programs come on floppy disks of two kinds, 140 KB and 840 KB, each with a drive of its own.
 
 ## Hardware
 A flat list kept in the archive as a reference book. Every item has:
@@ -78,6 +83,7 @@ A release is played ([software.md](software.md#playing)) on the machine its plat
   - The BK-0011M, for a release for the BK-0011 or BK-0011M alone.
   - The BK-0010, for everything else: for that model, for both, or with no model stated. Programs for both models start more reliably on it.
 - A floppy disk whose disk system starts on one model only gets that model, whatever the release states: MK-DOS the BK-0010, CSI-DOS the BK-0011M. The controller stays the same, and the AZBK is never replaced.
+- Agat: the Agat-7 for a release for that model alone; the Agat-9 for everything else: for that model, for both, or with no model stated. The Agat-9 always has the sound synthesis card, and either machine gets the drive its floppy disk is made for.
 - The other platforms have no machine chosen yet.
 
 ## Platform switch

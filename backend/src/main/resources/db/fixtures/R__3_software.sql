@@ -174,6 +174,19 @@ INSERT INTO release_file (id, release_id, parent_id, file_name, position, md5, d
 VALUES ('00000000-0000-0000-000f-000000000004', '00000000-0000-0000-0007-000000000004', NULL,
         'TETRIS.BIN', 0, 'df6cfe227edc1927064f7af4d5a93838', FALSE, TRUE);
 
+-- Karateka (RU) starts in the emulator of the Agat: a floppy disk of 140 KB whose boot sector draws a pattern.
+UPDATE software_release
+SET archive_id = '00000000-0000-0000-000b-000000000004',
+    archive_file_name = 'karateka.zip',
+    archive_size = 320
+WHERE id = '00000000-0000-0000-0007-000000000015';
+
+INSERT INTO release_file (id, release_id, parent_id, file_name, position, md5, directory, executable)
+VALUES ('00000000-0000-0000-000f-000000000005', '00000000-0000-0000-0007-000000000015', NULL,
+        'karateka.zip', 0, '190d55880f59a3e2a88718b32b4081cc', FALSE, FALSE),
+       ('00000000-0000-0000-000f-000000000006', '00000000-0000-0000-0007-000000000015', '00000000-0000-0000-000f-000000000005',
+        'karateka.dsk', 0, '2ead124e84965334b260e84337d44a83', FALSE, FALSE);
+
 INSERT INTO software_release_hardware (release_id, hardware_code)
 VALUES ('00000000-0000-0000-0007-000000000002', 'ay8910'),
        ('00000000-0000-0000-0007-000000000004', 'bk0011m');

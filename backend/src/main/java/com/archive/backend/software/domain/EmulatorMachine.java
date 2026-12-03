@@ -23,7 +23,9 @@ public enum EmulatorMachine {
     BK0010_SMK512("bk0010.smk512", EmulatorMachine.BK_FILES),
     BK0011M("bk0011m", EmulatorMachine.BK_FILES),
     BK0011M_SMK512("bk0011m.smk512", EmulatorMachine.BK_FILES),
-    AZBK("azbk", EmulatorMachine.BK_FILES);
+    AZBK("azbk", EmulatorMachine.BK_FILES),
+    AGAT_7("agat-7", EmulatorMachine.AGAT_FILES),
+    AGAT_9("agat-9", EmulatorMachine.AGAT_FILES);
 
     /** The surest kind first: a {@code .com} program may need the disk operating system around it. */
     private static final String VECTOR_FILES = "rom r0m vec fdd com";
@@ -35,6 +37,9 @@ public enum EmulatorMachine {
 
     private static final String FOCAL_FILES = "bkd img dsk foc " + NO_EXTENSION + " bin";
 
+    /** Floppy disk images alone; sectors first, then nibbles and raw tracks. */
+    private static final String AGAT_FILES = "dsk aim do po nib nic mfm hfe";
+
     private static final Set<String> BK_DISKS = Set.of("bkd", "img", "dsk");
 
     /** What lies beside a program for people, not for the program. */
@@ -44,6 +49,7 @@ public enum EmulatorMachine {
 
     private static final PlatformCode VECTOR_PLATFORM = new PlatformCode("vector");
     private static final PlatformCode BK_PLATFORM = new PlatformCode("bk");
+    private static final PlatformCode AGAT_PLATFORM = new PlatformCode("agat");
 
     private final String code;
     private final String extensions;
@@ -57,6 +63,9 @@ public enum EmulatorMachine {
     public static Optional<EmulatorMachine> of(PlatformCode platform, Set<HardwareCode> hardware) {
         if (platform.equals(VECTOR_PLATFORM)) {
             return Optional.of(has(hardware, "z80") ? VECTOR_Z80 : VECTOR);
+        }
+        if (platform.equals(AGAT_PLATFORM)) {
+            return Optional.of(has(hardware, "agat-7") && !has(hardware, "agat-9") ? AGAT_7 : AGAT_9);
         }
         return platform.equals(BK_PLATFORM) ? Optional.of(bkOf(hardware)) : Optional.empty();
     }
@@ -103,7 +112,10 @@ public enum EmulatorMachine {
     }
 
     private boolean isBk() {
-        return this != VECTOR && this != VECTOR_Z80;
+        return switch (this) {
+            case VECTOR, VECTOR_Z80, AGAT_7, AGAT_9 -> false;
+            case BK0010, BK0010_BASIC, BK0010_FOCAL, BK0010_SMK512, BK0011M, BK0011M_SMK512, AZBK -> true;
+        };
     }
 
     /** Instructions of the BK are programs too, named after the program they explain: GAME_DOC.BIN. */

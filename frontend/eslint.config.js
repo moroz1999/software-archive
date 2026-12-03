@@ -25,7 +25,7 @@ const importPathPatterns = [
 ];
 
 export default tseslint.config(
-    {ignores: ['dist', 'public/emu80', 'public/bk', 'src/**/*.module.css.d.ts', 'src/shared/api/schema.ts']},
+    {ignores: ['dist', 'public/emu80', 'public/bk', 'public/ecat', 'src/**/*.module.css.d.ts', 'src/shared/api/schema.ts']},
 
     // Base: strictest type-aware presets.
     {

@@ -16392,7 +16392,7 @@
       },
       "EmulatorMachine" : {
         "type" : "string",
-        "enum" : [ "vector", "vector.z80", "bk0010", "bk0010.basic", "bk0010.focal", "bk0010.smk512", "bk0011m", "bk0011m.smk512", "azbk" ]
+        "enum" : [ "vector", "vector.z80", "bk0010", "bk0010.basic", "bk0010.focal", "bk0010.smk512", "bk0011m", "bk0011m.smk512", "azbk", "agat-7", "agat-9" ]
       },
       "EntityRefDto" : {
         "type" : "object",

@@ -32,19 +32,30 @@ const EMU80: Emulator = {
     },
 };
 
+function named(file: LoadedFile): string {
+    return `${file.address}#${encodeURIComponent(file.name)}`;
+}
+
 /** A program of the BK asks for other files by their names, so each file goes under its own. */
 const BK: Emulator = {
     name: 'BK Emulator',
     homepage: 'https://github.com/kalininskiy/bk-catalog/tree/main/emulator',
     monitors: true,
     address: (machine, program, companions, monitor) => {
-        const named = (file: LoadedFile) => `${file.address}#${encodeURIComponent(file.name)}`;
         const query = new URLSearchParams({platform: machine, run: named(program), monitor});
         companions.forEach((file) => {
             query.append('with', named(file));
         });
         return `/bk/frame.html?${query.toString()}`;
     },
+};
+
+/** The kind of the floppy disk is told by the extension of its name. */
+const ECAT: Emulator = {
+    name: 'eCat',
+    homepage: 'https://github.com/moroz1999/ecat3',
+    monitors: false,
+    address: (machine, program) => `/ecat/frame.html?${new URLSearchParams({platform: machine, run: named(program)}).toString()}`,
 };
 
 export const EMULATORS: Readonly<Record<ReleaseLaunch['machine'], Emulator>> = {
@@ -57,4 +68,6 @@ export const EMULATORS: Readonly<Record<ReleaseLaunch['machine'], Emulator>> = {
     'bk0011m': BK,
     'bk0011m.smk512': BK,
     'azbk': BK,
+    'agat-7': ECAT,
+    'agat-9': ECAT,
 };

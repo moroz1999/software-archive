@@ -139,7 +139,7 @@ class ReleaseLaunchIT {
 
     @Test
     void aReleaseOfAPlatformNotEmulatedHasNoLaunch() throws Exception {
-        platform("agat");
+        platform("korvet");
         create("game.rom", ROM);
 
         releases().andExpect(jsonPath("$[0]", Matchers.hasEntry(Matchers.is("launch"), Matchers.nullValue())));
@@ -263,6 +263,61 @@ class ReleaseLaunchIT {
         releases().andExpect(jsonPath("$[0].launch.files[0].companions").value(Matchers.empty()));
     }
 
+    @ParameterizedTest
+    @CsvSource(nullValues = "-", textBlock = """
+            -,             agat-9
+            agat-9,        agat-9
+            agat-7 agat-9, agat-9
+            agat-7,        agat-7
+            """)
+    void theHardwareOfAnAgatReleaseDecidesItsMachine(@Nullable String hardware, String machine) throws Exception {
+        agat();
+        if (hardware != null) {
+            hardware(hardware.split(" "));
+        }
+        create("game.dsk", ROM);
+
+        releases().andExpect(jsonPath("$[0].launch.machine").value(machine));
+    }
+
+    @Test
+    void anAgatReleaseStartsFromItsFloppyDisksAlone() throws Exception {
+        agat();
+        Map<String, byte[]> files = new LinkedHashMap<>();
+        files.put("flux.hfe", ROM);
+        files.put("tracks.mfm", ROM);
+        files.put("short.nic", ROM);
+        files.put("nibbles.nib", ROM);
+        files.put("prodos.po", ROM);
+        files.put("dos.do", ROM);
+        files.put("GAME_DOC.DSK", ROM);
+        files.put("agat.aim", ROM);
+        files.put("GAME.BIN", ROM);
+        files.put("readme.txt", ROM);
+        create("game.zip", zip(files));
+
+        releases()
+                .andExpect(jsonPath("$[0].launch.files[*].name")
+                        .value(Matchers.contains(
+                                "GAME_DOC.DSK",
+                                "agat.aim",
+                                "dos.do",
+                                "prodos.po",
+                                "nibbles.nib",
+                                "short.nic",
+                                "tracks.mfm",
+                                "flux.hfe")))
+                .andExpect(jsonPath("$[0].launch.files[0].companions").value(Matchers.empty()));
+    }
+
+    @Test
+    void anAgatReleaseWithoutAFloppyDiskHasNoLaunch() throws Exception {
+        agat();
+        create("game.bin", ROM);
+
+        releases().andExpect(jsonPath("$[0]", Matchers.hasEntry(Matchers.is("launch"), Matchers.nullValue())));
+    }
+
     @Test
     void unpacksAFileOfAnArchive() throws Exception {
         Map<String, byte[]> files = new LinkedHashMap<>();
@@ -377,6 +432,22 @@ class ReleaseLaunchIT {
 
     private void platform(String code) {
         jdbc.update("UPDATE software SET platform_code = ? WHERE id = ?", code, SOFTWARE.value());
+    }
+
+    /** The computers of the Agat are added to the reference book by administrators, not by a migration. */
+    private void agat() {
+        platform("agat");
+        for (String code : new String[] {"agat-7", "agat-9"}) {
+            jdbc.update(
+                    "INSERT INTO hardware (code, hardware_group) VALUES (?, 'computers') ON CONFLICT DO NOTHING", code);
+            jdbc.update(
+                    "INSERT INTO hardware_name (hardware_code, language, name) VALUES (?, 'ru', ?) ON CONFLICT DO NOTHING",
+                    code,
+                    code);
+            jdbc.update(
+                    "INSERT INTO hardware_platform (hardware_code, platform_code) VALUES (?, 'agat') ON CONFLICT DO NOTHING",
+                    code);
+        }
     }
 
     private void hardware(String... codes) {

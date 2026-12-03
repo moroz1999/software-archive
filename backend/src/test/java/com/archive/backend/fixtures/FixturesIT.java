@@ -105,7 +105,8 @@ class FixturesIT {
     @ParameterizedTest
     @CsvSource({
         "00000000-0000-0000-0001-000000000001, 00000000-0000-0000-0007-000000000003, vector",
-        "00000000-0000-0000-0001-000000000004, 00000000-0000-0000-0007-000000000004, bk0011m"
+        "00000000-0000-0000-0001-000000000004, 00000000-0000-0000-0007-000000000004, bk0011m",
+        "00000000-0000-0000-0001-000000000022, 00000000-0000-0000-0007-000000000015, agat-9"
     })
     void aFixtureReleaseOfEveryEmulatorStarts(String software, String release, String machine) throws Exception {
         String launch = "$[?(@.id == '" + release + "')].launch";

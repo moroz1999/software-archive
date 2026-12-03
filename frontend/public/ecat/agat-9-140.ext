@@ -1,0 +1,6 @@
+// The Agat-9 that starts from a 140 KB floppy disk: the machine of the author looks at the 840 KB drive first and waits
+// for a disk there, so that drive is taken out.
+@extends agat/Agat-9-yazs.ext
+@version Agat-9 140K
+-mapper:@memory[$C500-$C5FF]
+-mapper:@memory[$C0D0-$C0DF]
