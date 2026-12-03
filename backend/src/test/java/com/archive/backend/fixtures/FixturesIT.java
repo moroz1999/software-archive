@@ -21,6 +21,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
@@ -100,16 +102,22 @@ class FixturesIT {
                 .andExpect(jsonPath("$.root.children", hasSize(0)));
     }
 
-    @Test
-    void aFixtureReleaseStartsInTheEmulator() throws Exception {
-        String release = "00000000-0000-0000-0007-000000000003";
-        List<String> files = JsonPath.read(
-                body(get("/api/software/{id}/releases", ELITE)), "$[?(@.id == '" + release + "')].launch.files[*].id");
+    @ParameterizedTest
+    @CsvSource({
+        "00000000-0000-0000-0001-000000000001, 00000000-0000-0000-0007-000000000003, vector",
+        "00000000-0000-0000-0001-000000000004, 00000000-0000-0000-0007-000000000004, bk0011m"
+    })
+    void aFixtureReleaseOfEveryEmulatorStarts(String software, String release, String machine) throws Exception {
+        String launch = "$[?(@.id == '" + release + "')].launch";
+        String releases = body(get("/api/software/{id}/releases", software));
+        List<String> machines = JsonPath.read(releases, launch + ".machine");
+        List<String> files = JsonPath.read(releases, launch + ".files[*].id");
 
+        assertThat(machines).containsExactly(machine);
         assertThat(files).hasSize(1);
         mvc.perform(get(
                         "/api/software/{softwareId}/releases/{releaseId}/files/{fileId}/content",
-                        ELITE,
+                        software,
                         release,
                         files.getFirst()))
                 .andExpect(status().isOk());

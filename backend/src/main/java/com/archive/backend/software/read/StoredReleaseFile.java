@@ -1,6 +1,7 @@
 package com.archive.backend.software.read;
 
 import java.util.UUID;
+import org.jspecify.annotations.Nullable;
 
-/** A file of a release by its id and name in the parsed tree. */
-public record StoredReleaseFile(UUID id, String name) {}
+/** A file of a release in the parsed tree; {@code parent} is the directory or archive it lies in, none for the root. */
+public record StoredReleaseFile(UUID id, @Nullable UUID parent, String name) {}

@@ -91,19 +91,22 @@ public class JdbcReleaseFileReadRepository implements ReleaseFileReadRepository,
         Map<UUID, List<StoredReleaseFile>> files = new HashMap<>();
         jdbc.sql("""
                         WITH RECURSIVE tree AS (
-                            SELECT f.release_id, f.id, f.file_name, f.directory, ARRAY[f.position] AS place
+                            SELECT f.release_id, f.id, f.parent_id, f.file_name, f.directory, ARRAY[f.position] AS place
                             FROM release_file f
                             JOIN software_release r ON r.id = f.release_id
                             WHERE r.software_id = :software AND f.parent_id IS NULL
                             UNION ALL
-                            SELECT f.release_id, f.id, f.file_name, f.directory, tree.place || f.position
+                            SELECT f.release_id, f.id, f.parent_id, f.file_name, f.directory, tree.place || f.position
                             FROM release_file f
                             JOIN tree ON f.release_id = tree.release_id AND f.parent_id = tree.id
                         )
-                        SELECT release_id, id, file_name FROM tree WHERE NOT directory ORDER BY release_id, place
+                        SELECT release_id, id, parent_id, file_name FROM tree WHERE NOT directory ORDER BY release_id, place
                         """).param("software", softwareId).query((RowCallbackHandler)
                 rs -> files.computeIfAbsent(rs.getObject("release_id", UUID.class), unused -> new ArrayList<>())
-                        .add(new StoredReleaseFile(rs.getObject("id", UUID.class), rs.getString("file_name"))));
+                        .add(new StoredReleaseFile(
+                                rs.getObject("id", UUID.class),
+                                rs.getObject("parent_id", UUID.class),
+                                rs.getString("file_name"))));
         return files;
     }
 

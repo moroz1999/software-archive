@@ -15,6 +15,7 @@ import com.archive.backend.user.domain.AddedBy;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.OptionalInt;
 import java.util.Set;
 import java.util.UUID;
@@ -59,11 +60,21 @@ public class ListSoftwareReleasesHandler {
         if (machine == null) {
             return null;
         }
-        List<StoredReleaseFile> launching = files.stream()
+        List<ReleaseLaunch.LaunchFile> launching = files.stream()
                 .filter(file -> orderOf(machine, file).isPresent())
                 .sorted(Comparator.comparingInt(file -> orderOf(machine, file).orElseThrow()))
+                .map(file -> new ReleaseLaunch.LaunchFile(file.id(), file.name(), companionsOf(machine, file, files)))
                 .toList();
         return launching.isEmpty() ? null : new ReleaseLaunch(machine.code(), launching);
+    }
+
+    private static List<ReleaseLaunch.Companion> companionsOf(
+            EmulatorMachine machine, StoredReleaseFile started, List<StoredReleaseFile> files) {
+        return files.stream()
+                .filter(file -> !file.id().equals(started.id()) && Objects.equals(file.parent(), started.parent()))
+                .filter(file -> machine.mayLoad(new ReleaseFileName(started.name()), new ReleaseFileName(file.name())))
+                .map(file -> new ReleaseLaunch.Companion(file.id(), file.name()))
+                .toList();
     }
 
     private static OptionalInt orderOf(EmulatorMachine machine, StoredReleaseFile file) {

@@ -5,29 +5,46 @@
 ## Window
 
 - "Play" opens a dialog named by the release. Nothing of the emulator or the program is loaded before that.
-- The picture is shown in its native size, 768×576: the 384×288 points of the machine doubled. It is smaller, in its proportions, only where the screen has no room for it.
+- The picture is shown in its native size, 768×576: the 384×288 points of the Vector doubled; the picture of the BK is fitted into the same window. It is smaller, in its proportions, only where the screen has no room for it.
 - A spinner stands over the dark screen until the machine is on; then the keyboard belongs to the emulator.
 - "Restart" starts the same program anew without loading it again. "Full screen" gives the whole screen to the picture. Closing the window ends the emulator.
+- "Black and white" / "Colour", for the BK only, switches the monitor of the running program. "Restart" keeps the choice; closing the window forgets it.
+- The name of the emulator in use links to its source.
 - The first file of `launch.files` is started.
 
 ## Errors
 
-- The file is gone from the release (its archive was replaced meanwhile): the window says so in place of the picture.
+- The file, or one beside it that the program may load, is gone from the release (its archive was replaced meanwhile): the window says so in place of the picture.
 - The emulator did not load or broke down: the window says it could not start.
 - Other failures go to the error dialog ([error-handling.md](../error-handling.md)).
 
-## Emulator
+## Emulators
+
+Each machine belongs to one emulator. An emulator runs in an iframe, a `frame.html` of ours, so closing or restarting it leaves nothing behind. The site loads the program and passes it as a blob address. The frame posts `{emulator: 'started'}` or `{emulator: 'failed'}` to the page. The page listens only to its own frame.
+
+### Vector
 
 [Emu80 v4](https://github.com/vpyk/emu80v4), built to WebAssembly, is a set of static files in `frontend/public/emu80`, licensed under the GNU GPL v3 (`COPYING.txt`; the source commit is in `README.txt`).
 
 - `scripts/build-emu80.sh` builds it in Docker from the commit named in it. Another version: change the commit, run the script, play a few releases, commit the files. `frame.html` is ours; the rest of the folder is written by the script and is not linted.
 - `emu80.opt` and `emu80.run` are empty on purpose: the emulator asks for them, and the site answers an unknown path with its own page.
-- The emulator runs in an iframe, `frame.html`, so closing or restarting it leaves nothing behind. The query of its address becomes the arguments of the emulator: `platform`, the machine, and `run`, the program.
-- The program is loaded by the site and passed as a blob address. Emu80 tells the kind of a file by the extension its address ends with, so the extension is added as a fragment: `blob:…#program.rom`.
-- The frame posts `{emulator: 'started'}` or `{emulator: 'failed'}` to the page. The page listens only to its own frame.
+- The query of the address of the frame becomes the arguments of the emulator: `platform`, the machine, and `run`, the program.
+- Emu80 tells the kind of a file by the extension its address ends with, so the extension is added as a fragment: `blob:…#program.rom`.
+
+### BK
+
+The [BK emulator](https://github.com/kalininskiy/bk-catalog/tree/main/emulator) of bk-catalog is plain JavaScript in `frontend/public/bk`, licensed under the GNU GPL v3 (`LICENSE.txt`; the source commit is in `README.txt`).
+
+- `scripts/update-bk-emulator.sh` copies its scripts from the commit named in it, unchanged. Another version: change the commit, run the script, play a few releases, commit the files. `frame.html` is ours; the rest of the folder is written by the script and is not linted.
+- Left out on purpose: the bridge to a debugger, which connects to a port on the computer of the visitor, video recording and the built-in games. The keys of the debugger and the cheats are stopped by the frame.
+- The query of the frame: `platform`, the machine; `run`, the program; `with`, repeated, every file beside it; `monitor`, `colour` or `mono`. A file is `blob:…#` and its name percent-encoded: a program asks for its parts by name.
+- `{monitor: 'mono'}` or `{monitor: 'colour'}` posted to the frame switches the monitor of the running program.
+- The emulator loads a tape by typing commands by the clock of the browser, and a busy browser loses keys. The frame replaces that: it runs the machine ahead and gives it the next key once it has read the one before.
+- The frame tells a disk system that starts on one model only by its boot sector.
+- Hard disk images, some programs in Focal saved as `.bin` and some disks of the BK-0011M do not start; they do not on the page of its author either.
 
 ## REST
 
-Every release of `GET /api/software/{id}/releases` ([software-view.md](software-view.md#rest)) carries `launch`: `null` when it cannot be played, otherwise `{machine, files: [{id, name}]}` with every file that starts it, the first choice first. `machine` is the name of the machine in Emu80: `vector` or `vector.z80` ([domain/hardware.md](../domain/hardware.md#machines-of-the-emulator)).
+Every release of `GET /api/software/{id}/releases` ([software-view.md](software-view.md#rest)) carries `launch`: `null` when it cannot be played, otherwise `{machine, files: [{id, name, companions: [{id, name}]}]}` with every file that starts it, the first choice first. `companions` are the files beside it that the program may load, empty on Vector and for a disk. `machine` is one of `vector`, `vector.z80`, `bk0010`, `bk0010.basic`, `bk0010.focal`, `bk0010.smk512`, `bk0011m`, `bk0011m.smk512`, `azbk` ([domain/hardware.md](../domain/hardware.md#machines-of-the-emulator)).
 
 The program itself is the content of one file of the release ([release-files.md](release-files.md#rest)).

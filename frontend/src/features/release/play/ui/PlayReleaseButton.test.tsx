@@ -2,7 +2,7 @@ import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 import {fireEvent, screen, waitFor, within} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {type components, subscribeSystemErrors, type SystemErrorReport} from '@/shared/api';
-import {json, renderWithQueries, stubFetch} from '@/shared/lib/test';
+import {json, renderWithQueries, stubFetch, stubFetchRoutes} from '@/shared/lib/test';
 import {PlayReleaseButton} from './PlayReleaseButton';
 
 const SOFTWARE = '00000000-0000-0000-0001-000000000001';
@@ -20,10 +20,17 @@ const ELITE = {
     hardware: [],
     screenshots: [],
     archive: {fileName: 'elite.zip', size: 1536, url: `/api/software/${SOFTWARE}/releases/${RELEASE}/archive`},
-    launch: {machine: 'vector.z80', files: [{id: FIRST, name: 'ELITE.R0M'}, {id: SECOND, name: 'elite.fdd'}]},
+    launch: {machine: 'vector.z80', files: [{id: FIRST, name: 'ELITE.R0M', companions: []}, {id: SECOND, name: 'elite.fdd', companions: []}]},
     credits: [],
     added: {by: 'Zed', at: '2026-01-01T00:00:00Z'},
     canChange: false,
+} satisfies components['schemas']['SoftwareReleaseDto'];
+
+const OVERLAY = '00000000-0000-0000-000f-000000000003';
+/** A program of the BK that loads another file lying beside it. */
+const MONTY = {
+    ...ELITE,
+    launch: {machine: 'bk0010', files: [{id: FIRST, name: 'MONTY #1.BIN', companions: [{id: SECOND, name: 'BA.OVL'}, {id: OVERLAY, name: 'ЧАСТЬ 2'}]}]},
 } satisfies components['schemas']['SoftwareReleaseDto'];
 
 const createObjectURL = vi.fn<typeof URL.createObjectURL>();
@@ -192,5 +199,103 @@ describe(PlayReleaseButton, () => {
 
         expect(within(dialog).queryByText(/could not start/u)).not.toBeInTheDocument();
         expect(within(dialog).getByRole('status')).toBeInTheDocument();
+    });
+
+    it('names the emulator and leads to its site', async () => {
+        stubFetch(program);
+        renderButton();
+
+        expect(within(await play()).getByRole('link', {name: 'Emu80'})).toHaveAttribute('href', 'https://github.com/vpyk/emu80v4');
+    });
+
+    it('offers no choice of the monitor for a machine without it', async () => {
+        stubFetch(program);
+        renderButton();
+
+        expect(within(await play()).queryByRole('button', {name: 'Black and white'})).not.toBeInTheDocument();
+    });
+
+    describe('of the BK', () => {
+        const content = (file: string) => `/api/software/${SOFTWARE}/releases/${RELEASE}/files/${file}/content`;
+
+        beforeEach(() => {
+            let loaded = 0;
+            createObjectURL.mockImplementation(() => {
+                loaded += 1;
+                return `${PROGRAM}-${String(loaded)}`;
+            });
+        });
+
+        it('starts in its own emulator with the files the program may load, under their names', async () => {
+            const fetchMock = stubFetchRoutes(new Map([FIRST, SECOND, OVERLAY].map((file) => [content(file), program])));
+            renderButton(MONTY);
+
+            const dialog = await play();
+            const frame = await within(dialog).findByTitle('Emulator: Elite AY');
+
+            expect(fetchMock).toHaveBeenCalledTimes(3);
+
+            const address = new URL(frame.getAttribute('src') ?? '', window.location.origin);
+            const named = [address.searchParams.get('run') ?? '', ...address.searchParams.getAll('with')].map((file) => file.split('#'));
+
+            expect(address.pathname).toBe('/bk/frame.html');
+            expect(address.searchParams.get('platform')).toBe('bk0010');
+            expect(named.map(([, name]) => decodeURIComponent(name ?? ''))).toStrictEqual(['MONTY #1.BIN', 'BA.OVL', 'ЧАСТЬ 2']);
+            expect(new Set(named.map(([file]) => file)).size).toBe(3);
+        });
+
+        it('names its emulator and leads to its site', async () => {
+            stubFetchRoutes(new Map([FIRST, SECOND, OVERLAY].map((file) => [content(file), program])));
+            renderButton(MONTY);
+
+            expect(within(await play()).getByRole('link', {name: 'BK Emulator'})).toHaveAttribute('href', 'https://github.com/kalininskiy/bk-catalog/tree/main/emulator');
+        });
+
+        it('unloads every file when the window is closed', async () => {
+            stubFetchRoutes(new Map([FIRST, SECOND, OVERLAY].map((file) => [content(file), program])));
+            renderButton(MONTY);
+            const dialog = await play();
+            await within(dialog).findByTitle('Emulator: Elite AY');
+
+            await userEvent.click(within(dialog).getByRole('button', {name: 'Close'}));
+
+            expect(new Set(revokeObjectURL.mock.calls.flat())).toStrictEqual(new Set([`${PROGRAM}-1`, `${PROGRAM}-2`, `${PROGRAM}-3`]));
+        });
+
+        it('does not start without a file the program may load', async () => {
+            stubFetchRoutes(new Map([
+                [content(FIRST), program],
+                [content(SECOND), json({status: 404, code: 'release.file-not-found'}, 404)],
+                [content(OVERLAY), program],
+            ]));
+            renderButton(MONTY);
+
+            const dialog = await play();
+
+            await expect(within(dialog).findByText('The file is not in the release any more. Reload the page and try again.')).resolves.toBeInTheDocument();
+            expect(within(dialog).queryByTitle('Emulator: Elite AY')).not.toBeInTheDocument();
+        });
+
+        it('changes the monitor while the program runs and keeps it on restart', async () => {
+            stubFetchRoutes(new Map([FIRST, SECOND, OVERLAY].map((file) => [content(file), program])));
+            renderButton(MONTY);
+            const dialog = await play();
+            const frame = await within(dialog).findByTitle<HTMLIFrameElement>('Emulator: Elite AY');
+            emulatorSays(frame, 'started');
+            const postMessage = vi.fn<(message: unknown, origin: string) => void>();
+            Object.defineProperty(frame, 'contentWindow', {value: {postMessage, focus: vi.fn<() => void>()}});
+
+            await userEvent.click(within(dialog).getByRole('button', {name: 'Black and white'}));
+
+            expect(postMessage).toHaveBeenCalledExactlyOnceWith({monitor: 'mono'}, window.location.origin);
+            // The program goes on: it is the same page.
+            expect(within(dialog).getByTitle('Emulator: Elite AY')).toBe(frame);
+
+            await userEvent.click(within(dialog).getByRole('button', {name: 'Restart'}));
+            const restarted = within(dialog).getByTitle('Emulator: Elite AY');
+
+            expect(new URL(restarted.getAttribute('src') ?? '', window.location.origin).searchParams.get('monitor')).toBe('mono');
+            expect(within(dialog).getByRole('button', {name: 'Colour'})).toBeInTheDocument();
+        });
     });
 });

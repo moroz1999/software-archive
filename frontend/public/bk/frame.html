@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>BK Emulator</title>
+    <style>
+        html, body, #dropfile {
+            height: 100%;
+            margin: 0;
+            overflow: hidden;
+            background: #000;
+        }
+
+        canvas {
+            display: block;
+            width: 100% !important;
+            height: 100% !important;
+            object-fit: contain;
+            outline: none;
+        }
+    </style>
+</head>
+<body>
+<div id="dropfile"><canvas id="BK_canvas" width="1024" height="768" tabindex="-1"></canvas></div>
+<!-- The controls the emulator looks for on the page of its author. -->
+<div hidden>
+    <button type="button" id="kbrd"></button>
+    <img id="kbimage" alt="">
+    <span id="PCaddr"></span>
+    <div id="options"></div>
+    <div id="debug_div"></div>
+    <select id="soundcard">
+        <option value="none"></option>
+        <option value="cvx"></option>
+        <option value="2x8910mx"></option>
+        <option value="azbk"></option>
+    </select>
+</div>
+<script>
+    // The page of the emulator inside the window of the site (docs/features/release-play.md). Its query says what to
+    // start: platform, the machine; run, the program; with, every file beside it; monitor. It tells the site whether the
+    // emulator has started or failed.
+    const isEmbedded = false;
+    let state = 'starting';
+
+    function tell(next) {
+        // An error inside a program that already runs is not a failure to start.
+        if (state === 'starting') {
+            state = next;
+            window.parent.postMessage({emulator: state}, window.location.origin);
+        }
+    }
+
+    window.addEventListener('error', () => {
+        tell('failed');
+    }, true);
+    window.addEventListener('unhandledrejection', () => {
+        tell('failed');
+    });
+
+    // Keys of the debugger, the cheats and the full screen of the author's page stay with the browser.
+    for (const type of ['keydown', 'keyup', 'keypress']) {
+        window.addEventListener(type, (event) => {
+            const chord = (event.ctrlKey && ['KeyL', 'Enter'].includes(event.code)) || (event.altKey && ['KeyD', 'Enter'].includes(event.code));
+            if (event.code === 'F11' || chord) {
+                event.stopImmediatePropagation();
+            }
+        }, true);
+    }
+</script>
+<script src="src/core/cpu/constants.js"></script>
+<script src="src/utils/BinaryLoader.js"></script>
+<script src="src/system/SystemROMs.js"></script>
+<script src="src/system/AzbkROMs.js"></script>
+<script src="src/video/AzbkVideo.js"></script>
+<script src="src/peripherals/timer/SpeedController.js"></script>
+<script src="src/peripherals/timer/CPUTimer.js"></script>
+<script src="src/peripherals/sound/AY8910.js"></script>
+<script src="src/peripherals/sound/SoundRenderer.js"></script>
+<script src="src/peripherals/input/Joystick.js"></script>
+<script src="src/peripherals/input/TouchControls.js"></script>
+<script src="src/peripherals/input/KeyDefinitions.js"></script>
+<script src="src/peripherals/input/KeyMapper.js"></script>
+<script src="src/peripherals/input/Keyboard.js"></script>
+<script src="src/core/memory/SystemRegisters.js"></script>
+<script src="src/core/cpu/K1801VM1.js"></script>
+<script src="src/core/disassembler/Disassembler.js"></script>
+<script src="src/peripherals/controllers/FDDController.js"></script>
+<script src="src/peripherals/controllers/FloppyDisk.js"></script>
+<script src="src/peripherals/controllers/SmkMemoryManager.js"></script>
+<script src="src/peripherals/controllers/SmkIdeController.js"></script>
+<script src="src/peripherals/sound/AzbkSound.js"></script>
+<script src="src/peripherals/controllers/AzbkBlitter.js"></script>
+<script src="src/peripherals/controllers/AzbkController.js"></script>
+<script src="src/ui/Debugger.js"></script>
+<script src="src/ui/EmulatorDebug.js"></script>
+<script src="src/video/DisplayMode.js"></script>
+<script src="src/video/DisplayRenderer.js"></script>
+<script src="src/system/BKSystem.js"></script>
+<script src="src/ui/Cheats.js"></script>
+<script src="src/app.js"></script>
+<script>
+    // The machines of the archive as the emulator knows them: the mode for a program and for a disk, and the platform
+    // its loader tells by its name how to type the program in.
+    const MACHINES = {
+        'bk0010': {program: 'B10', disk: 'FDD10', platform: 'БК0010'},
+        'bk0010.basic': {program: 'B10', disk: 'FDD10', platform: 'БК0010 БЕЙСИК'},
+        'bk0010.focal': {program: 'F10', disk: 'FDD10', platform: 'БК0010 ФОКАЛ'},
+        'bk0010.smk512': {program: 'SMK10', disk: 'SMK10', platform: 'БК0010 СМК512'},
+        'bk0011m': {program: 'B11', disk: 'FDD11', platform: 'БК0011М'},
+        'bk0011m.smk512': {program: 'SMK11', disk: 'SMK11', platform: 'БК0011М СМК512'},
+        'azbk': {program: 'AZ11', disk: 'AZ11', platform: 'AZБК'},
+    };
+    // The start of the boot sector of the disk systems that start on one model alone, with the modes of that model.
+    const DISK_SYSTEMS = [
+        {name: 'MK-DOS', start: [0xa0, 0x00, 0x22, 0x01], modes: {FDD11: 'FDD10', SMK11: 'SMK10'}},
+        {name: 'CSI-DOS', start: [0xa0, 0x00, 0xdf, 0x15], modes: {FDD10: 'FDD11', SMK10: 'SMK11'}},
+    ];
+    const MONITORS = {mono: 0, colour: 2};
+
+    const query = new URLSearchParams(window.location.search);
+    const canvas = document.getElementById('BK_canvas');
+
+    // The picture fills the frame, which has its proportions, and the whole screen when the frame is made full screen.
+    window.updateDisplayLayout = () => {
+        const size = window.displayModeManager.resolve(window.innerWidth, window.innerHeight);
+        window.displayRenderer.setDisplaySize(size.targetWidth, size.targetHeight, size.mode, size);
+    };
+
+    /** A file by the address of its bytes, its name in the fragment. */
+    async function load(address) {
+        const [bytes, name] = address.split('#');
+        const answer = await fetch(bytes);
+        return {name: decodeURIComponent(name), data: new Uint8Array(await answer.arrayBuffer())};
+    }
+
+    function modeFor(machine, program) {
+        if (!/\.(bkd|img|dsk)$/i.test(program.name)) {
+            return machine.program;
+        }
+        const system = DISK_SYSTEMS.find(({start}) => start.every((byte, index) => program.data[index] === byte));
+        return system?.modes[machine.disk] ?? machine.disk;
+    }
+
+    function setMonitor(monitor) {
+        if (Object.hasOwn(MONITORS, monitor)) {
+            base.setVideoMode(MONITORS[monitor]);
+        }
+    }
+
+    /** Runs the machine ahead, by frames of its own 1/50 s, as fast as the browser can. */
+    function run(frames, until = () => false) {
+        for (let frame = 0; frame < frames && !until(); frame += 1) {
+            executeCPUFrame();
+            base.sound_push();
+            base.minimizeCycles();
+        }
+    }
+
+    // The emulator types the commands that load a tape by the clock of the browser, and a busy one loses keys. Here the
+    // machine is run ahead instead, and gets the next key once it has read the one before.
+    window.startAutostart = (tapeType, name) => {
+        const KEYBOARD_STATUS = 0o177660;
+        const KEY_READY = 0x80;
+        const ENTER = 10;
+        BK_starttape(tapeType, name);
+        const keys = BK_autokeys;
+        BK_autokeys = [];
+        run(200);
+        keys.forEach((key) => {
+            base.keyboard_setClearOnRead(true);
+            base.keyboard_punch(key);
+            run(100, () => (base.readWORD(KEYBOARD_STATUS) & KEY_READY) === 0);
+            run(3);
+            base.keyboard_setKeyDown(false);
+            // A command is carried out after Enter, and whatever comes meanwhile is dropped.
+            run(key === ENTER ? 40 : 5);
+        });
+        base.soundClear();
+    };
+
+    async function start() {
+        const machine = MACHINES[query.get('platform')];
+        const files = await Promise.all([query.get('run'), ...query.getAll('with')].map(load));
+        const [program] = files;
+
+        window.displayModeManager.policy = 'fit_4_3';
+        loaded();
+        base.configurePlatform(modeFor(machine, program));
+        cpu.reset();
+        setMonitor(query.get('monitor') ?? 'colour');
+
+        Gbin.platform = machine.platform;
+        Gbin.name = program.name;
+        Gbin.archiveList = files;
+        Gbin.archiveFiles = Object.fromEntries(files.map((file) => [file.name.toUpperCase(), file.data]));
+        Gbin.onGot(program.name, program.data);
+
+        canvas.focus();
+        tell('started');
+    }
+
+    window.addEventListener('message', (event) => {
+        if (event.source === window.parent && event.origin === window.location.origin) {
+            setMonitor(event.data?.monitor);
+        }
+    });
+    canvas.addEventListener('contextmenu', (event) => {
+        event.preventDefault();
+    });
+
+    start();
+</script>
+</body>
+</html>

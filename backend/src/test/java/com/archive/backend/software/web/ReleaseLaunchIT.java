@@ -31,9 +31,11 @@ import java.util.UUID;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 import org.hamcrest.Matchers;
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -137,10 +139,128 @@ class ReleaseLaunchIT {
 
     @Test
     void aReleaseOfAPlatformNotEmulatedHasNoLaunch() throws Exception {
-        jdbc.update("UPDATE software SET platform_code = 'bk' WHERE id = ?", SOFTWARE.value());
-        create("game.bin", ROM);
+        platform("agat");
+        create("game.rom", ROM);
 
         releases().andExpect(jsonPath("$[0]", Matchers.hasEntry(Matchers.is("launch"), Matchers.nullValue())));
+    }
+
+    @ParameterizedTest
+    @CsvSource(nullValues = "-", textBlock = """
+            -,                bk0010
+            tape,             bk0010
+            bk0010,           bk0010
+            bk0010-01 floppy, bk0010
+            bk0010 bk0011m,   bk0010
+            bk0011m,          bk0011m
+            bk0011,           bk0011m
+            bk0010 basic,     bk0010.basic
+            bk0011 basic,     bk0010.basic
+            bk0010 focal,     bk0010.focal
+            bk0011 focal,     bk0010.focal
+            bk0010 smk512,    bk0010.smk512
+            bk0011m smk512,   bk0011m.smk512
+            smk512,           bk0011m.smk512
+            azbk,             azbk
+            bk0011m azbk,     azbk
+            """)
+    void theHardwareOfABkReleaseDecidesItsMachine(@Nullable String hardware, String machine) throws Exception {
+        platform("bk");
+        if (hardware != null) {
+            hardware(hardware.split(" "));
+        }
+        create("game.bin", ROM);
+
+        releases().andExpect(jsonPath("$[0].launch.machine").value(machine));
+    }
+
+    @Test
+    void listsEveryFileThatStartsABkReleaseDisksFirstAndInstructionsLast() throws Exception {
+        platform("bk");
+        Map<String, byte[]> files = new LinkedHashMap<>();
+        files.put("GAME_DOC.BIN", ROM);
+        files.put("GAME.BIN", ROM);
+        files.put("GAME.COD", ROM);
+        files.put("game.dsk", ROM);
+        files.put("game.img", ROM);
+        files.put("GAME.BKD", ROM);
+        files.put("GAME.OVL", ROM);
+        files.put("drive.hdi", ROM);
+        files.put("GAME", ROM);
+        files.put("readme.txt", ROM);
+        create("game.zip", zip(files));
+
+        releases()
+                .andExpect(jsonPath("$[0].launch.files[*].name")
+                        .value(Matchers.contains(
+                                "GAME.BKD", "game.img", "game.dsk", "GAME.COD", "GAME.BIN", "GAME_DOC.BIN")));
+    }
+
+    @Test
+    void aFocalReleaseStartsFromFocalProgramsToo() throws Exception {
+        platform("bk");
+        hardware("bk0010", "focal");
+        Map<String, byte[]> files = new LinkedHashMap<>();
+        files.put("STARS.BIN", ROM);
+        files.put("STARS", ROM);
+        files.put("STARS.FOC", ROM);
+        create("stars.zip", zip(files));
+
+        releases()
+                .andExpect(jsonPath("$[0].launch.files[*].name")
+                        .value(Matchers.contains("STARS.FOC", "STARS", "STARS.BIN")));
+    }
+
+    @Test
+    void aBkReleaseWithOnlyAHardDiskHasNoLaunch() throws Exception {
+        platform("bk");
+        create("drive.hdi", ROM);
+
+        releases().andExpect(jsonPath("$[0]", Matchers.hasEntry(Matchers.is("launch"), Matchers.nullValue())));
+    }
+
+    @Test
+    void aBkTapeProgramComesWithTheFilesBesideItThatItMayLoad() throws Exception {
+        platform("bk");
+        Map<String, byte[]> files = new LinkedHashMap<>();
+        files.put("monty/BA.OVL", ROM);
+        files.put("monty/MONTY.BIN", ROM);
+        files.put("monty/LEVEL1", ROM);
+        files.put("monty/readme.txt", ROM);
+        files.put("monty/screen.PNG", ROM);
+        files.put("monty/more.zip", zip(Map.of("INSIDE.OVL", ROM)));
+        files.put("monty/maps/MAP.OVL", ROM);
+        files.put("ELSEWHERE.OVL", ROM);
+        ReleaseId release = create("monty.zip", zip(files));
+
+        releases()
+                .andExpect(jsonPath("$[0].launch.files[0].name").value("MONTY.BIN"))
+                .andExpect(jsonPath("$[0].launch.files[0].companions[*].name")
+                        .value(Matchers.contains("BA.OVL", "LEVEL1")))
+                .andExpect(jsonPath("$[0].launch.files[0].companions[0].id").value(idOf(release, "BA.OVL")));
+    }
+
+    @Test
+    void aBkDiskHasNoCompanions() throws Exception {
+        platform("bk");
+        create("disk.zip", zip(Map.of("GAME.BKD", ROM, "GAME.OVL", OTHER)));
+
+        releases().andExpect(jsonPath("$[0].launch.files[0].companions").value(Matchers.empty()));
+    }
+
+    @Test
+    void aBkProgramUploadedWithoutAnArchiveHasNoCompanions() throws Exception {
+        platform("bk");
+        create("GAME.BIN", ROM);
+
+        releases().andExpect(jsonPath("$[0].launch.files[0].companions").value(Matchers.empty()));
+    }
+
+    @Test
+    void aVectorProgramHasNoCompanions() throws Exception {
+        create("elite.zip", zip(Map.of("ELITE.ROM", ROM, "LEVELS.DAT", OTHER)));
+
+        releases().andExpect(jsonPath("$[0].launch.files[0].companions").value(Matchers.empty()));
     }
 
     @Test
@@ -253,6 +373,17 @@ class ReleaseLaunchIT {
         ReleaseId release = create("elite.rom", ROM);
 
         fileContent(release, "elite.rom").andExpect(status().isBadRequest());
+    }
+
+    private void platform(String code) {
+        jdbc.update("UPDATE software SET platform_code = ? WHERE id = ?", code, SOFTWARE.value());
+    }
+
+    private void hardware(String... codes) {
+        for (String code : codes) {
+            jdbc.update(
+                    "INSERT INTO software_hardware (software_id, hardware_code) VALUES (?, ?)", SOFTWARE.value(), code);
+        }
     }
 
     private static void notFound(ResultActions answer) throws Exception {

@@ -8,6 +8,8 @@ import java.util.UUID;
 public record ReleaseLaunchDto(
         @Schema(ref = "EmulatorMachine") String machine, List<LaunchFileDto> files) {
 
-    /** A file by its id in the file structure of the release. */
-    public record LaunchFileDto(UUID id, String name) {}
+    /** A file by its id in the file structure of the release, with the files beside it that the program may load. */
+    public record LaunchFileDto(UUID id, String name, List<CompanionDto> companions) {}
+
+    public record CompanionDto(UUID id, String name) {}
 }

@@ -10,8 +10,6 @@ import {usePlayRelease} from '../model/play-release-context';
 import {PlayReleaseProvider} from '../model/PlayReleaseProvider';
 import {Emulator} from './Emulator';
 
-const EMULATOR_HOMEPAGE = 'https://github.com/vpyk/emu80v4';
-
 export interface PlayReleaseButtonProps {
     readonly softwareId: string;
     readonly release: SoftwareRelease;
@@ -54,13 +52,14 @@ export function PlayReleaseButton({softwareId, release}: PlayReleaseButtonProps)
 
 function EmulatorControls() {
     const {t} = useTranslation();
-    const {loaded, problem, restart, goFullScreen} = usePlayRelease();
+    const {emulator, loaded, problem, restart, monitor, switchMonitor, goFullScreen} = usePlayRelease();
     const idle = !loaded || problem !== undefined;
     return (
         <Inline gap="md" align="center" justify="center" wrap>
             <Button color="secondary" onClick={restart} disabled={idle}>{t('release.restart')}</Button>
             <Button color="secondary" onClick={goFullScreen} disabled={idle}>{t('release.fullScreen')}</Button>
-            <Text variant="bodySm" tone="muted">{t('release.emulator')} <TextLink href={EMULATOR_HOMEPAGE}>Emu80</TextLink></Text>
+            {emulator.monitors && <Button color="secondary" onClick={switchMonitor} disabled={idle}>{t(monitor === 'colour' ? 'release.monitor.mono' : 'release.monitor.colour')}</Button>}
+            <Text variant="bodySm" tone="muted">{t('release.emulator')} <TextLink href={emulator.homepage}>{emulator.name}</TextLink></Text>
         </Inline>
     );
 }

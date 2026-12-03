@@ -4,3 +4,4 @@ Makefile text eol=lf
 *.wasm binary
 *.rom binary
 /frontend/public/emu80/** -text
+/frontend/public/bk/** -text

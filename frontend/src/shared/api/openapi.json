@@ -16392,7 +16392,7 @@
       },
       "EmulatorMachine" : {
         "type" : "string",
-        "enum" : [ "vector", "vector.z80" ]
+        "enum" : [ "vector", "vector.z80", "bk0010", "bk0010.basic", "bk0010.focal", "bk0010.smk512", "bk0011m", "bk0011m.smk512", "azbk" ]
       },
       "EntityRefDto" : {
         "type" : "object",
@@ -18798,7 +18798,7 @@
         },
         "required" : [ "files", "machine" ]
       },
-      "ReleaseLaunchDto.LaunchFileDto" : {
+      "ReleaseLaunchDto.CompanionDto" : {
         "type" : "object",
         "properties" : {
           "id" : {
@@ -18810,6 +18810,25 @@
           }
         },
         "required" : [ "id", "name" ]
+      },
+      "ReleaseLaunchDto.LaunchFileDto" : {
+        "type" : "object",
+        "properties" : {
+          "companions" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ReleaseLaunchDto.CompanionDto"
+            }
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "companions", "id", "name" ]
       },
       "ReleaseRequestDto" : {
         "type" : "object",

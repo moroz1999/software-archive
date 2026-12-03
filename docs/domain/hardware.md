@@ -71,7 +71,14 @@ Administrators add, edit and delete groups and hardware.
 ## Machines of the emulator
 A release is played ([software.md](software.md#playing)) on the machine its platform and its effective hardware call for.
 - Vector: the Vector-06C, or the Vector-06C with the Z80 for a release with the Z80 processor. Programs for the Z80 show garbage on the 8080, so the hardware has to be stated. Everything else a Vector program may need — the AY chip, the timer, the beeper, floppy disks and a quasi-disk — is always in the machine.
-- The emulator has no BK. The other platforms have no machine chosen yet.
+- BK: the first of these that fits.
+  - The AZBK, for a release with it.
+  - A BK with the SMK-512 controller, for a release with it: the BK-0010 when the release is for that model alone, otherwise the BK-0011M.
+  - The BK-0010 with Focal, then the BK-0010 with Basic, for a release that needs the language.
+  - The BK-0011M, for a release for the BK-0011 or BK-0011M alone.
+  - The BK-0010, for everything else: for that model, for both, or with no model stated. Programs for both models start more reliably on it.
+- A floppy disk whose disk system starts on one model only gets that model, whatever the release states: MK-DOS the BK-0010, CSI-DOS the BK-0011M. The controller stays the same, and the AZBK is never replaced.
+- The other platforms have no machine chosen yet.
 
 ## Platform switch
 One switch at the top of every page picks a platform for the whole archive: every list and catalog follows it.

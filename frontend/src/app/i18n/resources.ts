@@ -363,7 +363,7 @@ export const resources = {
             versionFact: 'Version {{version}}', editNamed: 'Edit {{title}}', software: 'Software',
             hardwareHint: 'A group checked here replaces that group of the software.',
             archive: 'Archive', addArchive: 'Add archive', replaceArchive: 'Replace archive', removeArchive: 'Remove archive',
-            play: 'Play', playNamed: 'Play {{title}}', emulatorNamed: 'Emulator: {{title}}', restart: 'Restart', fullScreen: 'Full screen', emulator: 'Emulator:', emulatorLoading: 'The emulator is loading',
+            play: 'Play', playNamed: 'Play {{title}}', emulatorNamed: 'Emulator: {{title}}', restart: 'Restart', fullScreen: 'Full screen', monitor: {mono: 'Black and white', colour: 'Colour'}, emulator: 'Emulator:', emulatorLoading: 'The emulator is loading',
             launchErrors: {
                 fileGone: 'The file is not in the release any more. Reload the page and try again.',
                 failed: 'The emulator could not start. Reload the page and try again.',
@@ -839,7 +839,7 @@ export const resources = {
             editNamed: 'Редактировать {{title}}', software: 'Программа',
             hardwareHint: 'Выбранная здесь группа заменяет соответствующую группу оборудования программы.',
             archive: 'Архив', addArchive: 'Добавить архив', replaceArchive: 'Заменить архив', removeArchive: 'Удалить архив',
-            play: 'Запустить', playNamed: 'Запустить {{title}}', emulatorNamed: 'Эмулятор: {{title}}', restart: 'Перезапустить', fullScreen: 'На весь экран', emulator: 'Эмулятор:', emulatorLoading: 'Эмулятор загружается',
+            play: 'Запустить', playNamed: 'Запустить {{title}}', emulatorNamed: 'Эмулятор: {{title}}', restart: 'Перезапустить', fullScreen: 'На весь экран', monitor: {mono: 'Чёрно-белый', colour: 'Цветной'}, emulator: 'Эмулятор:', emulatorLoading: 'Эмулятор загружается',
             launchErrors: {
                 fileGone: 'Этого файла в релизе больше нет. Обновите страницу и попробуйте снова.',
                 failed: 'Не удалось запустить эмулятор. Обновите страницу и попробуйте снова.',

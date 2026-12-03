@@ -163,8 +163,20 @@ VALUES ('00000000-0000-0000-000f-000000000002', '00000000-0000-0000-0007-0000000
        ('00000000-0000-0000-000f-000000000003', '00000000-0000-0000-0007-000000000003', '00000000-0000-0000-000f-000000000002',
         'elite.rom', 0, '915c30ec400cf827774f94cd837d063b', FALSE, TRUE);
 
+-- Tetris 11M starts in the emulator of the BK: the same kind of program, uploaded without an archive.
+UPDATE software_release
+SET archive_id = '00000000-0000-0000-000b-000000000003',
+    archive_file_name = 'TETRIS.BIN',
+    archive_size = 24
+WHERE id = '00000000-0000-0000-0007-000000000004';
+
+INSERT INTO release_file (id, release_id, parent_id, file_name, position, md5, directory, executable)
+VALUES ('00000000-0000-0000-000f-000000000004', '00000000-0000-0000-0007-000000000004', NULL,
+        'TETRIS.BIN', 0, 'df6cfe227edc1927064f7af4d5a93838', FALSE, TRUE);
+
 INSERT INTO software_release_hardware (release_id, hardware_code)
-VALUES ('00000000-0000-0000-0007-000000000002', 'ay8910');
+VALUES ('00000000-0000-0000-0007-000000000002', 'ay8910'),
+       ('00000000-0000-0000-0007-000000000004', 'bk0011m');
 
 -- Credits of releases: Crux (the display name of Erik Andersson) did the AY music of Elite AY, his other label Vector
 -- Jr fixed the bugfix, Byte Brigade adapted Tetris to the BK-0011M. The releases go with their credits above.
