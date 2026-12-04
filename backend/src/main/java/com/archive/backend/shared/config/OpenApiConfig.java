@@ -54,11 +54,13 @@ import org.springdoc.core.customizers.OpenApiCustomizer;
 import org.springdoc.core.customizers.ParameterCustomizer;
 import org.springdoc.core.providers.ObjectMapperProvider;
 import org.springdoc.core.utils.SpringDocUtils;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 /** The OpenAPI document of the REST API (/v3/api-docs), from which the frontend is typed (docs/backend.md). */
 @Configuration
+@ConditionalOnWebApplication
 class OpenApiConfig {
 
     static {
