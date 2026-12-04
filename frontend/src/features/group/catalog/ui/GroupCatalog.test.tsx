@@ -85,7 +85,7 @@ describe(GroupCatalog, () => {
         stubFetchRoutes(routes({[ALL]: catalogPage(ENTRIES)}));
         openCatalog();
 
-        expect(screen.getByTestId('group-catalog-skeleton')).toBeInTheDocument();
+        expect(within(screen.getByTestId('group-catalog-skeleton')).getAllByRole('listitem', {hidden: true})).toHaveLength(100);
         await expect(entryNames()).resolves.toStrictEqual(['Band', 'Crew', 'Crew Ltd', 'CRW']);
         expect(screen.queryByTestId('group-catalog-skeleton')).not.toBeInTheDocument();
     });

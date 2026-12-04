@@ -110,7 +110,8 @@ describe(SoftwareCatalog, () => {
 
         openCatalog();
 
-        expect(screen.getByTestId('software-catalog-skeleton')).toBeInTheDocument();
+        expect(within(screen.getByTestId('software-catalog-skeleton')).getAllByRole('listitem', {hidden: true})).toHaveLength(30);
+        expect(screen.getByTestId('catalog-categories-skeleton')).toBeInTheDocument();
         await expect(cardTitles()).resolves.toStrictEqual(['Elite', 'Exolon']);
         expect(screen.queryByTestId('software-catalog-skeleton')).not.toBeInTheDocument();
     });

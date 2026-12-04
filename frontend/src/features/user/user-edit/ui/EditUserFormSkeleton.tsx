@@ -1,19 +1,19 @@
-import {Skeleton} from '@/shared/ui/skeleton';
-import {Stack} from '@/shared/ui/stack';
-import styles from './EditUserFormSkeleton.module.css';
+import {FormFieldSkeleton, FormSectionSkeleton, FormSkeleton} from '@/shared/ui/form';
+import {TextSkeleton} from '@/shared/ui/skeleton';
+import {GRANTED_GROUPS} from '../model/user-form';
 
-/** Loading placeholder shaped like EditUserForm: the name, the email, the groups and the buttons. */
+/** Loading placeholder shaped like EditUserForm: the name and the email, then the groups with their note. */
 export function EditUserFormSkeleton() {
     return (
-        <Stack gap="lg" className={styles.form}>
-            {['name', 'email'].map((field) => (
-                <Stack key={field} gap="xs">
-                    <Skeleton className={styles.label}/>
-                    <Skeleton className={styles.input}/>
-                </Stack>
-            ))}
-            {['admin', 'moderator', 'ai-assistant'].map((group) => <Skeleton key={group} className={styles.label}/>)}
-            <Skeleton className={styles.button}/>
-        </Stack>
+        <FormSkeleton>
+            <FormSectionSkeleton>
+                <FormFieldSkeleton/>
+                <FormFieldSkeleton/>
+            </FormSectionSkeleton>
+            <FormSectionSkeleton>
+                {GRANTED_GROUPS.map((group) => <TextSkeleton key={group}/>)}
+                <TextSkeleton variant="caption" width="lg"/>
+            </FormSectionSkeleton>
+        </FormSkeleton>
     );
 }

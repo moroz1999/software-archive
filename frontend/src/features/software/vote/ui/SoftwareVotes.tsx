@@ -4,11 +4,10 @@ import {useSkeleton} from '@/shared/lib/loading';
 import {dayText} from '@/shared/lib/i18n';
 import {Inline} from '@/shared/ui/inline';
 import {RatingStars} from '@/shared/ui/rating-stars';
-import {Skeleton} from '@/shared/ui/skeleton';
 import {Stack} from '@/shared/ui/stack';
 import {Heading, Text} from '@/shared/ui/typography';
 import {useSoftwareVotes} from '../model/software-votes-context';
-import styles from './SoftwareVotes.module.css';
+import {SoftwareVotesSkeleton} from './SoftwareVotesSkeleton';
 
 export interface SoftwareVotesProps {
     /** Tells the provider when the block comes into view. */
@@ -21,22 +20,18 @@ export function SoftwareVotes({viewportRef}: SoftwareVotesProps) {
     const query = useSoftwareVotes();
     const skeleton = useSkeleton(query);
     const headingId = useId();
+    if (skeleton || query.isPending) {
+        return <section ref={viewportRef} aria-label={t('rating.votes')}><SoftwareVotesSkeleton/></section>;
+    }
     if (query.isLoadingError) {
         // The error dialog shows why it failed (docs/error-handling.md).
         return null;
     }
     return (
-        <section ref={viewportRef} aria-labelledby={headingId}>
+        <section aria-labelledby={headingId}>
             <Stack gap="md">
                 <Heading level={2} variant="title" id={headingId}>{t('rating.votes')}</Heading>
-                {skeleton || query.isPending ? (
-                    <div data-testid="software-votes-skeleton">
-                        <Stack gap="sm">
-                            <Skeleton className={styles.bone}/>
-                            <Skeleton className={styles.bone}/>
-                        </Stack>
-                    </div>
-                ) : query.data.length === 0 ? (
+                {query.data.length === 0 ? (
                     <Text tone="muted">{t('rating.nobodyVoted')}</Text>
                 ) : (
                     <Stack as="ul" gap="sm">

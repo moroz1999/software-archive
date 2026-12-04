@@ -32,7 +32,7 @@ function LoadedEditor({id, onSaved, onDeleted}: AuthorEditorProps) {
 
     if (skeleton || query.isPending) {
         return (
-            <PageLayout title={t('actions.editAuthor')}>
+            <PageLayout title={t('actions.editAuthor')} breadcrumbs="loading">
                 <div data-testid="author-editor-skeleton"><AuthorFormSkeleton/></div>
             </PageLayout>
         );

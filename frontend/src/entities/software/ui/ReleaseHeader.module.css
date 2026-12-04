@@ -1,0 +1,7 @@
+/* Fixed column widths: the title takes the rest. */
+.dateColumn { width: var(--release-header-date-column-width); }
+.versionColumn { width: var(--release-header-version-column-width); }
+.typeColumn { width: var(--release-header-type-column-width); }
+.hardwareColumn { width: var(--release-header-hardware-column-width); }
+.creditsColumn { width: var(--release-header-credits-column-width); }
+.archiveColumn { width: var(--release-header-archive-column-width); }

@@ -1,5 +1,5 @@
 import {afterEach, describe, expect, it, vi} from 'vitest';
-import {screen} from '@testing-library/react';
+import {screen, within} from '@testing-library/react';
 import {createMemoryRouter, RouterProvider} from 'react-router';
 import {createQueryClient} from '@/shared/api';
 import {json, pageResponse, renderWithQueries, stubFetchRoutes} from '@/shared/lib/test';
@@ -34,5 +34,15 @@ describe('CommentsPage', () => {
         expect(screen.getByText('Great game')).toBeInTheDocument();
         expect(screen.queryByTestId('latest-comments-skeleton')).not.toBeInTheDocument();
         expect(fetchMock).toHaveBeenCalledExactlyOnceWith('/api/comments?page=1', expect.anything());
+    });
+
+    it('holds the place of a whole page of comments while they are slow to come', async () => {
+        vi.stubGlobal('fetch', vi.fn(() => new Promise(() => undefined)));
+
+        renderRoute('/comments');
+
+        const skeleton = await screen.findByTestId('latest-comments-skeleton');
+
+        expect(within(skeleton).getAllByRole('listitem', {hidden: true})).toHaveLength(20);
     });
 });

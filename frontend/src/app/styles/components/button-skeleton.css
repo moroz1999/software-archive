@@ -1,0 +1,9 @@
+:root {
+    /* Width of a button with a short label. */
+    --button-skeleton-width: 88px;
+
+    /* Heights of the button sizes (button.css). */
+    --button-skeleton-xs-height: var(--space-24);
+    --button-skeleton-sm-height: 30px;
+    --button-skeleton-md-height: 36px;
+}

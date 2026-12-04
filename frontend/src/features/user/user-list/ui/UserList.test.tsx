@@ -54,7 +54,8 @@ describe(UserList, () => {
         stubFetchRoutes(new Map([[ALL, usersPage(USERS)]]));
         openList();
 
-        expect(screen.getByTestId('user-list-skeleton')).toBeInTheDocument();
+        expect(within(screen.getByTestId('user-list-skeleton')).getAllByRole('columnheader', {hidden: true})).toHaveLength(4);
+        expect(within(screen.getByTestId('user-list-skeleton')).getAllByRole('row', {hidden: true})).toHaveLength(21);
 
         await screen.findByRole('table', {name: 'Users'});
 

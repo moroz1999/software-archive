@@ -1,8 +1,10 @@
 import type {ReactNode} from 'react';
 import {useTranslation} from 'react-i18next';
 import {useSkeleton} from '@/shared/lib/loading';
+import {ButtonSkeleton} from '@/shared/ui/button';
 import {Panel} from '@/shared/ui/panel';
-import {Skeleton} from '@/shared/ui/skeleton';
+import {Skeleton, TextSkeleton} from '@/shared/ui/skeleton';
+import {Stack} from '@/shared/ui/stack';
 import {Table, TableBody, TableCell, TableHead, TableHeaderCell, TableRow} from '@/shared/ui/table';
 import {Text, TextLink} from '@/shared/ui/typography';
 import {cityEditPath} from '../config/paths';
@@ -42,10 +44,10 @@ function Cities({country, action}: CitiesOfNoCountryProps) {
             <CitiesTable>
                 {SKELETON_ROWS.map((row) => (
                     <TableRow key={row}>
-                        <TableCell><Skeleton className={styles.bone}/></TableCell>
-                        <TableCell><Skeleton className={styles.bone}/></TableCell>
-                        <TableCell><Skeleton className={styles.bone}/></TableCell>
-                        <TableCell><Skeleton className={styles.bone}/></TableCell>
+                        <TableCell><TextSkeleton variant="inherit" width="sm"/></TableCell>
+                        <TableCell align="end"><TextSkeleton variant="inherit" width="xs"/></TableCell>
+                        <TableCell><Stack gap="sm"><Skeleton className={styles.bone}/><ButtonSkeleton size="sm"/></Stack></TableCell>
+                        <TableCell align="end"><ButtonSkeleton size="sm"/></TableCell>
                     </TableRow>
                 ))}
             </CitiesTable>

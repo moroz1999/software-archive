@@ -4,6 +4,6 @@
     --cities-of-no-country-places-width: 10%;
     --cities-of-no-country-action-width: 18%;
 
-    /* A bone of a cell of the skeleton. */
-    --cities-of-no-country-bone-height: var(--space-24);
+    /* A bone of a cell of the skeleton: as high as the choice of a country in the row. */
+    --cities-of-no-country-bone-height: 36px;
 }

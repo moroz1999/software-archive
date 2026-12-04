@@ -12,11 +12,10 @@ import {PopoverMenu, PopoverMenuItem} from '@/shared/ui/popover-menu';
 import {Inline} from '@/shared/ui/inline';
 import {AdditionNote} from '@/shared/ui/addition-note';
 import {PageLayout} from '@/shared/ui/page-layout';
-import {Skeleton} from '@/shared/ui/skeleton';
+import {TextSkeleton} from '@/shared/ui/skeleton';
 import {Stack} from '@/shared/ui/stack';
 import {Text, TextLink} from '@/shared/ui/typography';
 import {AuthorViewSkeleton} from './AuthorViewSkeleton';
-import styles from './AuthorView.module.css';
 import {useSkeleton} from '@/shared/lib/loading';
 
 export interface AuthorViewProps {
@@ -39,8 +38,8 @@ function LoadedView() {
 
     if (skeleton || query.isPending) {
         return (
-            <PageLayout title={<Skeleton className={styles.titleBone}/>}>
-                <div data-testid="author-view-skeleton"><AuthorViewSkeleton/></div>
+            <PageLayout title={<TextSkeleton variant="inherit" width="lg"/>} breadcrumbs="loading">
+                <div data-testid="author-view-skeleton" aria-hidden="true"><AuthorViewSkeleton/></div>
             </PageLayout>
         );
     }

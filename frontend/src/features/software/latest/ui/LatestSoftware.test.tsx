@@ -1,6 +1,6 @@
 import {Button} from '@/shared/ui/button';
 import {afterEach, describe, expect, it, vi} from 'vitest';
-import {screen} from '@testing-library/react';
+import {screen, within} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {MemoryRouter} from 'react-router';
 import {PlatformSelectionProvider, PlatformSwitch} from '@/entities/platforms';
@@ -43,7 +43,7 @@ describe(LatestSoftware, () => {
         const fetchMock = stubFetch(json(pageResponse([ELITE], {size: 12})));
         renderLatest();
 
-        expect(screen.getByTestId('latest-software-skeleton')).toBeInTheDocument();
+        expect(within(screen.getByTestId('latest-software-skeleton')).getAllByRole('listitem', {hidden: true})).toHaveLength(12);
         await expect(screen.findByRole('article', {name: 'Elite'})).resolves.toHaveTextContent('1984');
         expect(screen.queryByTestId('latest-software-skeleton')).not.toBeInTheDocument();
         expect(fetchMock).toHaveBeenCalledExactlyOnceWith('/api/software/latest', expect.anything());

@@ -1,17 +1,18 @@
 import type {ReactNode} from 'react';
 import {useTranslation} from 'react-i18next';
 import {useSkeleton} from '@/shared/lib/loading';
-import {ScreenshotGallery, ScreenshotGallerySkeleton} from '@/shared/ui/screenshot-gallery';
+import {ScreenshotGallery} from '@/shared/ui/screenshot-gallery';
 import {Stack} from '@/shared/ui/stack';
 import {Heading} from '@/shared/ui/typography';
 import {galleryKey} from '../lib/gallery-texts';
 import type {Gallery} from '../model/screenshot';
 import {useScreenshots} from '../model/screenshots-context';
+import {SoftwareScreenshotsSkeleton} from './SoftwareScreenshotsSkeleton';
 
 export interface SoftwareScreenshotsProps {
     /** What the screenshots are of, naming their viewer. */
     readonly title: string;
-    /** The lazy-loading observer attached to the skeleton until the block enters the viewport. */
+    /** The lazy-loading observer attached to the skeleton until the block enters the viewport; only the screenshots have one. */
     readonly viewportRef?: (element: Element | null) => (() => void) | undefined;
     /** What can be done to the screenshot at an index, on its thumbnail. */
     readonly controls?: (index: number) => ReactNode;
@@ -28,12 +29,10 @@ export function SoftwareScreenshots({title, viewportRef, controls, note, gallery
     const skeleton = useSkeleton(query);
 
     if (skeleton || query.isPending) {
-        return (
-            <Stack as="section" gap="md" ariaLabel={t(galleryKey(gallery, 'heading'))}>
-                <Heading level={2} variant="title">{t(galleryKey(gallery, 'heading'))}</Heading>
-                <div ref={viewportRef} data-testid="software-screenshots-skeleton"><ScreenshotGallerySkeleton/></div>
-            </Stack>
-        );
+        // Most software has no maps, covers or adverts: nothing stands in for a gallery that is usually empty.
+        return gallery === 'screenshots'
+            ? <Stack as="section" gap="md" ariaLabel={t(galleryKey(gallery, 'heading'))}><div ref={viewportRef}><SoftwareScreenshotsSkeleton/></div></Stack>
+            : null;
     }
     if (query.isLoadingError || query.data.length === 0) {
         // A failure is shown by the error dialog (docs/error-handling.md); no screenshots take no place.

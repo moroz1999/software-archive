@@ -1,0 +1,5 @@
+:root {
+    /* The View toggle: two options on its track (toggle.css). */
+    --software-releases-skeleton-toggle-width: 128px;
+    --software-releases-skeleton-toggle-height: calc(28px + 2 * var(--space-2));
+}

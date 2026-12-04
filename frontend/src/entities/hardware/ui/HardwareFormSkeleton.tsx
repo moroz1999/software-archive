@@ -1,18 +1,23 @@
-import {Skeleton} from '@/shared/ui/skeleton';
-import {Stack} from '@/shared/ui/stack';
-import styles from './HardwareFormSkeleton.module.css';
+import {FormFieldSkeleton, FormFieldsetSkeleton, FormSkeleton} from '@/shared/ui/form';
+import {HARDWARE_NAME_LANGUAGES} from '../model/hardware-form';
+import type {HardwareKind} from '../model/hardware';
 
-/** Loading placeholder shaped like HardwareForm: the code, the names and the buttons. */
-export function HardwareFormSkeleton() {
+export interface HardwareFormSkeletonProps {
+    readonly kind: HardwareKind;
+}
+
+/** Loading placeholder shaped like HardwareForm: the code, the names, and for hardware its group and platforms. */
+export function HardwareFormSkeleton({kind}: HardwareFormSkeletonProps) {
     return (
-        <Stack gap="lg" className={styles.form}>
-            {['code', 'ru', 'en'].map((field) => (
-                <Stack key={field} gap="xs">
-                    <Skeleton className={styles.label}/>
-                    <Skeleton className={styles.input}/>
-                </Stack>
-            ))}
-            <Skeleton className={styles.button}/>
-        </Stack>
+        <FormSkeleton>
+            <FormFieldSkeleton/>
+            {HARDWARE_NAME_LANGUAGES.map((language) => <FormFieldSkeleton key={language}/>)}
+            {kind === 'hardware' && (
+                <>
+                    <FormFieldSkeleton/>
+                    <FormFieldsetSkeleton/>
+                </>
+            )}
+        </FormSkeleton>
     );
 }

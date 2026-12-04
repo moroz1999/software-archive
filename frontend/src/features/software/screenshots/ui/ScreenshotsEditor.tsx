@@ -7,12 +7,12 @@ import {ConfirmDialog} from '@/shared/ui/confirm-dialog';
 import {FileUpload} from '@/shared/ui/file-upload';
 import {Grid} from '@/shared/ui/grid';
 import {Inline} from '@/shared/ui/inline';
-import {ScreenshotGallerySkeleton} from '@/shared/ui/screenshot-gallery';
 import {Stack} from '@/shared/ui/stack';
 import {Heading, Text} from '@/shared/ui/typography';
 import {useEditScreenshots} from '../model/edit-screenshots-context';
 import {MoveScreenshotButtons} from './MoveScreenshotButtons';
 import {ScreenshotsChangeError} from './ScreenshotsChangeError';
+import {ScreenshotListSkeleton} from './ScreenshotsEditorSkeleton';
 import styles from './ScreenshotsEditor.module.css';
 
 /** The screenshots inside an EditScreenshotsProvider, to add, delete and reorder. */
@@ -25,7 +25,7 @@ export function ScreenshotsEditor() {
         <Stack as="section" gap="md" ariaLabel={t(galleryKey(gallery, 'heading'))}>
             <Heading level={2} variant="title">{t(galleryKey(gallery, 'heading'))}</Heading>
             {skeleton || query.isPending
-                ? <div data-testid="screenshots-editor-skeleton"><ScreenshotGallerySkeleton/></div>
+                ? <div data-testid="screenshots-editor-skeleton" aria-hidden="true"><ScreenshotListSkeleton gallery={gallery}/></div>
                 : query.isSuccess && <ScreenshotList/>}
             <ScreenshotsChangeError/>
             <Stack gap="xs">

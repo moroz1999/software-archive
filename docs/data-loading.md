@@ -21,6 +21,18 @@ How every view gets its data from the backend. Mandatory for all views and compo
 - While a block loads, it shows **its skeleton** — the concrete skeleton of its own layout.
 - The rule applies to every component with server data, not only to pages.
 
+## What a skeleton holds the place of
+
+Nothing on the page moves when data arrives. Until the data is there its size is not known, so a skeleton stands for what is expected:
+
+- A page is shown whole at once: its skeleton has the breadcrumbs, the title and every block of the page, not only the part its first call fills.
+- Everything that comes with a block is a bone, its heading and the names of its columns too. Only the title of a page known beforehand ("Software", "Edit group") is text.
+- A list that fills its page (a catalog, the latest comments, the events) has as many bones as the page has places.
+- A list inside a page has about as many as there usually are: 3 screenshots, 2 releases, 2 votes, 1 comment, 4 programs and 2 releases credited, 4 works of a compo.
+- A block that is usually empty (maps, covers, adverts, the results of compos) holds no place: it appears only with its data, and loads together with the lazy block next to it.
+- A button the reader is known to get, such as adding a release or a comment, has its bone; one they do not get has none.
+- A bone is as high as what it stands for, so a skeleton and data of the expected size take the same height to the pixel. Data of another size still moves what is below it.
+
 ## Skeletons vs spinners
 
 | Situation | Feedback |

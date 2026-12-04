@@ -1,10 +1,9 @@
 import {useTranslation} from 'react-i18next';
 import {useSkeleton} from '@/shared/lib/loading';
-import {Skeleton} from '@/shared/ui/skeleton';
+import {FormPickerSkeleton} from '@/shared/ui/form';
 import {TreeChecklist, type TreeChecklistItem} from '@/shared/ui/tree-checklist';
 import type {CategoryNode} from '../model/category';
 import {useCategoryTree} from '../model/category-tree-context';
-import styles from './CategoriesField.module.css';
 
 export interface CategoriesFieldProps {
     /** The ids of the chosen categories. */
@@ -26,7 +25,7 @@ export function CategoriesField({value, onChange, disabled = false, error}: Cate
     const skeleton = useSkeleton(query);
 
     if (skeleton || query.isPending) {
-        return <div data-testid="categories-field-skeleton"><Skeleton className={styles.bone}/></div>;
+        return <div data-testid="categories-field-skeleton"><FormPickerSkeleton tree/></div>;
     }
     if (query.isLoadingError) {
         // The error dialog shows why it failed (docs/error-handling.md).

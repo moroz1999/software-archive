@@ -13,6 +13,9 @@ import type {LatestComment} from '../api/latest-comments-api';
 import {commentsHref} from '../config/paths';
 import {useLatestComments} from '../model/latest-comments-context';
 
+/** A whole page of the comments (docs/data-loading.md). */
+const SKELETON_COMMENTS = 20;
+
 /** The comments of the whole archive, newest first, each leading to itself on the page of what it is about. */
 export function LatestComments() {
     const {t} = useTranslation();
@@ -20,7 +23,7 @@ export function LatestComments() {
     const skeleton = useSkeleton(comments);
 
     if (skeleton || comments.isPending) {
-        return <div data-testid="latest-comments-skeleton"><CommentsSkeleton/></div>;
+        return <div data-testid="latest-comments-skeleton"><CommentsSkeleton count={SKELETON_COMMENTS} withAbout/></div>;
     }
     if (comments.isLoadingError) {
         // The error dialog shows why it failed (docs/error-handling.md).

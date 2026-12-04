@@ -1,11 +1,13 @@
 import {useTranslation} from 'react-i18next';
 import {useSkeleton} from '@/shared/lib/loading';
-import {Tree, type TreeItem} from '@/shared/ui/tree';
+import {Tree, type TreeItem, TreeSkeleton} from '@/shared/ui/tree';
 import {Text, TextLink} from '@/shared/ui/typography';
 import {categoryEditPath} from '../config/paths';
 import type {CategoryNode} from '../model/category';
 import {useCategoryTree} from '../model/category-tree-context';
-import {CategoryTreeSkeleton} from './CategoryTreeSkeleton';
+
+/** About as many as there are categories at the top. */
+const SKELETON_ROWS = 6;
 
 function toItem(node: CategoryNode, editable: boolean): TreeItem {
     return {
@@ -26,7 +28,7 @@ export function CategoryTree({editable}: {readonly editable: boolean}) {
     const skeleton = useSkeleton(query);
 
     if (skeleton || query.isPending) {
-        return <div data-testid="category-tree-skeleton"><CategoryTreeSkeleton/></div>;
+        return <div data-testid="category-tree-skeleton"><TreeSkeleton rows={SKELETON_ROWS}/></div>;
     }
     if (query.isLoadingError) {
         // The error dialog shows why it failed (docs/error-handling.md).

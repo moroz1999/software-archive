@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 import {MemoryRouter} from 'react-router';
 import i18n from 'i18next';
 import {type components, subscribeSystemErrors, type SystemErrorReport} from '@/shared/api';
-import {breadcrumbSteps, json, noContent, renderWithQueries, stubFetchRoutes} from '@/shared/lib/test';
+import {breadcrumbSteps, json, noContent, renderWithQueries, stubFetchRoutes, urlOf} from '@/shared/lib/test';
 import {CurrentUserProvider} from '@/entities/users';
 import {SoftwareView} from './SoftwareView';
 
@@ -167,11 +167,29 @@ describe(SoftwareView, () => {
         expect(screen.queryByRole('region', {name: 'Competition results'})).not.toBeInTheDocument();
     });
 
+    it('writes no heading of a block while the block loads, and holds no place for the pictures most software has none of', async () => {
+        const fetchMock = stubFetch(json(ELITE));
+        const answer = fetchMock.getMockImplementation();
+        fetchMock.mockImplementation((input, init) => (
+            answer === undefined || urlOf(input).startsWith(`/api/software/${ID}/`) ? new Promise(() => undefined) : answer(input, init)
+        ));
+        renderView(ID);
+        await screen.findByRole('heading', {level: 1, name: 'Elite'});
+
+        expect(screen.queryAllByRole('heading', {level: 2})).toStrictEqual([]);
+        expect(screen.getAllByTestId('software-screenshots-skeleton')).toHaveLength(1);
+        expect(screen.queryByText('Rating')).not.toBeInTheDocument();
+    });
+
     it('shows a skeleton until the software arrives', async () => {
         stubFetch(json(ELITE));
         renderView(ID);
 
-        expect(screen.getByTestId('software-view-skeleton')).toBeInTheDocument();
+        const skeleton = screen.getByTestId('software-view-skeleton');
+
+        expect(['software-rating-skeleton', 'software-screenshots-skeleton', 'software-releases-skeleton', 'software-votes-skeleton', 'comments-skeleton'].map((block) => within(skeleton).queryAllByTestId(block).length)).toStrictEqual([1, 1, 1, 1, 1]);
+        expect(screen.getByTestId('breadcrumbs-skeleton')).toBeInTheDocument();
+        expect(skeleton.textContent).toBe('');
         await expect(screen.findByRole('heading', {level: 1, name: 'Elite'})).resolves.toBeInTheDocument();
         expect(screen.queryByTestId('software-view-skeleton')).not.toBeInTheDocument();
     });

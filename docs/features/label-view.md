@@ -40,7 +40,7 @@ The page of a label at `/labels/{id}` ([domain/authors.md](../domain/authors.md#
 
 ## Loading and errors
 
-- The page preloads the label's details ([data-loading.md](../data-loading.md)): within the window it appears filled, otherwise with a skeleton. The software is asked for once its block comes into view.
+- The page preloads the label's details ([data-loading.md](../data-loading.md)): within the window it appears filled, otherwise with a skeleton of the whole page. The software is asked for once its block comes into view.
 - An unknown label, and an id that cannot be one, show the not found page; a malformed id is never sent.
 
 ## REST

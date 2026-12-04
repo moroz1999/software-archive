@@ -1,0 +1,5 @@
+:root {
+    /* Five medium stars: their width and the height of one (rating-stars.css). */
+    --rating-stars-skeleton-width: 140px;
+    --rating-stars-skeleton-height: 28px;
+}

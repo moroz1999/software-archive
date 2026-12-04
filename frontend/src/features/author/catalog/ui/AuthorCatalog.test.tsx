@@ -96,7 +96,7 @@ describe(AuthorCatalog, () => {
         stubFetchRoutes(routes({[ALL]: catalogPage(ENTRIES)}));
         openCatalog();
 
-        expect(screen.getByTestId('author-catalog-skeleton')).toBeInTheDocument();
+        expect(within(screen.getByTestId('author-catalog-skeleton')).getAllByRole('listitem', {hidden: true})).toHaveLength(100);
         await expect(entryNames()).resolves.toStrictEqual(['Axe', 'Carl Real', 'John Doe', 'Zed']);
         expect(screen.queryByTestId('author-catalog-skeleton')).not.toBeInTheDocument();
     });

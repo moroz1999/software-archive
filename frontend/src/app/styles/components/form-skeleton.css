@@ -1,0 +1,13 @@
+:root {
+    /* Heights of an input or a select (input.css) and of a textarea with the lines it opens with. */
+    --form-skeleton-input-height: 36px;
+    --form-skeleton-textarea-height: 102px;
+
+    /* A choice from many options by group or from a tree: its name, a chip, the filter, the full box of options and their count. */
+    --form-skeleton-picker-height: 324px;
+    --form-skeleton-tree-picker-height: 334px;
+
+    /* The card of a person or a group with one role. */
+    --form-skeleton-member-width: 300px;
+    --form-skeleton-member-height: 126px;
+}

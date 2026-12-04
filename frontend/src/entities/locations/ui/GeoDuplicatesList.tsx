@@ -2,12 +2,14 @@ import {useTranslation} from 'react-i18next';
 import {useSkeleton} from '@/shared/lib/loading';
 import {Inline} from '@/shared/ui/inline';
 import {Panel} from '@/shared/ui/panel';
+import {TextSkeleton} from '@/shared/ui/skeleton';
 import {Stack} from '@/shared/ui/stack';
 import {Text, TextLink} from '@/shared/ui/typography';
 import {cityEditPath, countryEditPath} from '../config/paths';
 import type {GeoDuplicate} from '../model/geography';
 import {useGeoDuplicates} from '../model/geography-context';
-import {GeographyTreeSkeleton} from './GeographyTreeSkeleton';
+
+const SKELETON_GROUPS = [1, 2, 3];
 
 /**
  * The countries and the cities from the GeoDuplicatesProvider around that may be one, by group; each leads to its
@@ -28,7 +30,7 @@ function Groups() {
     const skeleton = useSkeleton(query);
 
     if (skeleton || query.isPending) {
-        return <GeographyTreeSkeleton/>;
+        return <Stack gap="md">{SKELETON_GROUPS.map((group) => <TextSkeleton key={group} width="lg"/>)}</Stack>;
     }
     if (query.isLoadingError) {
         // The error dialog shows why it failed (docs/error-handling.md).

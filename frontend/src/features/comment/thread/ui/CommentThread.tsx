@@ -1,6 +1,6 @@
 import {useId, useState} from 'react';
 import {useTranslation} from 'react-i18next';
-import {type Comment, CommentPanel, CommentsSkeleton} from '@/entities/comments';
+import {type Comment, CommentPanel} from '@/entities/comments';
 import {useSkeleton} from '@/shared/lib/loading';
 import {Button} from '@/shared/ui/button';
 import {Inline} from '@/shared/ui/inline';
@@ -12,6 +12,7 @@ import {editComment, postComment, replyToComment} from '../api/comment-api';
 import {useCommentThread} from '../model/comment-thread-context';
 import {CommentFormProvider} from '../model/CommentFormProvider';
 import {CommentForm} from './CommentForm';
+import {CommentThreadSkeleton} from './CommentThreadSkeleton';
 import {DeleteCommentButton} from './DeleteCommentButton';
 
 export interface CommentThreadProps {
@@ -27,6 +28,9 @@ export function CommentThread({viewportRef}: CommentThreadProps) {
     const headingId = useId();
     // Whether the new comment is open is UI state; what is written in it lives in its provider.
     const [adding, setAdding] = useState(false);
+    if (skeleton || query.isPending) {
+        return <section ref={viewportRef} aria-label={t('comments.title')}><CommentThreadSkeleton/></section>;
+    }
     if (query.isLoadingError) {
         // The error dialog shows why it failed (docs/error-handling.md).
         return null;
@@ -35,7 +39,7 @@ export function CommentThread({viewportRef}: CommentThreadProps) {
         setAdding(false);
     };
     return (
-        <section ref={viewportRef} aria-labelledby={headingId}>
+        <section aria-labelledby={headingId}>
             <Stack gap="lg">
                 <Inline gap="md" align="center">
                     <Heading level={2} id={headingId}>{t('comments.title')}</Heading>
@@ -54,9 +58,7 @@ export function CommentThread({viewportRef}: CommentThreadProps) {
                         </CommentFormProvider>
                     </Panel>
                 )}
-                {skeleton || query.isPending ? (
-                    <CommentsSkeleton/>
-                ) : query.data.length === 0 ? (
+                {query.data.length === 0 ? (
                     <Text tone="muted">{t('comments.none')}</Text>
                 ) : (
                     <CommentList comments={query.data}/>

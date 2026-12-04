@@ -1,0 +1,13 @@
+:root {
+    /* Fixed widths of the supporting fact columns; the title and actions follow their content. */
+    --release-header-date-column-width: 112px;
+    --release-header-version-column-width: 88px;
+    --release-header-type-column-width: 120px;
+    --release-header-hardware-column-width: 24%;
+
+    /* Whoever is credited on a release, one name with its roles to a line. */
+    --release-header-credits-column-width: 22%;
+
+    /* The Play and Download buttons of an archive side by side. */
+    --release-header-archive-column-width: 240px;
+}

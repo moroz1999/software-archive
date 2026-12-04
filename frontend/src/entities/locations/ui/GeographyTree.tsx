@@ -1,12 +1,14 @@
 import {useTranslation} from 'react-i18next';
 import {useSkeleton} from '@/shared/lib/loading';
 import {Inline} from '@/shared/ui/inline';
-import {Tree, type TreeItem} from '@/shared/ui/tree';
+import {Tree, type TreeItem, TreeSkeleton} from '@/shared/ui/tree';
 import {Text, TextLink} from '@/shared/ui/typography';
 import {cityEditPath, countryEditPath} from '../config/paths';
 import type {GeographyCountry} from '../model/geography';
 import {useGeography} from '../model/geography-context';
-import {GeographyTreeSkeleton} from './GeographyTreeSkeleton';
+
+/** About as many as there are countries. */
+const SKELETON_ROWS = 20;
 
 /**
  * Every country with its cities from the GeographyProvider around, folded to the countries; each leads to its editing
@@ -18,7 +20,7 @@ export function GeographyTree() {
     const skeleton = useSkeleton(query);
 
     if (skeleton || query.isPending) {
-        return <div data-testid="geography-tree-skeleton"><GeographyTreeSkeleton/></div>;
+        return <div data-testid="geography-tree-skeleton"><TreeSkeleton rows={SKELETON_ROWS}/></div>;
     }
     if (query.isLoadingError) {
         // The error dialog shows why it failed (docs/error-handling.md).

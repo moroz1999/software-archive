@@ -6,11 +6,10 @@ import type {LabelOwner} from '@/entities/labels';
 import {Checkbox} from '@/shared/ui/checkbox';
 import {FormFieldset} from '@/shared/ui/form';
 import {Inline} from '@/shared/ui/inline';
-import {Skeleton} from '@/shared/ui/skeleton';
+import {TextSkeleton} from '@/shared/ui/skeleton';
 import {type MadeOwnerLabel, useMakeOwner} from '../model/make-owner-context';
 import {MakeOwnerProvider} from '../model/MakeOwnerProvider';
 import {MakeOwnerDialog} from './MakeOwnerDialog';
-import styles from './MakeGroupDialog.module.css';
 
 export interface MakeGroupDialogProps {
     readonly label: MadeOwnerLabel;
@@ -69,7 +68,7 @@ function TypeChoices({types, disabled, onChange}: TypeChoicesProps) {
     return (
         <FormFieldset legend={t('group.types')}>
             {codes.data === undefined
-                ? <Skeleton className={styles.loading}/>
+                ? <TextSkeleton width="lg"/>
                 : (
                     <Inline gap="md" wrap>
                         {codes.data.map((code) => (

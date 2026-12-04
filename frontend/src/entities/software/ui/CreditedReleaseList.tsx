@@ -15,10 +15,8 @@ import type {CreditedRelease} from '../model/credited-release';
 import {useCreditedReleases} from '../model/credited-releases-context';
 import type {CreditedOwner} from '../model/credited-software';
 import {CreditedReleasesProvider} from '../model/CreditedReleasesProvider';
+import {CreditedReleasesSkeleton} from './CreditedSkeletons';
 import {OwnCreditLine} from './OwnCreditLine';
-import {SoftwareCardSkeleton} from './SoftwareCardSkeleton';
-
-const SKELETON_CARDS = [0, 1, 2, 3] as const;
 
 export interface CreditedReleaseListProps {
     readonly owner: CreditedOwner;
@@ -45,12 +43,14 @@ function Cards() {
     const skeleton = useSkeleton(query);
     const headingId = useId();
 
+    if (skeleton || query.isPending) {
+        return <CreditedReleasesSkeleton/>;
+    }
     if (query.isLoadingError) {
         // The error dialog shows why it failed (docs/error-handling.md).
         return null;
     }
-    const loading = skeleton || query.isPending;
-    if (!loading && query.data.length === 0) {
+    if (query.data.length === 0) {
         return null;
     }
     return (
@@ -58,9 +58,7 @@ function Cards() {
             <Stack gap="md">
                 <Heading level={2} variant="title" id={headingId}>{t('release.releases')}</Heading>
                 <CardGrid>
-                    {loading
-                        ? SKELETON_CARDS.map((card) => <li key={card}><SoftwareCardSkeleton/></li>)
-                        : query.data.map((release) => <li key={release.id}><ReleaseCard release={release}/></li>)}
+                    {query.data.map((release) => <li key={release.id}><ReleaseCard release={release}/></li>)}
                 </CardGrid>
             </Stack>
         </section>

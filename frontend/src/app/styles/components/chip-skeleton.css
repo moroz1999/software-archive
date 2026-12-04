@@ -1,0 +1,5 @@
+:root {
+    /* A chip with a short label: its width, and the height of its line, padding and border (chip.css). */
+    --chip-skeleton-width: 64px;
+    --chip-skeleton-height: var(--space-24);
+}

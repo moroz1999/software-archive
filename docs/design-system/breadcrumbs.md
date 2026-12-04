@@ -6,3 +6,4 @@
 - Steps are an ordered list inside a navigation landmark named "Breadcrumbs" ("Навигационная цепочка"). The `›` between them is drawn by the stylesheet, so a step reads as its name alone.
 - Long ways wrap onto the next line; nothing is cut.
 - Theme: `--breadcrumbs-*` (`app/styles/components/breadcrumbs.css`): the text size, the gap around the separator, the colors of the separator and the page itself.
+- `BreadcrumbsSkeleton` — their line while the steps load; a page asks for it with `breadcrumbs="loading"`.

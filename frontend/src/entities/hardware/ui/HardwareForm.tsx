@@ -6,10 +6,9 @@ import {Form, FormActions, FormField, FormFieldset, FormMessage} from '@/shared/
 import {Inline} from '@/shared/ui/inline';
 import {Input} from '@/shared/ui/input';
 import {Select} from '@/shared/ui/select';
-import {Skeleton} from '@/shared/ui/skeleton';
+import {TextSkeleton} from '@/shared/ui/skeleton';
 import {HARDWARE_NAME_LANGUAGES} from '../model/hardware-form';
 import {useHardwareForm} from '../model/hardware-form-context';
-import styles from './HardwareForm.module.css';
 
 export interface HardwareFormProps {
     readonly submitLabel: string;
@@ -86,7 +85,7 @@ function PlatformsField() {
     return (
         <FormFieldset legend={t('hardware.platforms')} required error={errors.platforms === true ? t('hardware.platformRequired') : refusals.platforms}>
             {platforms === undefined
-                ? <Skeleton className={styles.loading}/>
+                ? <TextSkeleton width="lg"/>
                 : (
                     <Inline gap="md" wrap>
                         {platforms.map((platform) => (

@@ -3,7 +3,7 @@ import {useTranslation} from 'react-i18next';
 import {useLocation} from 'react-router';
 import {
     compoAnchor, compoEditPath, compoNewPath, type CompoResults, type EventDetails, EventCompoResultsProvider, EventDetailsProvider, eventDatesText,
-    eventEditPath, EventHeaderSkeleton, EVENTS_PATH, EventTitleSkeleton, PlaceMark, useEventCompoResults, useEventDetails,
+    eventEditPath, EventHeaderSkeleton, EVENTS_PATH, PlaceMark, useEventCompoResults, useEventDetails,
 } from '@/entities/events';
 import {locationText, primaryFirst} from '@/entities/locations';
 import {SoftwareCardSkeleton, softwarePath} from '@/entities/software';
@@ -13,6 +13,7 @@ import {Button} from '@/shared/ui/button';
 import {CardGrid} from '@/shared/ui/card-grid';
 import {Inline} from '@/shared/ui/inline';
 import {PageLayout} from '@/shared/ui/page-layout';
+import {TextSkeleton} from '@/shared/ui/skeleton';
 import {Stack} from '@/shared/ui/stack';
 import {Heading, Text, TextLink} from '@/shared/ui/typography';
 
@@ -36,8 +37,13 @@ function LoadedView({id}: EventViewProps) {
 
     if (skeleton || query.isPending) {
         return (
-            <PageLayout title={<EventTitleSkeleton/>}>
-                <div data-testid="event-view-skeleton"><EventHeaderSkeleton/></div>
+            <PageLayout title={<TextSkeleton variant="inherit" width="lg"/>} breadcrumbs="loading">
+                <div data-testid="event-view-skeleton" aria-hidden="true">
+                    <Stack gap="xl">
+                        <EventHeaderSkeleton/>
+                        <ComposSkeleton/>
+                    </Stack>
+                </div>
             </PageLayout>
         );
     }
@@ -100,6 +106,20 @@ function Section({label, children}: {readonly label: string; readonly children: 
 
 const SKELETON_CARDS = [1, 2, 3, 4] as const;
 
+/** The compos while they load: the bone of a title over a row of works with their places. */
+function ComposSkeleton() {
+    return (
+        <div data-testid="event-results-skeleton" aria-hidden="true">
+            <Stack gap="md">
+                <TextSkeleton variant="title"/>
+                <CardGrid>
+                    {SKELETON_CARDS.map((card) => <li key={card}><SoftwareCardSkeleton><TextSkeleton width="xs"/></SoftwareCardSkeleton></li>)}
+                </CardGrid>
+            </Stack>
+        </div>
+    );
+}
+
 /** Every compo of the event, each a section of its own that a link to the compo leads to. */
 function Compos({event, canChange}: {readonly event: string; readonly canChange: boolean}) {
     const {t} = useTranslation();
@@ -116,11 +136,7 @@ function Compos({event, canChange}: {readonly event: string; readonly canChange:
     }, [loaded, hash]);
 
     if (skeleton || query.isPending) {
-        return (
-            <div data-testid="event-results-skeleton">
-                <CardGrid>{SKELETON_CARDS.map((card) => <li key={card}><SoftwareCardSkeleton/></li>)}</CardGrid>
-            </div>
-        );
+        return <ComposSkeleton/>;
     }
     if (query.isLoadingError) {
         return null;

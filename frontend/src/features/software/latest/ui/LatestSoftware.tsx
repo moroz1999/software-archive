@@ -5,7 +5,8 @@ import {Text} from '@/shared/ui/typography';
 import {useLatestSoftware} from '../model/latest-software-context';
 import {useSkeleton} from '@/shared/lib/loading';
 
-const SKELETON_CARDS = [1, 2, 3, 4, 5, 6, 7, 8];
+/** As many as the latest software is (docs/data-loading.md). */
+const SKELETON_CARDS = Array.from({length: 12}, (_, index) => index);
 
 /** The latest software as cards, newest first, inside a LatestSoftwareProvider. */
 export interface LatestSoftwareProps {

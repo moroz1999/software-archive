@@ -64,6 +64,16 @@ describe(ReleaseView, () => {
         vi.unstubAllGlobals();
     });
 
+    it('holds the place of the whole page until the release arrives', async () => {
+        renderView(AY_MOD);
+
+        const skeleton = screen.getByTestId('release-view-skeleton');
+
+        expect(['software-screenshots-skeleton', 'comments-skeleton'].map((block) => within(skeleton).queryByTestId(block) !== null)).toStrictEqual([true, true]);
+        expect(screen.getByTestId('breadcrumbs-skeleton')).toBeInTheDocument();
+        await expect(screen.findByRole('heading', {level: 1, name: 'Elite AY'})).resolves.toBeInTheDocument();
+    });
+
     it('moves a screenshot of the release for whoever may change it, by sending every screenshot in the new order', async () => {
         const of = `/api/software/${ID}/releases/${RELEASE}/screenshots`;
         let shown = [FIRST_SHOT, SECOND_SHOT];

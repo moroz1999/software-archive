@@ -12,3 +12,4 @@ export {
     type TableSectionProps,
     type TableSort,
 } from './Table';
+export {TableSkeleton, type TableSkeletonProps} from './TableSkeleton';

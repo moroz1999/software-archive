@@ -1,18 +1,12 @@
-import {Skeleton} from '@/shared/ui/skeleton';
-import {Stack} from '@/shared/ui/stack';
-import styles from './CategoryFormSkeleton.module.css';
+import {FormFieldSkeleton, FormSkeleton} from '@/shared/ui/form';
+import {CATEGORY_TITLE_LANGUAGES} from '../model/category-form';
 
-/** Loading placeholder shaped like CategoryForm: the title, the parent and the buttons. */
+/** Loading placeholder shaped like CategoryForm: the title in every language and the parent. */
 export function CategoryFormSkeleton() {
     return (
-        <Stack gap="lg" className={styles.form}>
-            {['title', 'parent'].map((field) => (
-                <Stack key={field} gap="xs">
-                    <Skeleton className={styles.label}/>
-                    <Skeleton className={styles.input}/>
-                </Stack>
-            ))}
-            <Skeleton className={styles.button}/>
-        </Stack>
+        <FormSkeleton>
+            {CATEGORY_TITLE_LANGUAGES.map((language) => <FormFieldSkeleton key={language}/>)}
+            <FormFieldSkeleton/>
+        </FormSkeleton>
     );
 }

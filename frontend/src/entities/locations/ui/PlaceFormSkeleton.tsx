@@ -1,18 +1,19 @@
-import {Skeleton} from '@/shared/ui/skeleton';
-import {Stack} from '@/shared/ui/stack';
-import styles from './PlaceFormSkeleton.module.css';
+import {FormFieldSkeleton, FormSkeleton} from '@/shared/ui/form';
+import {PLACE_NAME_LANGUAGES} from '../model/place-form';
+import type {PlaceKind} from '../model/geography';
 
-/** Loading placeholder shaped like PlaceForm: the names, the coordinates and the buttons. */
-export function PlaceFormSkeleton() {
+export interface PlaceFormSkeletonProps {
+    readonly kind: PlaceKind;
+}
+
+/** Loading placeholder shaped like PlaceForm: the names, the country of a city, and the coordinates. */
+export function PlaceFormSkeleton({kind}: PlaceFormSkeletonProps) {
     return (
-        <Stack gap="lg" className={styles.form}>
-            {['ru', 'en', 'latitude', 'longitude'].map((field) => (
-                <Stack key={field} gap="xs">
-                    <Skeleton className={styles.label}/>
-                    <Skeleton className={styles.input}/>
-                </Stack>
-            ))}
-            <Skeleton className={styles.button}/>
-        </Stack>
+        <FormSkeleton>
+            {PLACE_NAME_LANGUAGES.map((language) => <FormFieldSkeleton key={language}/>)}
+            {kind === 'city' && <FormFieldSkeleton/>}
+            <FormFieldSkeleton/>
+            <FormFieldSkeleton/>
+        </FormSkeleton>
     );
 }

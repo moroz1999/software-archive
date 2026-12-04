@@ -34,10 +34,10 @@ Each release shows its effective hardware ([domain/hardware.md](../domain/hardwa
 
 ## Loading and errors
 
-- The screenshots, maps, covers and adverts are lazy blocks too, with thumbnail skeletons until they come.
-- The releases are a lazy block below: they load when they come into view, with a skeleton until then. It repeats their layout so nothing jumps: the bar with the View toggle at its end and the same table header over rows as high as real ones; cards on a phone. The table scrolls sideways when its content needs more room.
-- The page preloads the software's details and its rating ([data-loading.md](../data-loading.md)): within 300 ms it appears filled, otherwise with a skeleton of the heading and the details.
-- The votes are a lazy block below the releases, with a skeleton of their rows.
+- The screenshots are a lazy block too, with a skeleton of the heading and thumbnails. The maps, covers and adverts load with them and hold no place until they come, as most software has none; the results of compos load with the releases the same way.
+- The releases are a lazy block below: they load when they come into view, with a skeleton until then. It repeats their layout so nothing jumps: the bar with the View toggle at its end and the same columns over rows as high as real ones; cards on a phone. The table scrolls sideways when its content needs more room.
+- The page preloads the software's details and its rating ([data-loading.md](../data-loading.md)): within 300 ms it appears filled, otherwise with a skeleton of the whole page: the breadcrumbs, the title, the details and every block below.
+- The votes are a lazy block below the releases, with a skeleton of their heading and rows.
 - The compilation programs load when their card skeletons come near the viewport.
 - The competition results load when their place comes near the viewport; nothing stands in for them until then.
 - Unknown software, and an id in the URL that cannot be one, show the not found page ([error-handling.md](../error-handling.md)); a malformed id is never sent to the backend.

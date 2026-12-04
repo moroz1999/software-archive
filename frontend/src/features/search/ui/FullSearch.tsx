@@ -9,18 +9,17 @@ import {Checkbox} from '@/shared/ui/checkbox';
 import {Inline} from '@/shared/ui/inline';
 import {LoadingState} from '@/shared/ui/loading-state';
 import {Pagination} from '@/shared/ui/pagination';
-import {Skeleton} from '@/shared/ui/skeleton';
+import {TextSkeleton} from '@/shared/ui/skeleton';
 import {Stack} from '@/shared/ui/stack';
-import {Table, TableBody, TableCell, TableHead, TableHeaderCell, TableRow} from '@/shared/ui/table';
+import {Table, TableBody, TableCell, TableHead, TableHeaderCell, TableRow, TableSkeleton} from '@/shared/ui/table';
 import {Heading, Text, TextLink} from '@/shared/ui/typography';
 import {foundKindValues} from '@/shared/api';
 import {foundAuthorHref, type FoundKind, type FoundSet} from '../model/found';
 import {useFullSearch} from '../model/full-search-context';
 import {chosenKinds, fullSearchHref} from '../model/full-search-filter';
-import styles from './FullSearch.module.css';
 
-const SKELETON_CARDS = [1, 2, 3, 4];
-const SKELETON_ROWS = [1, 2, 3, 4, 5, 6];
+const SKELETON_CARDS = [1, 2, 3, 4, 5, 6, 7, 8];
+const SKELETON_ROWS = 3;
 
 const KIND_KEYS: Readonly<Record<FoundKind, 'search.kinds.author' | 'search.kinds.group' | 'search.kinds.software'>> = {
     author: 'search.kinds.author',
@@ -149,12 +148,22 @@ function Matches({set, Card}: {readonly set: FoundSet} & FullSearchProps) {
     }
 }
 
+/** The matches of every kind searched while they load: the bone of their title over about as many as usually match. */
 function ResultsSkeleton() {
+    const {t} = useTranslation();
+    const {filter} = useFullSearch();
+    const kinds = filter.types.length === 0 ? foundKindValues : filter.types;
     return (
-        <div data-testid="full-search-skeleton">
+        <div data-testid="full-search-skeleton" aria-hidden="true">
             <Stack gap="xl">
-                <Stack gap="sm">{SKELETON_ROWS.map((row) => <Skeleton key={row} className={styles.row}/>)}</Stack>
-                <CardGrid>{SKELETON_CARDS.map((card) => <li key={card}><SoftwareCardSkeleton/></li>)}</CardGrid>
+                {kinds.map((kind) => (
+                    <Stack key={kind} gap="md">
+                        <TextSkeleton variant="title"/>
+                        {kind === 'software'
+                            ? <CardGrid>{SKELETON_CARDS.map((card) => <li key={card}><SoftwareCardSkeleton/></li>)}</CardGrid>
+                            : <TableSkeleton label={t(KIND_KEYS[kind])} columns={kind === 'author' ? 2 : 1} rows={SKELETON_ROWS}/>}
+                    </Stack>
+                ))}
             </Stack>
         </div>
     );

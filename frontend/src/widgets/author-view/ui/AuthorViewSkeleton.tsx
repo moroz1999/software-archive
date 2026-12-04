@@ -1,18 +1,24 @@
-import {Skeleton} from '@/shared/ui/skeleton';
+import {CommentThreadSkeleton} from '@/features/comment/thread';
+import {CreditedReleasesSkeleton, CreditedSoftwareSkeleton} from '@/entities/software';
+import {TextSkeleton} from '@/shared/ui/skeleton';
 import {Stack} from '@/shared/ui/stack';
-import styles from './AuthorView.module.css';
 
-/** Loading placeholder shaped like the author's details: a few labelled sections of short lines. */
+/** The whole page of an author while it loads: the labels, places and groups of a person, then every block of the page. */
 export function AuthorViewSkeleton() {
     return (
-        <Stack gap="lg">
-            {[1, 2, 3].map((section) => (
-                <Stack key={section} gap="xs">
-                    <Skeleton className={styles.labelBone}/>
-                    <Skeleton className={styles.lineBone}/>
-                    <Skeleton className={styles.lineBone}/>
-                </Stack>
-            ))}
+        <Stack gap="xl">
+            <Stack gap="lg">
+                {[1, 2, 3].map((section) => (
+                    <Stack key={section} gap="xs">
+                        <TextSkeleton variant="label" width="sm"/>
+                        <TextSkeleton/>
+                    </Stack>
+                ))}
+            </Stack>
+            <CreditedSoftwareSkeleton/>
+            <CreditedReleasesSkeleton/>
+            <TextSkeleton variant="bodySm" width="lg"/>
+            <CommentThreadSkeleton/>
         </Stack>
     );
 }

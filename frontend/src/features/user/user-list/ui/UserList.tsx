@@ -4,22 +4,20 @@ import type {UserEntry} from '@/entities/users';
 import {dayText} from '@/shared/lib/i18n';
 import {useSkeleton} from '@/shared/lib/loading';
 import {Badge} from '@/shared/ui/badge';
-import {Button} from '@/shared/ui/button';
+import {Button, ButtonSkeleton} from '@/shared/ui/button';
 import {FormField} from '@/shared/ui/form';
 import {Inline} from '@/shared/ui/inline';
 import {Input} from '@/shared/ui/input';
 import {LoadingState} from '@/shared/ui/loading-state';
 import {Pagination} from '@/shared/ui/pagination';
-import {Skeleton} from '@/shared/ui/skeleton';
 import {Stack} from '@/shared/ui/stack';
-import {Table, TableBody, TableCell, TableHead, TableHeaderCell, TableRow} from '@/shared/ui/table';
+import {Table, TableBody, TableCell, TableHead, TableHeaderCell, TableRow, TableSkeleton} from '@/shared/ui/table';
 import {Text} from '@/shared/ui/typography';
 import {useUserList} from '../model/user-list-context';
 import {userListHref} from '../model/user-list-filter';
-import styles from './UserList.module.css';
 
-const SKELETON_ROWS = [1, 2, 3, 4, 5, 6];
-
+/** A whole page of the users (docs/data-loading.md). */
+const SKELETON_ROWS = 20;
 
 export interface UserListProps {
     /** What can be done with a user, at the end of their row. */
@@ -62,21 +60,17 @@ function Search() {
     );
 }
 
-function UsersSkeleton() {
-    return (
-        <div data-testid="user-list-skeleton">
-            <Stack gap="sm">{SKELETON_ROWS.map((row) => <Skeleton key={row} className={styles.skeletonRow}/>)}</Stack>
-        </div>
-    );
-}
-
 function Users({actions}: {readonly actions: UserListProps['actions']}) {
     const {t, i18n} = useTranslation();
     const {filter, users, changing} = useUserList();
     const skeleton = useSkeleton(users);
 
     if (skeleton || users.isPending) {
-        return <UsersSkeleton/>;
+        return (
+            <div data-testid="user-list-skeleton" aria-hidden="true">
+                <TableSkeleton label={t('pages.users')} columns={4} rows={SKELETON_ROWS} {...(actions === undefined ? {} : {action: <ButtonSkeleton size="sm"/>})}/>
+            </div>
+        );
     }
     if (users.isLoadingError) {
         // The error dialog shows why it failed (docs/error-handling.md).

@@ -13,11 +13,10 @@ import {Chip} from '@/shared/ui/chip';
 import {Inline} from '@/shared/ui/inline';
 import {AdditionNote} from '@/shared/ui/addition-note';
 import {PageLayout} from '@/shared/ui/page-layout';
-import {Skeleton} from '@/shared/ui/skeleton';
+import {TextSkeleton} from '@/shared/ui/skeleton';
 import {Stack} from '@/shared/ui/stack';
 import {Text, TextLink} from '@/shared/ui/typography';
 import {GroupViewSkeleton} from './GroupViewSkeleton';
-import styles from './GroupView.module.css';
 import {useSkeleton} from '@/shared/lib/loading';
 
 export interface GroupViewProps {
@@ -40,8 +39,8 @@ function LoadedView() {
 
     if (skeleton || query.isPending) {
         return (
-            <PageLayout title={<Skeleton className={styles.titleBone}/>}>
-                <div data-testid="group-view-skeleton"><GroupViewSkeleton/></div>
+            <PageLayout title={<TextSkeleton variant="inherit" width="lg"/>} breadcrumbs="loading">
+                <div data-testid="group-view-skeleton" aria-hidden="true"><GroupViewSkeleton/></div>
             </PageLayout>
         );
     }

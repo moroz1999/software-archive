@@ -241,7 +241,10 @@ describe('event routes', () => {
             stubApi(null, catalogRoutes({'GET /api/events?page=0': () => later}));
             openAt('/events');
 
-            await expect(screen.findByTestId('event-catalog-skeleton')).resolves.toBeInTheDocument();
+            await screen.findByTestId('event-catalog-skeleton');
+
+            expect(within(screen.getByTestId('event-catalog-skeleton')).getAllByRole('columnheader', {hidden: true})).toHaveLength(3);
+            expect(within(screen.getByTestId('event-catalog-skeleton')).getAllByRole('row', {hidden: true})).toHaveLength(51);
 
             answer(json(pageResponse(CATALOG, {size: 50}))());
 
@@ -379,6 +382,15 @@ describe('event routes', () => {
 
             await expect(screen.findByRole('region', {name: 'Tiny Intro'})).resolves.toBeInTheDocument();
             expect(screen.queryByTestId('event-results-skeleton')).not.toBeInTheDocument();
+        });
+
+        it('holds the place of the results too while the event itself is slow to come', async () => {
+            stubApi(null, eventRoutes({[`GET /api/events/${CC}`]: () => new Promise<Response>(() => undefined)}));
+            openAt(`/events/${CC}`);
+
+            const skeleton = await screen.findByTestId('event-view-skeleton');
+
+            expect(within(skeleton).getByTestId('event-results-skeleton')).toBeInTheDocument();
         });
 
         it('leads from a work to the work and back through its competition results to the compo on the event page', async () => {

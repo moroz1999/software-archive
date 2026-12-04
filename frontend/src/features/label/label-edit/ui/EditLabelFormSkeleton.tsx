@@ -1,19 +1,16 @@
-import {Skeleton} from '@/shared/ui/skeleton';
-import {Stack} from '@/shared/ui/stack';
-import styles from './EditLabelFormSkeleton.module.css';
+import {FormFieldSkeleton, FormFieldsetSkeleton, FormRowsSkeleton, FormSectionSkeleton, FormSkeleton} from '@/shared/ui/form';
+import {TextSkeleton} from '@/shared/ui/skeleton';
 
-/** Loading placeholder shaped like EditLabelForm: the name, whose it is, the locations, the sources and the buttons. */
+/** Loading placeholder shaped like EditLabelForm: the name and whose it is, the locations and the sources. */
 export function EditLabelFormSkeleton() {
     return (
-        <Stack gap="lg" className={styles.form}>
-            {['name', 'owner', 'locations'].map((field) => (
-                <Stack key={field} gap="xs">
-                    <Skeleton className={styles.label}/>
-                    <Skeleton className={styles.input}/>
-                </Stack>
-            ))}
-            <Skeleton className={styles.label}/>
-            <Skeleton className={styles.button}/>
-        </Stack>
+        <FormSkeleton>
+            <FormSectionSkeleton>
+                <FormFieldSkeleton/>
+                <FormFieldsetSkeleton><FormFieldSkeleton chosen/></FormFieldsetSkeleton>
+            </FormSectionSkeleton>
+            <FormSectionSkeleton><FormRowsSkeleton rows={0}/></FormSectionSkeleton>
+            <FormSectionSkeleton><TextSkeleton/></FormSectionSkeleton>
+        </FormSkeleton>
     );
 }

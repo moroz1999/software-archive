@@ -27,6 +27,17 @@ The layout of every form: one family of components, so that all forms of the arc
 </Form>
 ```
 
+## Skeletons
+
+The skeleton of a form is built from bones of the same layout, section by section and field by field:
+
+- `FormSkeleton` with the `columns` of the form, its Cancel and Save included; `FormSectionSkeleton` for a section; `FormRow` is used as it is.
+- `FormFieldSkeleton` — a field: `control` `input` (default, a select too) or `textarea`, the lines of its `hint`, `chosen` for a chip over the control.
+- `FormFieldsetSkeleton` — a group under a legend, a line of checkboxes unless given other bones.
+- `FormRowsSkeleton` — a list of `rows` with the button adding one; `FormPickerSkeleton` — a choice from many options, by group or from a `tree`; `FormMembersSkeleton` — people with their roles over the search adding one.
+
+A field whose options load inside a form already shown uses the same bone.
+
 ## Rules
 
 - A form of a few fields has no sections; a long one is cut into sections by meaning (main, classification, relations, people).

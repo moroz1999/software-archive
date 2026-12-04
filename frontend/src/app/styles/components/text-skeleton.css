@@ -1,0 +1,11 @@
+:root {
+    /* Height of the bone in a line of text and of a heading: lower than the line, so the bone never stretches it. */
+    --text-skeleton-small-height: var(--space-12);
+    --text-skeleton-large-height: var(--space-16);
+
+    /* Width of the bone: a number, a word, a name, a phrase. */
+    --text-skeleton-xs-width: var(--space-40);
+    --text-skeleton-sm-width: 80px;
+    --text-skeleton-md-width: 160px;
+    --text-skeleton-lg-width: 280px;
+}

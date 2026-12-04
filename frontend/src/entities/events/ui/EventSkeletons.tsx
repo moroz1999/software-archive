@@ -1,43 +1,53 @@
-import {Skeleton} from '@/shared/ui/skeleton';
+import {FormFieldSkeleton, FormRowsSkeleton, FormSectionSkeleton, FormSkeleton} from '@/shared/ui/form';
 import {Stack} from '@/shared/ui/stack';
-import styles from './EventSkeletons.module.css';
+import {TextSkeleton} from '@/shared/ui/skeleton';
 
-const ROWS = [1, 2, 3, 4, 5, 6] as const;
-
-/** Loading placeholder shaped like a table of events, compos or results: its rows. */
-export function EventTableSkeleton() {
-    return <Stack gap="sm">{ROWS.map((row) => <Skeleton key={row} className={styles.row}/>)}</Stack>;
-}
-
-/** Loading placeholder of a page title. */
-export function EventTitleSkeleton() {
-    return <Skeleton className={styles.title}/>;
-}
-
-/** Loading placeholder shaped like the header of an event or a compo: a few labelled lines. */
+/** Loading placeholder shaped like the header of an event: its kind, dates and place. */
 export function EventHeaderSkeleton() {
     return (
         <Stack gap="lg">
-            {[1, 2, 3].map((section) => (
+            {['kind', 'dates', 'place'].map((section) => (
                 <Stack key={section} gap="xs">
-                    <Skeleton className={styles.label}/>
-                    <Skeleton className={styles.line}/>
+                    <TextSkeleton variant="label" width="sm"/>
+                    <TextSkeleton/>
                 </Stack>
             ))}
         </Stack>
     );
 }
 
-/** Loading placeholder shaped like the form of an event or a compo. */
+/** Loading placeholder shaped like EventForm: what it is, its dates, about it and its venues. */
 export function EventFormSkeleton() {
     return (
-        <Stack gap="lg" className={styles.form}>
-            {[1, 2, 3, 4].map((field) => (
-                <Stack key={field} gap="xs">
-                    <Skeleton className={styles.label}/>
-                    <Skeleton className={styles.input}/>
-                </Stack>
-            ))}
-        </Stack>
+        <FormSkeleton>
+            <FormSectionSkeleton>
+                <FormFieldSkeleton/>
+                <FormFieldSkeleton/>
+                <FormFieldSkeleton/>
+            </FormSectionSkeleton>
+            <FormSectionSkeleton>
+                <FormFieldSkeleton/>
+                <FormFieldSkeleton/>
+                <FormFieldSkeleton hint={1}/>
+            </FormSectionSkeleton>
+            <FormSectionSkeleton>
+                <FormFieldSkeleton/>
+                <FormFieldSkeleton control="textarea"/>
+            </FormSectionSkeleton>
+            <FormSectionSkeleton><FormRowsSkeleton rows={0}/></FormSectionSkeleton>
+        </FormSkeleton>
+    );
+}
+
+/** Loading placeholder shaped like CompoForm. */
+export function CompoFormSkeleton() {
+    return (
+        <FormSkeleton>
+            <FormSectionSkeleton>
+                <FormFieldSkeleton/>
+                <FormFieldSkeleton/>
+                <FormFieldSkeleton/>
+            </FormSectionSkeleton>
+        </FormSkeleton>
     );
 }

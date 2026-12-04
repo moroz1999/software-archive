@@ -18,11 +18,12 @@ import {Badge} from '@/shared/ui/badge';
 import {AdditionNote} from '@/shared/ui/addition-note';
 import {Inline} from '@/shared/ui/inline';
 import {PageLayout} from '@/shared/ui/page-layout';
-import {Skeleton} from '@/shared/ui/skeleton';
+import {TextSkeleton} from '@/shared/ui/skeleton';
 import {Stack} from '@/shared/ui/stack';
 import {Text, TextLink} from '@/shared/ui/typography';
 import {Tree, type TreeItem} from '@/shared/ui/tree';
-import styles from './ReleaseView.module.css';
+import {ReleaseFilesSkeleton} from './ReleaseFilesSkeleton';
+import {ReleaseViewSkeleton} from './ReleaseViewSkeleton';
 
 export interface ReleaseViewProps {
     readonly softwareId: string;
@@ -48,7 +49,11 @@ function LoadedView({softwareId, releaseId}: ReleaseViewProps) {
     const releasesSkeleton = useSkeleton(releases);
 
     if (softwareSkeleton || releasesSkeleton || software.isPending || releases.isPending) {
-        return <ReleaseViewSkeleton/>;
+        return (
+            <PageLayout title={<TextSkeleton variant="inherit" width="lg"/>} breadcrumbs="loading">
+                <div data-testid="release-view-skeleton" aria-hidden="true"><ReleaseViewSkeleton/></div>
+            </PageLayout>
+        );
     }
     if (software.isLoadingError || releases.isLoadingError) {
         // The error dialog shows why it failed (docs/error-handling.md).
@@ -129,7 +134,7 @@ function ReleaseFileStructure({softwareId, releaseId, canChange}: ReleaseViewPro
     const files = useReleaseFiles();
     const skeleton = useSkeleton(files);
     if (skeleton || files.isPending) {
-        return <Skeleton className={styles.lineBone}/>;
+        return <ReleaseFilesSkeleton/>;
     }
     if (files.isLoadingError) {
         return null;
@@ -207,28 +212,6 @@ function ReleaseScreenshots({softwareId, releaseId, title, canChange}: ReleaseVi
                 </EditScreenshotsProvider>
             ) : <SoftwareScreenshots title={title} viewportRef={ref}/>}
         </ScreenshotsProvider>
-    );
-}
-
-function ReleaseViewSkeleton() {
-    const title = <Skeleton className={styles.titleBone}/>;
-    return (
-        <PageLayout title={title}>
-            <div data-testid="release-view-skeleton">
-                <Stack gap="lg">
-                    {[1, 2, 3, 4].map((section) => (
-                        <Stack key={section} gap="xs">
-                            <Skeleton className={styles.labelBone}/>
-                            <Skeleton className={styles.lineBone}/>
-                        </Stack>
-                    ))}
-                    <Stack gap="sm">
-                        <Skeleton className={styles.textBone}/>
-                        <Skeleton className={styles.textBone}/>
-                    </Stack>
-                </Stack>
-            </div>
-        </PageLayout>
     );
 }
 

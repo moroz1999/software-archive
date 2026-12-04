@@ -19,6 +19,11 @@
     gap: var(--page-layout-breadcrumbs-gap);
 }
 
+/* As high with the menu of the page as without it, so the menu coming with the data moves nothing. */
+.titleLine {
+    min-height: var(--page-layout-title-line-min-height);
+}
+
 /* The breadcrumbs keep close to the bar of the site over them: the page starts higher. */
 .withBreadcrumbs {
     padding-top: var(--page-layout-breadcrumbs-padding-top);

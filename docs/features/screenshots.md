@@ -37,7 +37,7 @@ A release in a list — the releases of the software, of a person, a group or a 
 
 ## Loading and errors
 
-- The blocks are lazy: they load when they come into view, with thumbnail skeletons until then ([data-loading.md](../data-loading.md)).
+- The blocks are lazy: they load when the place of the screenshots comes into view. Only the screenshots have a skeleton; the other galleries are usually empty and hold no place ([data-loading.md](../data-loading.md)).
 - A refusal of an upload or a move (format, size, sign-in, permission, changed meanwhile) is shown next to the screenshots; system errors go to the error dialog ([error-handling.md](../error-handling.md)).
 - The pictures are served with `Cache-Control: max-age=31536000, public, immutable`: a picture never changes under its id.
 

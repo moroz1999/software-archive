@@ -2,11 +2,10 @@ import {useTranslation} from 'react-i18next';
 import {Checkbox} from '@/shared/ui/checkbox';
 import {FormFieldset} from '@/shared/ui/form';
 import {Inline} from '@/shared/ui/inline';
-import {Skeleton} from '@/shared/ui/skeleton';
+import {TextSkeleton} from '@/shared/ui/skeleton';
 import {useGroupForm} from '../model/group-form-context';
 import {useGroupTypes} from '../model/group-types-context';
 import {GroupTypesProvider} from '../model/GroupTypesProvider';
-import styles from './GroupTypesField.module.css';
 
 /** The types of the group in the form around, chosen from the reference book. */
 export function GroupTypesField() {
@@ -29,7 +28,7 @@ function TypeChoices() {
     return (
         <FormFieldset legend={t('group.types')} error={refusals.types}>
             {types.data === undefined
-                ? <Skeleton className={styles.loading}/>
+                ? <TextSkeleton width="lg"/>
                 : (
                     <Inline gap="md" wrap>
                         {types.data.map((code) => (

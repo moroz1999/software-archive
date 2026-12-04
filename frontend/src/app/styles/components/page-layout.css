@@ -11,6 +11,9 @@
     /* Space above a page with breadcrumbs, smaller, so they stand close to the bar of the site. */
     --page-layout-breadcrumbs-padding-top: var(--space-16);
 
+    /* Height of the line of the title: as of a medium button: its menu and its actions. */
+    --page-layout-title-line-min-height: 36px;
+
     /* Space between the page header and the content area. */
     --page-layout-header-content-gap: var(--space-24);
 

@@ -15,8 +15,8 @@ The page of one person at `/authors/{id}` ([domain/authors.md](../domain/authors
 
 ## Loading and errors
 
-- Software is asked for once its block comes into view, with skeleton cards until it arrives; a system error goes to the error dialog and leaves the block out.
-- The page preloads the author's details ([data-loading.md](../data-loading.md)): within the window it appears filled, otherwise with a skeleton.
+- Software is asked for once its block comes into view, with a skeleton of its heading and cards until it arrives; a system error goes to the error dialog and leaves the block out.
+- The page preloads the author's details ([data-loading.md](../data-loading.md)): within the window it appears filled, otherwise with a skeleton of the whole page.
 - An unknown or nameless person, and an id that cannot be one, show the not found page; a malformed id is never sent. System errors go to the error dialog ([error-handling.md](../error-handling.md)).
 
 ## REST

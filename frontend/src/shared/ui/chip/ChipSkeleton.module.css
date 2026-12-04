@@ -1,0 +1,4 @@
+.bone {
+    width: var(--chip-skeleton-width);
+    height: var(--chip-skeleton-height);
+}

@@ -1,0 +1,10 @@
+.input { height: var(--form-skeleton-input-height); }
+.textarea { height: var(--form-skeleton-textarea-height); }
+.treePicker { height: var(--form-skeleton-tree-picker-height); }
+.picker { height: var(--form-skeleton-picker-height); }
+
+.member {
+    width: var(--form-skeleton-member-width);
+    max-width: 100%;
+    height: var(--form-skeleton-member-height);
+}

@@ -18,6 +18,6 @@ export {EventFormProvider, type EventFormProviderProps} from './model/EventFormP
 export {SoftwareCompoEntriesProvider, type SoftwareCompoEntriesProviderProps} from './model/SoftwareCompoEntriesProvider';
 export {CompoForm, type CompoFormProps} from './ui/CompoForm';
 export {EventForm, type EventFormProps} from './ui/EventForm';
-export {EventFormSkeleton, EventHeaderSkeleton, EventTableSkeleton, EventTitleSkeleton} from './ui/EventSkeletons';
+export {CompoFormSkeleton, EventFormSkeleton, EventHeaderSkeleton} from './ui/EventSkeletons';
 export {PlaceMark, type PlaceMarkProps} from './ui/PlaceMark';
-export {SoftwareCompoResults, type SoftwareCompoResultsProps} from './ui/SoftwareCompoResults';
+export {SoftwareCompoResults} from './ui/SoftwareCompoResults';

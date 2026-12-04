@@ -1,11 +1,10 @@
 import type {ReactNode} from 'react';
 import {useTranslation} from 'react-i18next';
 import {Button} from '@/shared/ui/button';
-import {Form, FormActions, FormField, FormMessage, FormSection} from '@/shared/ui/form';
+import {Form, FormActions, FormField, FormMessage, FormPickerSkeleton, FormSection} from '@/shared/ui/form';
 import {Input} from '@/shared/ui/input';
 import {MultiEntityAutocomplete} from '@/shared/ui/multi-entity-autocomplete';
 import {Select} from '@/shared/ui/select';
-import {Skeleton} from '@/shared/ui/skeleton';
 import {Textarea} from '@/shared/ui/textarea';
 import {useSkeleton} from '@/shared/lib/loading';
 import {fetchCompilationOptions} from '../api/software-api';
@@ -17,7 +16,6 @@ import {useSoftwareForm} from '../model/software-form-context';
 import {CreditsEditor} from './CreditsEditor';
 import {HardwarePicker} from './HardwarePicker';
 import {LineageFields} from './LineageFields';
-import styles from './SoftwareForm.module.css';
 
 export interface SoftwareFormProps {
     readonly submitLabel: string;
@@ -127,7 +125,7 @@ function SoftwareHardware() {
     const skeleton = useSkeleton(query);
 
     if (skeleton || query.isPending) {
-        return <Skeleton className={styles.hardwareBone}/>;
+        return <FormPickerSkeleton/>;
     }
     if (query.isLoadingError) {
         // The error dialog shows why it failed (docs/error-handling.md).

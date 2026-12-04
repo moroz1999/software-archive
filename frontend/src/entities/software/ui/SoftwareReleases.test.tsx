@@ -230,14 +230,14 @@ describe(SoftwareReleases, () => {
         expect(screen.queryByRole('group', {name: 'View'})).not.toBeInTheDocument();
     });
 
-    it('holds the place of the table while loading: the same columns under the same bar', () => {
+    it('holds the place of the table while loading: the same columns, their names not written yet', () => {
         stubFetch(() => new Response(new ReadableStream()));
         renderReleases();
 
         const skeleton = screen.getByTestId('software-releases-skeleton');
 
-        expect(within(skeleton).getAllByRole('columnheader', {hidden: true}).map((header) => header.textContent)).toStrictEqual(['Title', 'Release date', 'Version', 'Type', 'Hardware', 'Credits', 'Archive', '']);
-        expect(within(skeleton).getAllByRole('row', {hidden: true})).toHaveLength(4);
+        expect(within(skeleton).getAllByRole('columnheader', {hidden: true}).map((header) => header.textContent)).toStrictEqual(['', '', '', '', '', '', '', '']);
+        expect(within(skeleton).getAllByRole('row', {hidden: true})).toHaveLength(3);
     });
 
     it('holds the place of cards while loading on a phone', () => {

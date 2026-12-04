@@ -10,17 +10,20 @@ import {Input} from '@/shared/ui/input';
 import {LoadingState} from '@/shared/ui/loading-state';
 import {Pagination} from '@/shared/ui/pagination';
 import {Select} from '@/shared/ui/select';
+import {TextSkeleton} from '@/shared/ui/skeleton';
 import {SidebarLayout} from '@/shared/ui/sidebar-layout';
 import {Stack} from '@/shared/ui/stack';
 import {Text, TextLink} from '@/shared/ui/typography';
-import {Tree, type TreeItem} from '@/shared/ui/tree';
+import {Tree, type TreeItem, TreeSkeleton} from '@/shared/ui/tree';
 import {branchTo} from '../lib/category-branch';
 import {catalogHref} from '../model/catalog-filter';
 import {useSoftwareCatalog} from '../model/software-catalog-context';
 import {HardwareFilter} from './HardwareFilter';
 import styles from './SoftwareCatalog.module.css';
 
-const SKELETON_CARDS = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+/** A whole page of the catalog, and about as many categories as there are at the top of the tree (docs/data-loading.md). */
+const SKELETON_CARDS = Array.from({length: 30}, (_, index) => index);
+const SKELETON_CATEGORIES = 6;
 
 /** How long the keyword waits for the visitor to stop typing before it is looked for. */
 const KEYWORD_DELAY_MS = 300;
@@ -212,10 +215,22 @@ function CategoryLink({href, current, changing, children}: {readonly href: strin
 function Categories() {
     const {t} = useTranslation();
     const {filter, categories, catalog, changing} = useSoftwareCatalog();
-    const tree = categories.data;
-    if (tree === undefined) {
+    const skeleton = useSkeleton(categories);
+    if (skeleton || categories.isPending) {
+        return (
+            <div data-testid="catalog-categories-skeleton">
+                <Stack gap="sm">
+                    <TextSkeleton/>
+                    <TreeSkeleton rows={SKELETON_CATEGORIES}/>
+                </Stack>
+            </div>
+        );
+    }
+    if (categories.isLoadingError) {
+        // The error dialog shows why it failed (docs/error-handling.md).
         return null;
     }
+    const tree = categories.data;
     const hrefOf = (node: CategoryNode | null) => catalogHref({...filter, category: node?.id ?? null, page: 0});
     const path = filter.category === null ? [] : branchTo(tree, filter.category).map((node) => node.id);
     const counts = new Map((catalog.data?.facets.categories ?? []).map(({value, count}) => [value, count]));

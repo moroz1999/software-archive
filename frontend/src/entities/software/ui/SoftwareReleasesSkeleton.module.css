@@ -1,0 +1,4 @@
+.toggle {
+    width: var(--software-releases-skeleton-toggle-width);
+    height: var(--software-releases-skeleton-toggle-height);
+}

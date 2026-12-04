@@ -41,7 +41,7 @@ function LoadedEditor({kind, onSaved, onDeleted, navigation}: PlaceEditorProps) 
         return (
             <PageLayout title={title}>
                 {navigation}
-                <div data-testid="place-editor-skeleton"><PlaceFormSkeleton/></div>
+                <div data-testid="place-editor-skeleton"><PlaceFormSkeleton kind={kind}/></div>
             </PageLayout>
         );
     }

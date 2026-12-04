@@ -39,7 +39,7 @@ function LoadedEditor({kind, onSaved, onDeleted, navigation}: HardwareEditorProp
         return (
             <PageLayout title={title}>
                 {navigation}
-                <div data-testid="hardware-editor-skeleton"><HardwareFormSkeleton/></div>
+                <div data-testid="hardware-editor-skeleton"><HardwareFormSkeleton kind={kind}/></div>
             </PageLayout>
         );
     }

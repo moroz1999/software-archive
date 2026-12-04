@@ -1,0 +1,15 @@
+.small { height: var(--text-skeleton-small-height); }
+.large { height: var(--text-skeleton-large-height); }
+
+.xs,
+.sm,
+.md,
+.lg {
+    max-width: 100%;
+}
+
+.xs { width: var(--text-skeleton-xs-width); }
+.sm { width: var(--text-skeleton-sm-width); }
+.md { width: var(--text-skeleton-md-width); }
+.lg { width: var(--text-skeleton-lg-width); }
+.full { width: 100%; }

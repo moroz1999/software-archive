@@ -17,10 +17,10 @@ import {Inline} from '@/shared/ui/inline';
 import {AdditionNote} from '@/shared/ui/addition-note';
 import {PageLayout} from '@/shared/ui/page-layout';
 import {PopoverMenu, PopoverMenuItem} from '@/shared/ui/popover-menu';
-import {Skeleton} from '@/shared/ui/skeleton';
+import {TextSkeleton} from '@/shared/ui/skeleton';
 import {Stack} from '@/shared/ui/stack';
 import {Text, TextLink} from '@/shared/ui/typography';
-import styles from './LabelView.module.css';
+import {LabelViewSkeleton} from './LabelViewSkeleton';
 
 export interface LabelViewProps {
     readonly id: string;
@@ -53,13 +53,8 @@ function LoadedView() {
 
     if (skeleton || query.isPending) {
         return (
-            <PageLayout title={<Skeleton className={styles.titleBone}/>}>
-                <div data-testid="label-view-skeleton">
-                    <Stack gap="xs">
-                        <Skeleton className={styles.lineBone}/>
-                        <Skeleton className={styles.lineBone}/>
-                    </Stack>
-                </div>
+            <PageLayout title={<TextSkeleton variant="inherit" width="lg"/>} breadcrumbs="loading">
+                <div data-testid="label-view-skeleton" aria-hidden="true"><LabelViewSkeleton/></div>
             </PageLayout>
         );
     }

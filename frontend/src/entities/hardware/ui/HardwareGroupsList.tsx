@@ -5,16 +5,18 @@ import {Badge} from '@/shared/ui/badge';
 import {Inline} from '@/shared/ui/inline';
 import {LoadingState} from '@/shared/ui/loading-state';
 import {Panel} from '@/shared/ui/panel';
-import {Skeleton} from '@/shared/ui/skeleton';
-import {Table, TableBody, TableCell, TableHead, TableHeaderCell, TableRow} from '@/shared/ui/table';
+import {Table, TableBody, TableCell, TableHead, TableHeaderCell, TableRow, TableSkeleton} from '@/shared/ui/table';
 import {Text, TextLink} from '@/shared/ui/typography';
 import {hardwareEditPath, hardwareGroupEditPath} from '../config/paths';
 import type {HardwareGroupItem} from '../model/hardware';
 import {useHardwareGroups} from '../model/hardware-context';
-import styles from './HardwareGroupsList.module.css';
+
+/** About as much hardware as the reference book holds. */
+const SKELETON_ROWS = 100;
 
 /** The management table keeps hardware in group order and makes missing names visible from any interface language. */
 export function HardwareGroupsList() {
+    const {t} = useTranslation();
     const query = useHardwareGroups();
     const skeleton = useSkeleton(query);
     const refreshing = useLoadingLock(query.isRefetching);
@@ -22,18 +24,7 @@ export function HardwareGroupsList() {
     if (skeleton || query.isPending) {
         return (
             <div data-testid="hardware-groups-skeleton" aria-hidden="true">
-                <HardwareTable>
-                    <TableBody>
-                        {[1, 2, 3, 4, 5, 6].map((row) => (
-                            <TableRow key={row}>
-                                <TableCell><Skeleton className={styles.cell}/></TableCell>
-                                <TableCell><Skeleton className={styles.cell}/></TableCell>
-                                <TableCell><Skeleton className={styles.cell}/></TableCell>
-                                <TableCell><Skeleton className={styles.cell}/></TableCell>
-                            </TableRow>
-                        ))}
-                    </TableBody>
-                </HardwareTable>
+                <Panel variant="flat" contentBleed><TableSkeleton label={t('pages.hardware')} columns={4} rows={SKELETON_ROWS}/></Panel>
             </div>
         );
     }

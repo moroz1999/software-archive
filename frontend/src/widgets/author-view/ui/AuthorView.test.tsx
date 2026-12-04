@@ -61,7 +61,10 @@ describe(AuthorView, () => {
         stubFetchAround(NO_SOFTWARE, json(ZED));
         renderView();
 
-        expect(screen.getByTestId('author-view-skeleton')).toBeInTheDocument();
+        const skeleton = screen.getByTestId('author-view-skeleton');
+
+        expect(['credited-software-skeleton', 'credited-releases-skeleton', 'comments-skeleton'].map((block) => within(skeleton).queryByTestId(block) !== null)).toStrictEqual([true, true, true]);
+        expect(screen.getByTestId('breadcrumbs-skeleton')).toBeInTheDocument();
         await expect(screen.findByRole('heading', {level: 1, name: 'Zed'})).resolves.toBeInTheDocument();
         expect(screen.queryByTestId('author-view-skeleton')).not.toBeInTheDocument();
     });

@@ -207,7 +207,10 @@ describe('SearchPage', () => {
 
         renderRoute('/search?q=z');
 
-        await expect(screen.findByTestId('full-search-skeleton', {}, {timeout: 2000})).resolves.toBeInTheDocument();
+        const skeleton = await screen.findByTestId('full-search-skeleton', {}, {timeout: 2000});
+
+        expect(within(skeleton).getAllByRole('table', {hidden: true})).toHaveLength(2);
+        expect(within(skeleton).queryByRole('heading', {hidden: true})).not.toBeInTheDocument();
     });
 
     it('reports a system error and shows no matches', async () => {

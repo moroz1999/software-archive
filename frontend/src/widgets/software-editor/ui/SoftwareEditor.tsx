@@ -2,7 +2,7 @@ import {SoftwareDetailsProvider, SoftwareForm, SoftwareFormSkeleton, softwarePat
 import {DeleteSoftwareButton} from '@/features/software/delete';
 import {EditSoftwareProvider} from '@/features/software/edit';
 import {softwareBreadcrumbs} from '@/features/software/catalog';
-import {ScreenshotsEditorSection} from '@/features/software/screenshots';
+import {ScreenshotsEditorSection, ScreenshotsEditorSkeleton} from '@/features/software/screenshots';
 import {useSkeleton} from '@/shared/lib/loading';
 import {Button} from '@/shared/ui/button';
 import {OriginList} from '@/shared/ui/origin-list';
@@ -34,8 +34,16 @@ function LoadedEditor({id, onSaved, onDeleted}: SoftwareEditorProps) {
 
     if (skeleton || query.isPending) {
         return (
-            <PageLayout title={t('actions.editSoftware')}>
-                <div data-testid="software-editor-skeleton"><SoftwareFormSkeleton/></div>
+            <PageLayout title={t('actions.editSoftware')} breadcrumbs="loading">
+                <div data-testid="software-editor-skeleton" aria-hidden="true">
+                    <Stack gap="xl">
+                        <SoftwareFormSkeleton/>
+                        <ScreenshotsEditorSkeleton/>
+                        <ScreenshotsEditorSkeleton gallery="maps"/>
+                        <ScreenshotsEditorSkeleton gallery="covers"/>
+                        <ScreenshotsEditorSkeleton gallery="adverts"/>
+                    </Stack>
+                </div>
             </PageLayout>
         );
     }

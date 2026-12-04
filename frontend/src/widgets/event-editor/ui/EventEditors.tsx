@@ -2,7 +2,7 @@ import {useTranslation} from 'react-i18next';
 import {useId} from 'react';
 import {
     type CompoDetails, CompoDetailsProvider, CompoEntriesProvider, compoEditPath, CompoForm, compoPath, EventDetailsProvider, EventForm,
-    EventFormSkeleton, eventPath, EVENTS_PATH, EventTableSkeleton, PlaceMark, useCompoDetails, useCompoEntries, useEventDetails, useEventForm,
+    CompoFormSkeleton, EventFormSkeleton, eventPath, EVENTS_PATH, PlaceMark, useCompoDetails, useCompoEntries, useEventDetails, useEventForm,
 } from '@/entities/events';
 import {COUNTRY_REQUIRED_KEY, LocationsEditor} from '@/entities/locations';
 import {CreateCompoProvider} from '@/features/event/compo-create';
@@ -15,13 +15,14 @@ import {CorrectEntryButton, EnterWorkButton, RemoveEntryButton} from '@/features
 import {softwarePath} from '@/entities/software';
 import {useSkeleton} from '@/shared/lib/loading';
 import {pageParam} from '@/shared/lib/page-param';
-import {Button} from '@/shared/ui/button';
+import {Button, ButtonSkeleton} from '@/shared/ui/button';
 import {Inline} from '@/shared/ui/inline';
 import {LoadingState} from '@/shared/ui/loading-state';
 import {PageLayout} from '@/shared/ui/page-layout';
 import {Pagination} from '@/shared/ui/pagination';
+import {TextSkeleton} from '@/shared/ui/skeleton';
 import {Stack} from '@/shared/ui/stack';
-import {Table, TableBody, TableCell, TableHead, TableHeaderCell, TableRow} from '@/shared/ui/table';
+import {Table, TableBody, TableCell, TableHead, TableHeaderCell, TableRow, TableSkeleton} from '@/shared/ui/table';
 import {Heading, Text, TextLink} from '@/shared/ui/typography';
 
 /** The venues of the event in the form around; an online event has none, so they are locked. */
@@ -80,7 +81,7 @@ function LoadedEventEditor({id, onSaved, onDeleted}: EventEditorProps) {
     const query = useEventDetails();
     const skeleton = useSkeleton(query);
     if (skeleton || query.isPending) {
-        return <PageLayout title={t('events.editEvent')}><div data-testid="event-editor-skeleton"><EventFormSkeleton/></div></PageLayout>;
+        return <PageLayout title={t('events.editEvent')} breadcrumbs="loading"><div data-testid="event-editor-skeleton"><EventFormSkeleton/></div></PageLayout>;
     }
     if (query.isLoadingError) {
         // The error dialog shows why it failed (docs/error-handling.md).
@@ -124,7 +125,7 @@ function LoadedCompoCreator({event, onCreated}: CompoCreatorProps) {
     return (
         <PageLayout
             title={t('events.addCompo')}
-            breadcrumbs={query.data === undefined ? undefined : [
+            breadcrumbs={query.data === undefined ? (query.isPending ? 'loading' : undefined) : [
                 {label: t('pages.events'), href: EVENTS_PATH},
                 {label: query.data.title, href: eventPath(event)},
                 {label: t('events.addCompo')},
@@ -163,7 +164,7 @@ function LoadedCompoEditor({event, compo, page, onSaved, onDeleted}: CompoEditor
     const query = useCompoDetails();
     const skeleton = useSkeleton(query);
     if (skeleton || query.isPending) {
-        return <PageLayout title={t('events.editCompo')}><div data-testid="compo-editor-skeleton"><EventFormSkeleton/></div></PageLayout>;
+        return <PageLayout title={t('events.editCompo')} breadcrumbs="loading"><div data-testid="compo-editor-skeleton" aria-hidden="true"><Stack gap="xl"><CompoFormSkeleton/><EntriesSkeleton/></Stack></div></PageLayout>;
     }
     if (query.isLoadingError) {
         return null;
@@ -194,6 +195,27 @@ function LoadedCompoEditor({event, compo, page, onSaved, onDeleted}: CompoEditor
     );
 }
 
+/** About as many works as enter a compo. */
+const SKELETON_ENTRIES = 6;
+
+function EntriesTableSkeleton() {
+    const {t} = useTranslation();
+    return <TableSkeleton label={t('events.results')} columns={4} rows={SKELETON_ENTRIES} action={<ButtonSkeleton size="sm"/>}/>;
+}
+
+/** The entries before the page knows the compo: the bones of the heading and of the button entering a work over their table. */
+function EntriesSkeleton() {
+    return (
+        <Stack gap="md">
+            <Inline gap="md" align="center" justify="between">
+                <TextSkeleton variant="title"/>
+                <ButtonSkeleton/>
+            </Inline>
+            <EntriesTableSkeleton/>
+        </Stack>
+    );
+}
+
 /** The entries of the compo, ranked as the page of the event shows them, each corrected or removed on its own. */
 function Entries({compo}: {readonly compo: CompoDetails}) {
     const {t} = useTranslation();
@@ -213,7 +235,7 @@ function Entries({compo}: {readonly compo: CompoDetails}) {
                     <EnterWorkButton event={event} compo={compo.id}/>
                 </Inline>
                 {skeleton || entries.isPending ? (
-                    <div data-testid="compo-entries-skeleton"><EventTableSkeleton/></div>
+                    <div data-testid="compo-entries-skeleton" aria-hidden="true"><EntriesTableSkeleton/></div>
                 ) : entries.isLoadingError ? null : entries.data.content.length === 0 ? (
                     <Text tone="muted">{t('events.noEntries')}</Text>
                 ) : (

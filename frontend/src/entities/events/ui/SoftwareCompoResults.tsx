@@ -8,22 +8,17 @@ import {eventDatesText} from '../lib/event-dates';
 import {useSoftwareCompoEntries} from '../model/details-context';
 import {PlaceMark} from './PlaceMark';
 
-export interface SoftwareCompoResultsProps {
-    /** Attached while the results are not known yet: they are asked for once it comes near the viewport. */
-    readonly viewportRef?: (element: Element | null) => (() => void) | undefined;
-}
-
 /**
  * The competition results of a work inside a SoftwareCompoEntriesProvider: each event, the newest first, with the
  * compos the work entered and its place in each. A work that entered no compo shows nothing.
  */
-export function SoftwareCompoResults({viewportRef}: SoftwareCompoResultsProps) {
+export function SoftwareCompoResults() {
     const {t, i18n} = useTranslation();
     const query = useSoftwareCompoEntries();
     const headingId = useId();
     if (query.isPending) {
         // Most works entered no compo: nothing stands in for a block that is usually empty.
-        return <div ref={viewportRef}/>;
+        return null;
     }
     if (query.isLoadingError || query.data.length === 0) {
         return null;

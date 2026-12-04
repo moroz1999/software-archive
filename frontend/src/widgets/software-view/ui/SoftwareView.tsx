@@ -5,7 +5,7 @@ import {authorPath} from '@/entities/authors';
 import {labelPath} from '@/entities/labels';
 import {SoftwareCompoEntriesProvider, SoftwareCompoResults} from '@/entities/events';
 import {groupPath} from '@/entities/groups';
-import {CompilationProgramsProvider, HardwareList, releaseDateText, releaseEditPath, releaseYear, releaseNewPath, type SoftwareCategory, type SoftwareCredit, type SoftwareDetails, SoftwareDetailsProvider, type SoftwareLineage, softwareEditPath, softwarePath, type SoftwareProgram, SoftwareCardSkeleton, SoftwareCreditList, SoftwareReleases, SoftwareReleasesProvider, type Gallery, SoftwareScreenshots, ScreenshotsProvider, useCompilationPrograms, useSoftwareDetails} from '@/entities/software';
+import {CompilationProgramsProvider, HardwareList, releaseDateText, releaseEditPath, releaseYear, releaseNewPath, type SoftwareCategory, type SoftwareCredit, type SoftwareDetails, SoftwareDetailsProvider, type SoftwareLineage, softwareEditPath, softwarePath, type SoftwareProgram, SoftwareCardSkeleton, SoftwareCreditList, SoftwareReleases, SoftwareReleasesProvider, type Gallery, SoftwareScreenshots, ScreenshotsProvider, useCompilationPrograms, useSoftwareDetails, useSoftwareReleases} from '@/entities/software';
 import {PlayReleaseButton} from '@/features/release/play';
 import {catalogHrefOf, softwareBreadcrumbs} from '@/features/software/catalog';
 import {EditScreenshotsProvider, MoveScreenshotButtons, ScreenshotsChangeError} from '@/features/software/screenshots';
@@ -19,11 +19,11 @@ import {Inline} from '@/shared/ui/inline';
 import {LoadingState} from '@/shared/ui/loading-state';
 import {AdditionNote} from '@/shared/ui/addition-note';
 import {PageLayout} from '@/shared/ui/page-layout';
-import {Skeleton} from '@/shared/ui/skeleton';
+import {TextSkeleton} from '@/shared/ui/skeleton';
 import {Stack} from '@/shared/ui/stack';
 import {Heading, Text, TextLink} from '@/shared/ui/typography';
+import {ReleasesBlockSkeleton} from './ReleasesBlockSkeleton';
 import {SoftwareViewSkeleton} from './SoftwareViewSkeleton';
-import styles from './SoftwareView.module.css';
 import {useSkeleton} from '@/shared/lib/loading';
 import {useAbility} from '@/entities/users';
 
@@ -47,8 +47,8 @@ function LoadedView({id}: SoftwareViewProps) {
 
     if (skeleton || query.isPending) {
         return (
-            <PageLayout title={<Skeleton className={styles.titleBone}/>}>
-                <div data-testid="software-view-skeleton"><SoftwareViewSkeleton/></div>
+            <PageLayout title={<TextSkeleton variant="inherit" width="lg"/>} breadcrumbs="loading">
+                <div data-testid="software-view-skeleton" aria-hidden="true"><SoftwareViewSkeleton/></div>
             </PageLayout>
         );
     }
@@ -65,9 +65,8 @@ function LoadedView({id}: SoftwareViewProps) {
             <Stack gap="xl">
                 <Details software={query.data}/>
                 <SoftwareRatingProvider id={id}><SoftwareRating/></SoftwareRatingProvider>
-                {GALLERIES.map((gallery) => <Screenshots key={gallery} id={id} title={query.data.title} canChange={query.data.canChange} gallery={gallery}/>)}
-                <Releases id={id}/>
-                <CompetitionResults id={id}/>
+                <Galleries id={id} title={query.data.title} canChange={query.data.canChange}/>
+                <ReleasesAndResults id={id}/>
                 <CompilationPrograms id={id} programs={query.data.compilationItems}/>
                 <Votes id={id}/>
                 <AdditionNote addition={query.data.added}/>
@@ -240,12 +239,6 @@ function RelatedPrograms({label, programs = []}: {readonly label: string; readon
     );
 }
 
-/** The compos the software entered, asked for once the block comes into view; none shows nothing. */
-function CompetitionResults({id}: SoftwareViewProps) {
-    const [ref, visible] = useInViewport();
-    return <SoftwareCompoEntriesProvider software={id} enabled={visible}><SoftwareCompoResults viewportRef={ref}/></SoftwareCompoEntriesProvider>;
-}
-
 /** Who voted on the software, asked for once the block comes into view. */
 function Votes({id}: SoftwareViewProps) {
     const [ref, visible] = useInViewport();
@@ -291,44 +284,75 @@ function Section({label, children}: {readonly label: string; readonly children: 
     );
 }
 
+/** Tells when the block it is attached to comes into view. */
+type ViewportRef = ReturnType<typeof useInViewport>[0];
+
 /** The galleries of the software, the screenshots first (docs/domain/software.md#pictures). */
 const GALLERIES: readonly Gallery[] = ['screenshots', 'maps', 'covers', 'adverts'];
 
 /**
- * The pictures of a gallery come below the details: they are asked for once the block comes into view
- * (docs/data-loading.md). Whoever may change the software moves them right on their thumbnails.
+ * The pictures come below the details: they are asked for once the place of the screenshots comes into view
+ * (docs/data-loading.md), every gallery together, as the others usually have none and hold no place of their own.
  */
-function Screenshots({id, title, canChange, gallery}: SoftwareViewProps & {readonly title: string; readonly canChange: boolean; readonly gallery: Gallery}) {
+function Galleries({id, title, canChange}: SoftwareViewProps & {readonly title: string; readonly canChange: boolean}) {
     const [ref, visible] = useInViewport();
+    return GALLERIES.map((gallery) => <Pictures key={gallery} id={id} title={title} canChange={canChange} gallery={gallery} enabled={visible} viewportRef={ref}/>);
+}
+
+interface PicturesProps extends SoftwareViewProps {
+    readonly title: string;
+    readonly canChange: boolean;
+    readonly gallery: Gallery;
+    readonly enabled: boolean;
+    readonly viewportRef: ViewportRef;
+}
+
+/** The pictures of a gallery; whoever may change the software moves them right on their thumbnails. */
+function Pictures({id, title, canChange, gallery, enabled, viewportRef}: PicturesProps) {
     return (
-        <ScreenshotsProvider softwareId={id} gallery={gallery} enabled={visible}>
+        <ScreenshotsProvider softwareId={id} gallery={gallery} enabled={enabled}>
             {canChange ? (
-                <EditScreenshotsProvider softwareId={id} gallery={gallery} enabled={visible}>
-                    <SoftwareScreenshots title={title} gallery={gallery} viewportRef={ref} controls={(index) => <MoveScreenshotButtons index={index}/>} note={<ScreenshotsChangeError/>}/>
+                <EditScreenshotsProvider softwareId={id} gallery={gallery} enabled={enabled}>
+                    <SoftwareScreenshots title={title} gallery={gallery} viewportRef={viewportRef} controls={(index) => <MoveScreenshotButtons index={index}/>} note={<ScreenshotsChangeError/>}/>
                 </EditScreenshotsProvider>
-            ) : <SoftwareScreenshots title={title} gallery={gallery} viewportRef={ref}/>}
+            ) : <SoftwareScreenshots title={title} gallery={gallery} viewportRef={viewportRef}/>}
         </ScreenshotsProvider>
     );
 }
 
-/** The releases are lower on the page: they are asked for once the block comes into view (docs/data-loading.md). */
-function Releases({id}: SoftwareViewProps) {
+/**
+ * The releases are lower on the page: they are asked for once the block comes into view (docs/data-loading.md), and
+ * with them the compos the software entered, which usually are none and hold no place of their own.
+ */
+function ReleasesAndResults({id}: SoftwareViewProps) {
+    const [ref, visible] = useInViewport();
+    return (
+        <>
+            <SoftwareReleasesProvider id={id} enabled={visible}><Releases id={id} viewportRef={ref}/></SoftwareReleasesProvider>
+            <SoftwareCompoEntriesProvider software={id} enabled={visible}><SoftwareCompoResults/></SoftwareCompoEntriesProvider>
+        </>
+    );
+}
+
+function Releases({id, viewportRef}: SoftwareViewProps & {readonly viewportRef: ViewportRef}) {
     const {t} = useTranslation();
     const addsEntries = useAbility('add-entries');
-    const [ref, visible] = useInViewport();
+    const query = useSoftwareReleases();
+    const skeleton = useSkeleton(query);
     const headingId = useId();
+    if (skeleton || query.isPending) {
+        return <section ref={viewportRef} aria-label={t('release.releases')}><ReleasesBlockSkeleton/></section>;
+    }
     return (
-        <section ref={ref} aria-labelledby={headingId}>
+        <section aria-labelledby={headingId}>
             <Stack gap="md">
                 <Inline gap="sm" justify="between" wrap>
                     <Heading level={2} variant="title" id={headingId}>{t('release.releases')}</Heading>
                     {addsEntries && <Button href={releaseNewPath(id)} color="secondary">{t('actions.addRelease')}</Button>}
                 </Inline>
-                <SoftwareReleasesProvider id={id} enabled={visible}>
-                    <SoftwareReleases softwareId={id} creditHref={creditHref} play={(release) => <PlayReleaseButton softwareId={id} release={release}/>} actions={(release) => release.canChange && (
-                        <Button href={releaseEditPath(id, release.id)} color="secondary" ariaLabel={t('release.editNamed', {title: release.title})}>{t('actions.edit')}</Button>
-                    )}/>
-                </SoftwareReleasesProvider>
+                <SoftwareReleases softwareId={id} creditHref={creditHref} play={(release) => <PlayReleaseButton softwareId={id} release={release}/>} actions={(release) => release.canChange && (
+                    <Button href={releaseEditPath(id, release.id)} color="secondary" ariaLabel={t('release.editNamed', {title: release.title})}>{t('actions.edit')}</Button>
+                )}/>
             </Stack>
         </section>
     );
@@ -357,9 +381,11 @@ function CompilationCards({viewportRef, programs}: {readonly viewportRef: Ref<HT
         return null;
     }
     return (
-        <section ref={viewportRef} aria-labelledby={headingId}>
+        <section ref={viewportRef} {...(pending ? {'aria-label': t('fields.compilationItems')} : {'aria-labelledby': headingId})}>
             <Stack gap="md">
-                <Heading level={2} variant="title" id={headingId}>{t('fields.compilationItems')}</Heading>
+                {pending
+                    ? <TextSkeleton variant="title"/>
+                    : <Heading level={2} variant="title" id={headingId}>{t('fields.compilationItems')}</Heading>}
                 {pending ? (
                     <CardGrid>
                         {programs.map(({id}) => <li key={id}><SoftwareCardSkeleton/></li>)}

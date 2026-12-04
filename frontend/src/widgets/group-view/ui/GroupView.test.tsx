@@ -75,7 +75,10 @@ describe(GroupView, () => {
         stubFetchAround(NO_SOFTWARE, json(CREW));
         renderView();
 
-        expect(screen.getByTestId('group-view-skeleton')).toBeInTheDocument();
+        const skeleton = screen.getByTestId('group-view-skeleton');
+
+        expect(['credited-software-skeleton', 'credited-releases-skeleton', 'comments-skeleton'].map((block) => within(skeleton).queryByTestId(block) !== null)).toStrictEqual([true, true, true]);
+        expect(screen.getByTestId('breadcrumbs-skeleton')).toBeInTheDocument();
         await expect(screen.findByRole('heading', {level: 1, name: 'Crew Ltd'})).resolves.toBeInTheDocument();
         expect(screen.queryByTestId('group-view-skeleton')).not.toBeInTheDocument();
     });

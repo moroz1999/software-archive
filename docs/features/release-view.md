@@ -17,8 +17,8 @@ The page of one release ([domain/software.md](../domain/software.md#releases)) a
 
 ## Loading and errors
 
-- The page preloads the software and its releases together and, when the release has a file, its parsed structure ([data-loading.md](../data-loading.md)); within 300 ms it appears filled, otherwise with a skeleton matching the title and facts.
-- Screenshots are a lazy block with thumbnail skeletons until they come into view.
+- The page preloads the software and its releases together and, when the release has a file, its parsed structure ([data-loading.md](../data-loading.md)); within 300 ms it appears filled, otherwise with a skeleton of the whole page.
+- Screenshots are a lazy block with a skeleton of the heading and thumbnails until they come.
 - Unknown software or release, and an id in the URL that cannot be one, show the not found page. A malformed id is never sent to the backend.
 - Business and system read errors go to the error dialog with Retry ([error-handling.md](../error-handling.md)).
 

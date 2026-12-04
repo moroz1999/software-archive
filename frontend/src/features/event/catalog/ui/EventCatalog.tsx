@@ -1,6 +1,6 @@
 import {useId} from 'react';
 import {useTranslation} from 'react-i18next';
-import {eventDatesText, EventTableSkeleton, eventPath} from '@/entities/events';
+import {eventDatesText, eventPath} from '@/entities/events';
 import {eventKindValues, type components} from '@/shared/api';
 import {useSkeleton} from '@/shared/lib/loading';
 import {Inline} from '@/shared/ui/inline';
@@ -8,7 +8,7 @@ import {LoadingState} from '@/shared/ui/loading-state';
 import {Pagination} from '@/shared/ui/pagination';
 import {Select} from '@/shared/ui/select';
 import {Stack} from '@/shared/ui/stack';
-import {Table, TableBody, TableCell, TableHead, TableHeaderCell, TableRow} from '@/shared/ui/table';
+import {Table, TableBody, TableCell, TableHead, TableHeaderCell, TableRow, TableSkeleton} from '@/shared/ui/table';
 import {Label, Text, TextLink} from '@/shared/ui/typography';
 import {eventCatalogHref} from '../model/catalog-filter';
 import {useEventCatalog} from '../model/event-catalog-context';
@@ -83,13 +83,16 @@ function placeText(event: CatalogItem, t: (key: string) => string): string {
     return t(event.format === 'online' ? 'events.formats.online' : 'events.venueUnknown');
 }
 
+/** A whole page of the catalog (docs/data-loading.md). */
+const SKELETON_ROWS = 50;
+
 function Events() {
     const {t, i18n} = useTranslation();
     const {filter, events, changing} = useEventCatalog();
     const skeleton = useSkeleton(events);
 
     if (skeleton || events.isPending) {
-        return <div data-testid="event-catalog-skeleton"><EventTableSkeleton/></div>;
+        return <div data-testid="event-catalog-skeleton"><TableSkeleton label={t('pages.events')} columns={3} rows={SKELETON_ROWS}/></div>;
     }
     if (events.isLoadingError) {
         // The error dialog shows why it failed (docs/error-handling.md).

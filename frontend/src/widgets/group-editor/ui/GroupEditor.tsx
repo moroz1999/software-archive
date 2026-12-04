@@ -32,7 +32,7 @@ function LoadedEditor({id, onSaved, onDeleted}: GroupEditorProps) {
 
     if (skeleton || query.isPending) {
         return (
-            <PageLayout title={t('actions.editGroup')}>
+            <PageLayout title={t('actions.editGroup')} breadcrumbs="loading">
                 <div data-testid="group-editor-skeleton"><GroupFormSkeleton/></div>
             </PageLayout>
         );

@@ -57,6 +57,17 @@ describe(LabelView, () => {
         expect(screen.getByText('Not known yet whose label this is')).toBeInTheDocument();
     });
 
+    it('holds the place of the whole page until the label arrives', async () => {
+        stubFetchAround(NO_SOFTWARE, json(GHOST));
+        openLabel();
+
+        const skeleton = screen.getByTestId('label-view-skeleton');
+
+        expect(['credited-software-skeleton', 'credited-releases-skeleton', 'comments-skeleton'].map((block) => within(skeleton).queryByTestId(block) !== null)).toStrictEqual([true, true, true]);
+        expect(screen.getByTestId('breadcrumbs-skeleton')).toBeInTheDocument();
+        await expect(screen.findByRole('heading', {level: 1, name: 'Ghost'})).resolves.toBeInTheDocument();
+    });
+
     it('leads back from the label to the authors', async () => {
         stubFetchAround(NO_SOFTWARE, json(GHOST));
         openLabel();

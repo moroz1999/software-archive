@@ -31,7 +31,7 @@ function LoadedEditor({id, onSaved, onDeleted}: LabelEditorProps) {
 
     if (skeleton || query.isPending) {
         return (
-            <PageLayout title={t('actions.editLabel')}>
+            <PageLayout title={t('actions.editLabel')} breadcrumbs="loading">
                 <div data-testid="label-editor-skeleton"><EditLabelFormSkeleton/></div>
             </PageLayout>
         );

@@ -1,0 +1,4 @@
+.bone { width: var(--button-skeleton-width); }
+.xs { height: var(--button-skeleton-xs-height); }
+.sm { height: var(--button-skeleton-sm-height); }
+.md { height: var(--button-skeleton-md-height); }

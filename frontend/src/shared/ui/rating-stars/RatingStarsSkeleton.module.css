@@ -1,0 +1,4 @@
+.bone {
+    width: var(--rating-stars-skeleton-width);
+    height: var(--rating-stars-skeleton-height);
+}

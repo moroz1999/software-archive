@@ -9,11 +9,9 @@ import {softwarePath} from '../config/paths';
 import type {CreditedOwner} from '../model/credited-software';
 import {useCreditedSoftware} from '../model/credited-software-context';
 import {CreditedSoftwareProvider} from '../model/CreditedSoftwareProvider';
+import {CreditedSoftwareSkeleton} from './CreditedSkeletons';
 import {OwnCreditLine} from './OwnCreditLine';
 import type {SoftwareCardComponent} from './SoftwareCardLayout';
-import {SoftwareCardSkeleton} from './SoftwareCardSkeleton';
-
-const SKELETON_CARDS = [0, 1, 2, 3] as const;
 
 export interface CreditedSoftwareListProps {
     readonly owner: CreditedOwner;
@@ -41,12 +39,14 @@ function Cards({Card}: Pick<CreditedSoftwareListProps, 'Card'>) {
     const skeleton = useSkeleton(query);
     const headingId = useId();
 
+    if (skeleton || query.isPending) {
+        return <CreditedSoftwareSkeleton/>;
+    }
     if (query.isLoadingError) {
         // The error dialog shows why it failed (docs/error-handling.md).
         return null;
     }
-    const loading = skeleton || query.isPending;
-    if (!loading && query.data.length === 0) {
+    if (query.data.length === 0) {
         return null;
     }
     return (
@@ -54,15 +54,13 @@ function Cards({Card}: Pick<CreditedSoftwareListProps, 'Card'>) {
             <Stack gap="md">
                 <Heading level={2} variant="title" id={headingId}>{t('software.software')}</Heading>
                 <CardGrid>
-                    {loading
-                        ? SKELETON_CARDS.map((card) => <li key={card}><SoftwareCardSkeleton/></li>)
-                        : query.data.map((software) => (
-                            <li key={software.id}>
-                                <Card software={software} href={softwarePath(software.id)}>
-                                    {software.credits.map((credit, index) => <OwnCreditLine key={index} credit={credit}/>)}
-                                </Card>
-                            </li>
-                        ))}
+                    {query.data.map((software) => (
+                        <li key={software.id}>
+                            <Card software={software} href={softwarePath(software.id)}>
+                                {software.credits.map((credit, index) => <OwnCreditLine key={index} credit={credit}/>)}
+                            </Card>
+                        </li>
+                    ))}
                 </CardGrid>
             </Stack>
         </section>

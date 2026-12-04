@@ -1,15 +1,13 @@
 import {type ReactNode, useId, useState} from 'react';
 import {useTranslation} from 'react-i18next';
-import {classNames} from '@/shared/lib/class-names';
 import {MOBILE_QUERY, useMediaQuery} from '@/shared/lib/screen';
 import {useSkeleton} from '@/shared/lib/loading';
 import {Badge} from '@/shared/ui/badge';
 import {Button} from '@/shared/ui/button';
 import {Inline} from '@/shared/ui/inline';
 import {Panel} from '@/shared/ui/panel';
-import {Skeleton} from '@/shared/ui/skeleton';
 import {Stack} from '@/shared/ui/stack';
-import {Table, TableBody, TableCell, TableHead, TableHeaderCell, TableRow, type TableSort} from '@/shared/ui/table';
+import {Table, TableBody, TableCell, TableRow} from '@/shared/ui/table';
 import {Toggle} from '@/shared/ui/toggle';
 import {Heading, Text, TextLink} from '@/shared/ui/typography';
 import {CardGrid} from '@/shared/ui/card-grid';
@@ -20,6 +18,8 @@ import type {ReleaseType, SoftwareRelease} from '../model/release';
 import {fileSizeText, type ReleaseArchive} from '../model/release-archive';
 import {useSoftwareReleases} from '../model/software-releases-context';
 import {type CreditHref, SoftwareCreditList} from './SoftwareCreditList';
+import {ReleaseHeader, type Sort, type SortField} from './ReleaseHeader';
+import {SoftwareReleasesSkeleton} from './SoftwareReleasesSkeleton';
 import styles from './SoftwareReleases.module.css';
 
 export interface SoftwareReleasesProps {
@@ -34,12 +34,6 @@ export interface SoftwareReleasesProps {
 }
 
 type View = 'table' | 'cards';
-type SortField = 'title' | 'date';
-
-interface Sort {
-    readonly field: SortField;
-    readonly direction: Exclude<TableSort, 'none'>;
-}
 
 /** The releases of the software inside a SoftwareReleasesProvider: a table, or cards on a phone or when asked. */
 export function SoftwareReleases({softwareId, actions, play, creditHref}: SoftwareReleasesProps) {
@@ -134,48 +128,6 @@ function sorted(releases: readonly SoftwareRelease[], sort: Sort | null): readon
         }
         return sign * a.releaseDate.localeCompare(b.releaseDate);
     });
-}
-
-function sortOf(sort: Sort | null, field: SortField): TableSort {
-    return sort?.field === field ? sort.direction : 'none';
-}
-
-interface ReleaseHeaderProps {
-    readonly withActions: boolean;
-    /** Absent in the skeleton: nothing to sort yet. */
-    readonly sort?: Sort | null;
-    readonly onSort?: (field: SortField) => void;
-}
-
-/** The column names, the same over the data and over its skeleton; the widths are fixed so neither moves the other. */
-function ReleaseHeader({withActions, sort = null, onSort}: ReleaseHeaderProps) {
-    const {t} = useTranslation();
-    return (
-        <TableHead>
-            <TableRow>
-                <TableHeaderCell {...sortProps(sort, 'title', onSort)}>{t('fields.title')}</TableHeaderCell>
-                <TableHeaderCell align="center" className={styles.dateColumn} {...sortProps(sort, 'date', onSort)}>{t('fields.releaseDate')}</TableHeaderCell>
-                <TableHeaderCell align="center" className={styles.versionColumn}>{t('fields.version')}</TableHeaderCell>
-                <TableHeaderCell className={styles.typeColumn}>{t('fields.type')}</TableHeaderCell>
-                <TableHeaderCell className={styles.hardwareColumn}>{t('fields.hardware')}</TableHeaderCell>
-                <TableHeaderCell className={styles.creditsColumn}>{t('fields.credits')}</TableHeaderCell>
-                <TableHeaderCell className={styles.archiveColumn}>{t('release.archive')}</TableHeaderCell>
-                {withActions && <TableHeaderCell/>}
-            </TableRow>
-        </TableHead>
-    );
-}
-
-function sortProps(sort: Sort | null, field: SortField, onSort: ((field: SortField) => void) | undefined) {
-    if (onSort === undefined) {
-        return {};
-    }
-    return {
-        sort: sortOf(sort, field),
-        onSort: () => {
-            onSort(field);
-        },
-    };
 }
 
 interface ReleaseTableProps extends ReleaseListProps {
@@ -294,70 +246,4 @@ function ReleaseTitle({softwareId, release}: {readonly softwareId: string | unde
 function TypeBadge({type}: {readonly type: ReleaseType}) {
     const {t} = useTranslation();
     return type === 'unknown' ? null : <Badge variant="secondary">{t(`release.types.${type}`)}</Badge>;
-}
-
-const SKELETON_ROWS = [1, 2, 3] as const;
-
-/** Loading placeholder shaped like the releases: the bar, then the table, or cards on a phone. */
-function SoftwareReleasesSkeleton({withActions}: {readonly withActions: boolean}) {
-    const phone = useMediaQuery(MOBILE_QUERY);
-    const {t} = useTranslation();
-    return (
-        <div data-testid="software-releases-skeleton" aria-hidden="true">
-            {phone
-                ? (
-                    <CardGrid>
-                        {SKELETON_ROWS.map((row) => <ReleaseCardSkeleton key={row} withActions={withActions}/>)}
-                    </CardGrid>
-                )
-                : (
-                    <Stack gap="md">
-                        <Inline gap="md" wrap>
-                            <Skeleton className={classNames(styles.toggleBone, styles.viewToggle)}/>
-                        </Inline>
-                        <Table label={t('release.releases')}>
-                            <ReleaseHeader withActions={withActions}/>
-                            <TableBody>
-                                {SKELETON_ROWS.map((row) => (
-                                    <TableRow key={row}>
-                                        <TableCell><Skeleton className={styles.titleBone}/></TableCell>
-                                        <TableCell align="center"><Skeleton inline className={styles.dateBone}/></TableCell>
-                                        <TableCell align="center"><Skeleton inline className={styles.versionBone}/></TableCell>
-                                        <TableCell><Skeleton inline className={styles.badgeBone}/></TableCell>
-                                        <TableCell>
-                                            <Inline gap="sm" wrap>
-                                                <Skeleton inline className={styles.hardwareBone}/>
-                                                <Skeleton inline className={styles.hardwareBone}/>
-                                            </Inline>
-                                        </TableCell>
-                                        <TableCell><Skeleton inline className={styles.creditBone}/></TableCell>
-                                        <TableCell/>
-                                        {withActions && <TableCell align="end"><Skeleton inline className={styles.buttonBone}/></TableCell>}
-                                    </TableRow>
-                                ))}
-                            </TableBody>
-                        </Table>
-                    </Stack>
-                )}
-        </div>
-    );
-}
-
-function ReleaseCardSkeleton({withActions}: {readonly withActions: boolean}) {
-    return (
-        <Panel padding="md">
-            <Stack gap="sm">
-                <Inline gap="sm" justify="between" align="center" wrap>
-                    <Skeleton className={styles.cardTitleBone}/>
-                    <Skeleton inline className={styles.badgeBone}/>
-                </Inline>
-                <Skeleton className={styles.factsBone}/>
-                <Inline gap="xs" wrap>
-                    <Skeleton inline className={styles.badgeBone}/>
-                    <Skeleton inline className={styles.badgeBone}/>
-                </Inline>
-                {withActions && <Skeleton className={styles.buttonBone}/>}
-            </Stack>
-        </Panel>
-    );
 }
