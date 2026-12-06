@@ -11,6 +11,7 @@ import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
@@ -89,6 +90,17 @@ class ReleaseFileStructureParserTest {
         assertThat(standalone.md5()).isEqualTo(md5(rar));
         assertThat(standalone.executable()).isTrue();
         assertThat(standalone.children()).isEmpty();
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"IBM866", "UTF-8"})
+    void readsZipNamesWrittenByDosArchiversAndInUnicode(String charset) throws Exception {
+        byte[] zip = zip(Map.of("КОРИДОР.bin", ROM), Charset.forName(charset));
+
+        ReleaseFile root = parse("vostochnij_koridor.zip", zip, EXPANDED_BYTES, CONTAINER_DEPTH);
+
+        assertThat(root.unreadable()).isFalse();
+        assertThat(childNamed(root, "КОРИДОР.bin").md5()).isEqualTo(md5(ROM));
     }
 
     @ParameterizedTest
@@ -173,8 +185,12 @@ class ReleaseFileStructureParserTest {
     }
 
     private static byte[] zip(Map<String, byte[]> files) throws IOException {
+        return zip(files, StandardCharsets.UTF_8);
+    }
+
+    private static byte[] zip(Map<String, byte[]> files, Charset names) throws IOException {
         ByteArrayOutputStream bytes = new ByteArrayOutputStream();
-        try (ZipOutputStream zip = new ZipOutputStream(bytes)) {
+        try (ZipOutputStream zip = new ZipOutputStream(bytes, names)) {
             for (Map.Entry<String, byte[]> file : files.entrySet()) {
                 ZipEntry entry = new ZipEntry(file.getKey());
                 entry.setTime(0);

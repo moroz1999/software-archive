@@ -182,7 +182,7 @@ class ReleaseFileStructureIT {
     }
 
     @Test
-    void marksAZipWithNamesOutsideUtf8AsUnreadableWithNoContents() throws Exception {
+    void readsZipNamesOutsideUtf8InTheDosCodePage() throws Exception {
         ByteArrayOutputStream bytes = new ByteArrayOutputStream();
         try (ZipOutputStream zip = new ZipOutputStream(bytes, Charset.forName("CP866"))) {
             zip.putNextEntry(new ZipEntry("ИГРА.ROM"));
@@ -191,7 +191,10 @@ class ReleaseFileStructureIT {
         }
         ReleaseId release = create("igra.zip", bytes.toByteArray());
 
-        unreadable(release, "igra.zip");
+        files(release)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.root.unreadable").value(false))
+                .andExpect(jsonPath("$.root.children[0].name").value("ИГРА.ROM"));
     }
 
     @Test
