@@ -4,9 +4,7 @@ import com.archive.backend.hardware.domain.HardwareCode;
 import com.archive.backend.hardware.domain.PlatformCode;
 import com.archive.backend.shared.domain.ddd.ValueObject;
 import java.util.List;
-import java.util.Locale;
 import java.util.Optional;
-import java.util.OptionalInt;
 import java.util.Set;
 
 /**
@@ -27,7 +25,6 @@ public enum EmulatorMachine {
     AGAT_7("agat-7", EmulatorMachine.AGAT_FILES),
     AGAT_9("agat-9", EmulatorMachine.AGAT_FILES);
 
-    /** The surest kind first: a {@code .com} program may need the disk operating system around it. */
     private static final String VECTOR_FILES = "rom r0m vec fdd com";
 
     private static final String BK_FILES = "bkd img dsk cod bin";
@@ -37,7 +34,7 @@ public enum EmulatorMachine {
 
     private static final String FOCAL_FILES = "bkd img dsk foc " + NO_EXTENSION + " bin";
 
-    /** Floppy disk images alone; sectors first, then nibbles and raw tracks. */
+    /** Floppy disk images alone. */
     private static final String AGAT_FILES = "dsk aim do po nib nic mfm hfe";
 
     private static final Set<String> BK_DISKS = Set.of("bkd", "img", "dsk");
@@ -96,14 +93,9 @@ public enum EmulatorMachine {
         return code;
     }
 
-    /** The place of the file among the ones the machine starts, the surest first; none for any other file. */
-    public OptionalInt launchOrder(ReleaseFileName file) {
-        List<String> kinds = List.of(extensions.split(" "));
-        int kind = kinds.indexOf(file.extension().isEmpty() ? NO_EXTENSION : file.extension());
-        if (kind < 0) {
-            return OptionalInt.empty();
-        }
-        return OptionalInt.of(isBk() && isInstruction(file) ? kind + kinds.size() : kind);
+    /** Whether the machine starts from the file. */
+    public boolean starts(ReleaseFileName file) {
+        return List.of(extensions.split(" ")).contains(file.extension().isEmpty() ? NO_EXTENSION : file.extension());
     }
 
     /** Whether the program, once started from the file, may load the other file, which lies beside it. */
@@ -116,10 +108,5 @@ public enum EmulatorMachine {
             case VECTOR, VECTOR_Z80, AGAT_7, AGAT_9 -> false;
             case BK0010, BK0010_BASIC, BK0010_FOCAL, BK0010_SMK512, BK0011M, BK0011M_SMK512, AZBK -> true;
         };
-    }
-
-    /** Instructions of the BK are programs too, named after the program they explain: GAME_DOC.BIN. */
-    private static boolean isInstruction(ReleaseFileName file) {
-        return file.value().toLowerCase(Locale.ROOT).contains("doc");
     }
 }

@@ -4,7 +4,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import java.util.List;
 import java.util.UUID;
 
-/** How a release is started in the emulator: the machine and every file that starts it, the first choice first. */
+/** How a release is started in the emulator: the machine and every file that starts it, in the order of the tree. */
 public record ReleaseLaunchDto(
         @Schema(ref = "EmulatorMachine") String machine, List<LaunchFileDto> files) {
 

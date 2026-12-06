@@ -20,13 +20,25 @@ const ELITE = {
     hardware: [],
     screenshots: [],
     archive: {fileName: 'elite.zip', size: 1536, url: `/api/software/${SOFTWARE}/releases/${RELEASE}/archive`},
-    launch: {machine: 'vector.z80', files: [{id: FIRST, name: 'ELITE.R0M', companions: []}, {id: SECOND, name: 'elite.fdd', companions: []}]},
+    launch: {machine: 'vector.z80', files: [{id: FIRST, name: 'ELITE.R0M', companions: []}]},
     credits: [],
     added: {by: 'Zed', at: '2026-01-01T00:00:00Z'},
     canChange: false,
 } satisfies components['schemas']['SoftwareReleaseDto'];
 
 const OVERLAY = '00000000-0000-0000-000f-000000000003';
+/** A release with several files that start it, in the order of its tree. */
+const VOLLEYBALL = {
+    ...ELITE,
+    launch: {
+        machine: 'vector',
+        files: [
+            {id: FIRST, name: 'voleybol [byte.mod].rom', companions: []},
+            {id: SECOND, name: 'voleybol [copy].rom', companions: []},
+            {id: OVERLAY, name: 'voleybol [mod].r0m', companions: []},
+        ],
+    },
+} satisfies components['schemas']['SoftwareReleaseDto'];
 /** A program of the BK that loads another file lying beside it. */
 const MONTY = {
     ...ELITE,
@@ -82,7 +94,7 @@ describe(PlayReleaseButton, () => {
         expect(fetchMock).not.toHaveBeenCalled();
     });
 
-    it('starts the first file of the release on its machine in a window', async () => {
+    it('starts the only file of the release on its machine in a window at once', async () => {
         const fetchMock = stubFetch(program);
         renderButton();
 
@@ -96,6 +108,73 @@ describe(PlayReleaseButton, () => {
         expect(address.searchParams.get('platform')).toBe('vector.z80');
         // The emulator tells the kind of a file by the extension its address ends with.
         expect(address.searchParams.get('run')).toBe(`${PROGRAM}#program.r0m`);
+    });
+
+    it('offers no other file when the release has one', async () => {
+        stubFetch(program);
+        renderButton();
+
+        const dialog = await play();
+        await within(dialog).findByTitle('Emulator: Elite AY');
+
+        expect(within(dialog).queryByRole('button', {name: 'Choose another file'})).not.toBeInTheDocument();
+    });
+
+    describe('with several files that start it', () => {
+        const content = (file: string) => `/api/software/${SOFTWARE}/releases/${RELEASE}/files/${file}/content`;
+
+        it('lets the visitor choose one in the order of the release, loading nothing before', async () => {
+            const fetchMock = stubFetch(program);
+            renderButton(VOLLEYBALL);
+
+            const dialog = await play();
+
+            expect(within(dialog).getAllByRole('button', {name: /^Play /u}).map((button) => button.getAttribute('aria-label')))
+                .toStrictEqual(['Play voleybol [byte.mod].rom', 'Play voleybol [copy].rom', 'Play voleybol [mod].r0m']);
+            expect(within(dialog).queryByTitle('Emulator: Elite AY')).not.toBeInTheDocument();
+            expect(fetchMock).not.toHaveBeenCalled();
+        });
+
+        it('starts the chosen file', async () => {
+            const fetchMock = stubFetch(program);
+            renderButton(VOLLEYBALL);
+            const dialog = await play();
+
+            await userEvent.click(within(dialog).getByRole('button', {name: 'Play voleybol [mod].r0m'}));
+            const frame = await within(dialog).findByTitle('Emulator: Elite AY');
+
+            expect(fetchMock).toHaveBeenCalledExactlyOnceWith(content(OVERLAY), expect.objectContaining({method: 'GET'}));
+            expect(new URL(frame.getAttribute('src') ?? '', window.location.origin).searchParams.get('run')).toBe(`${PROGRAM}#program.r0m`);
+            expect(within(dialog).queryByRole('button', {name: 'Play voleybol [byte.mod].rom'})).not.toBeInTheDocument();
+        });
+
+        it('goes back to the choice and unloads the program', async () => {
+            stubFetch(program);
+            renderButton(VOLLEYBALL);
+            const dialog = await play();
+            await userEvent.click(within(dialog).getByRole('button', {name: 'Play voleybol [copy].rom'}));
+            await within(dialog).findByTitle('Emulator: Elite AY');
+
+            await userEvent.click(within(dialog).getByRole('button', {name: 'Choose another file'}));
+
+            expect(within(dialog).queryByTitle('Emulator: Elite AY')).not.toBeInTheDocument();
+            expect(revokeObjectURL).toHaveBeenCalledExactlyOnceWith(PROGRAM);
+            expect(within(dialog).getByRole('button', {name: 'Play voleybol [byte.mod].rom'})).toBeInTheDocument();
+        });
+
+        it('asks again when the window is opened anew', async () => {
+            stubFetch(program);
+            renderButton(VOLLEYBALL);
+            const dialog = await play();
+            await userEvent.click(within(dialog).getByRole('button', {name: 'Play voleybol [copy].rom'}));
+            await within(dialog).findByTitle('Emulator: Elite AY');
+            await userEvent.click(within(dialog).getByRole('button', {name: 'Close'}));
+
+            const reopened = await play();
+
+            expect(within(reopened).getByRole('button', {name: 'Play voleybol [copy].rom'})).toBeInTheDocument();
+            expect(within(reopened).queryByTitle('Emulator: Elite AY')).not.toBeInTheDocument();
+        });
     });
 
     it('tells that the emulator is loading until it has started', async () => {

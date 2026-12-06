@@ -77,7 +77,7 @@ class ReleaseLaunchIT {
     }
 
     @Test
-    void listsEveryFileThatStartsAVectorReleaseTheSurestKindFirst() throws Exception {
+    void listsEveryFileThatStartsAVectorReleaseInTheOrderOfTheTree() throws Exception {
         Map<String, byte[]> files = new LinkedHashMap<>();
         files.put("ELITE.COM", ROM);
         files.put("disk.fdd", ROM);
@@ -92,8 +92,8 @@ class ReleaseLaunchIT {
                 .andExpect(jsonPath("$[0].launch.machine").value("vector"))
                 .andExpect(jsonPath("$[0].launch.files[*].name")
                         .value(Matchers.contains(
-                                "SECOND.ROM", "third.rom", "elite.r0m", "elite.vec", "disk.fdd", "ELITE.COM")))
-                .andExpect(jsonPath("$[0].launch.files[0].id").value(idOf(release, "SECOND.ROM")));
+                                "ELITE.COM", "disk.fdd", "elite.r0m", "SECOND.ROM", "elite.vec", "third.rom")))
+                .andExpect(jsonPath("$[0].launch.files[3].id").value(idOf(release, "SECOND.ROM")));
     }
 
     @Test
@@ -175,7 +175,7 @@ class ReleaseLaunchIT {
     }
 
     @Test
-    void listsEveryFileThatStartsABkReleaseDisksFirstAndInstructionsLast() throws Exception {
+    void listsEveryFileThatStartsABkReleaseInTheOrderOfTheTree() throws Exception {
         platform("bk");
         Map<String, byte[]> files = new LinkedHashMap<>();
         files.put("GAME_DOC.BIN", ROM);
@@ -193,7 +193,7 @@ class ReleaseLaunchIT {
         releases()
                 .andExpect(jsonPath("$[0].launch.files[*].name")
                         .value(Matchers.contains(
-                                "GAME.BKD", "game.img", "game.dsk", "GAME.COD", "GAME.BIN", "GAME_DOC.BIN")));
+                                "GAME_DOC.BIN", "GAME.BIN", "GAME.COD", "game.dsk", "game.img", "GAME.BKD")));
     }
 
     @Test
@@ -208,7 +208,7 @@ class ReleaseLaunchIT {
 
         releases()
                 .andExpect(jsonPath("$[0].launch.files[*].name")
-                        .value(Matchers.contains("STARS.FOC", "STARS", "STARS.BIN")));
+                        .value(Matchers.contains("STARS.BIN", "STARS", "STARS.FOC")));
     }
 
     @Test
@@ -299,14 +299,14 @@ class ReleaseLaunchIT {
         releases()
                 .andExpect(jsonPath("$[0].launch.files[*].name")
                         .value(Matchers.contains(
-                                "GAME_DOC.DSK",
-                                "agat.aim",
-                                "dos.do",
-                                "prodos.po",
-                                "nibbles.nib",
-                                "short.nic",
+                                "flux.hfe",
                                 "tracks.mfm",
-                                "flux.hfe")))
+                                "short.nic",
+                                "nibbles.nib",
+                                "prodos.po",
+                                "dos.do",
+                                "GAME_DOC.DSK",
+                                "agat.aim")))
                 .andExpect(jsonPath("$[0].launch.files[0].companions").value(Matchers.empty()));
     }
 

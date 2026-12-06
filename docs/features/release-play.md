@@ -11,7 +11,7 @@
 - "Restart" starts the same program anew without loading it again. "Full screen" gives the whole screen to the picture. Closing the window ends the emulator.
 - "Black and white" / "Colour", for the BK only, switches the monitor of the running program. "Restart" keeps the choice; closing the window forgets it.
 - The name of the emulator in use links to its home page.
-- The first file of `launch.files` is started.
+- A release with several files in `launch.files` first shows them in their order in a narrow window, each with its own "Play"; the window widens to the picture once one is chosen. "Choose another file" stands among the controls of such a release: it ends the emulator and shows the files again. Closing the window forgets the choice. A release with one file starts it at once.
 
 ## Errors
 
@@ -57,6 +57,6 @@ The [BK emulator](https://github.com/kalininskiy/bk-catalog/tree/main/emulator) 
 
 ## REST
 
-Every release of `GET /api/software/{id}/releases` ([software-view.md](software-view.md#rest)) carries `launch`: `null` when it cannot be played, otherwise `{machine, files: [{id, name, companions: [{id, name}]}]}` with every file that starts it, the first choice first. `companions` are the files beside it that the program may load, empty on Vector, on Agat and for a disk. `machine` is one of `vector`, `vector.z80`, `bk0010`, `bk0010.basic`, `bk0010.focal`, `bk0010.smk512`, `bk0011m`, `bk0011m.smk512`, `azbk`, `agat-7`, `agat-9` ([domain/hardware.md](../domain/hardware.md#machines-of-the-emulator)).
+Every release of `GET /api/software/{id}/releases` ([software-view.md](software-view.md#rest)) carries `launch`: `null` when it cannot be played, otherwise `{machine, files: [{id, name, companions: [{id, name}]}]}` with every file that starts it, in the order of the tree. `companions` are the files beside it that the program may load, empty on Vector, on Agat and for a disk. `machine` is one of `vector`, `vector.z80`, `bk0010`, `bk0010.basic`, `bk0010.focal`, `bk0010.smk512`, `bk0011m`, `bk0011m.smk512`, `azbk`, `agat-7`, `agat-9` ([domain/hardware.md](../domain/hardware.md#machines-of-the-emulator)).
 
 The program itself is the content of one file of the release ([release-files.md](release-files.md#rest)).
