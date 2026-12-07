@@ -35,11 +35,35 @@ public final class ScreenshotImages {
 
     /** The picture of the bytes, as an upload hands it over. */
     public static ScreenshotImage image(byte[] bytes) {
+        return image(bytes, "shot.png");
+    }
+
+    /** The picture of the bytes in a file of the name, as an upload hands it over. */
+    public static ScreenshotImage image(byte[] bytes, String name) {
         return ScreenshotImage.of(
                 Arrays.copyOf(bytes, Math.min(bytes.length, ScreenshotImage.HEAD_BYTES)),
                 bytes.length,
-                new ScreenshotFileName("shot.png"),
+                new ScreenshotFileName(name),
                 () -> new ByteArrayInputStream(bytes));
+    }
+
+    /** A native screenshot of the Vector-06C: its screen memory, palette, scroll, border and mode. */
+    public static byte[] vectorScreen() {
+        return new byte[32768 + 16 + 3];
+    }
+
+    /** A native screenshot of the BK: its screen page, scroll register, palette and monitor. */
+    public static byte[] bkScreen() {
+        return new byte[16384 + 4];
+    }
+
+    /** A native screenshot of the Agat: its header (model, mode, palette, Apple II switches), then the memory shown. */
+    public static byte[] agatScreen(int model, int mode, int apple, int memory) {
+        byte[] bytes = new byte[4 + memory];
+        bytes[0] = (byte) model;
+        bytes[1] = (byte) mode;
+        bytes[3] = (byte) apple;
+        return bytes;
     }
 
     /** A PNG of exactly the size. */

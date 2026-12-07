@@ -368,6 +368,15 @@ export const resources = {
                 fileGone: 'The file is not in the release any more. Reload the page and try again.',
                 failed: 'The emulator could not start. Reload the page and try again.',
             },
+            screenshot: {
+                saved: 'Screenshot saved',
+                errors: {
+                    signInRequired: 'The screenshot was not saved: sign in again.',
+                    forbidden: 'The screenshot was not saved: you may not change these screenshots.',
+                    refused: 'The screenshot was not saved: the archive does not take it.',
+                    conflict: 'The screenshot was not saved. Try again.',
+                },
+            },
             downloadArchive: 'Download archive', download: 'Download', downloadNamed: 'Download {{title}}', archiveHint: 'Any file type, up to 100 MB.',
             fileStructure: 'File structure', structurePending: 'Waiting for the structure to be parsed', fileUnreadable: 'The file could not be read', reparseFiles: 'Parse again', executable: 'Executable', expandFile: 'Expand {{name}}', collapseFile: 'Collapse {{name}}',
             archiveErrors: {
@@ -843,6 +852,15 @@ export const resources = {
             launchErrors: {
                 fileGone: 'Этого файла в релизе больше нет. Обновите страницу и попробуйте снова.',
                 failed: 'Не удалось запустить эмулятор. Обновите страницу и попробуйте снова.',
+            },
+            screenshot: {
+                saved: 'Снимок сохранён',
+                errors: {
+                    signInRequired: 'Снимок не сохранён: войдите снова.',
+                    forbidden: 'Снимок не сохранён: вам нельзя менять эти скриншоты.',
+                    refused: 'Снимок не сохранён: архив его не принимает.',
+                    conflict: 'Снимок не сохранён. Попробуйте ещё раз.',
+                },
             },
             downloadArchive: 'Скачать архив', download: 'Скачать', downloadNamed: 'Скачать {{title}}', archiveHint: 'Файл любого типа, до 100 МБ.',
             fileStructure: 'Структура файлов', structurePending: 'Ожидает парсинга структуры', fileUnreadable: 'Не удалось разобрать файл', reparseFiles: 'Разобрать заново', executable: 'Исполняемый файл', expandFile: 'Раскрыть {{name}}', collapseFile: 'Свернуть {{name}}',

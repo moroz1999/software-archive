@@ -13,6 +13,13 @@
 - The name of the emulator in use links to its home page.
 - A release with several files in `launch.files` first shows them in their order in a narrow window, each with its own "Play"; the window widens to the picture once one is chosen. "Choose another file" stands among the controls of such a release: it ends the emulator and shows the files again. Closing the window forgets the choice. A release with one file starts it at once.
 
+## Native screenshots
+
+F11 in the window stores a native screenshot ([screenshots.md](screenshots.md#native-screenshots)) of the running program among the screenshots of the page the window was opened from: of the software on the software page, of the release on the release page. The page gives the button the gallery only when the visitor may change it; otherwise F11 does nothing. "Screenshot saved" is told in a toast ([design-system/toast.md](../design-system/toast.md)), a refusal in a toast of an error; a system failure goes to the error dialog.
+
+- The frame takes F11 in the capture phase, before the emulator and the browser: neither gets it. It posts `{screenshot: {extension, bytes}}` to the page; the page takes it from its own frame alone.
+- Emu80 and eCat give the bytes through functions of our forks, `wasmEmuGetNativeScreen` and `wasm_native_screen`, with their sizes; the frame copies them from the memory of the module (`HEAPU8`). The BK frame reads the screen page and the registers from the state of the emulator (`base.getState()`). The AZBK has none.
+
 ## Errors
 
 - The file, or one beside it that the program may load, is gone from the release (its archive was replaced meanwhile): the window says so in place of the picture.
@@ -25,9 +32,10 @@ Each machine belongs to one emulator. An emulator runs in an iframe, a `frame.ht
 
 ### Vector
 
-[Emu80 v4](https://github.com/vpyk/emu80v4), built to WebAssembly, is a set of static files in `frontend/public/emu80`, licensed under the GNU GPL v3 (`COPYING.txt`; the source commit is in `README.txt`).
+[Emu80 v4](https://github.com/vpyk/emu80v4), built to WebAssembly from [our fork](https://github.com/moroz1999/emu80v4), is a set of static files in `frontend/public/emu80`, licensed under the GNU GPL v3 (`COPYING.txt`; the source commit is in `README.txt`).
 
-- `scripts/build-emu80.sh` builds it in Docker from the commit named in it. Another version: change the commit, run the script, play a few releases, commit the files. `frame.html` is ours; the rest of the folder is written by the script and is not linted.
+- The fork adds one thing, the native screen of the Vector given to the page.
+- `scripts/build-emu80.sh` builds it in Docker from the commit of the fork named in it. Another version: merge it into the fork, change the commit, run the script, play a few releases, commit the files. `frame.html` is ours; the rest of the folder is written by the script and is not linted.
 - `emu80.opt` and `emu80.run` are empty on purpose: the emulator asks for them, and the site answers an unknown path with its own page.
 - The query of the address of the frame becomes the arguments of the emulator: `platform`, the machine, and `run`, the program.
 - Emu80 tells the kind of a file by the extension its address ends with, so the extension is added as a fragment: `blob:…#program.rom`.
@@ -48,7 +56,7 @@ The [BK emulator](https://github.com/kalininskiy/bk-catalog/tree/main/emulator) 
 
 [eCat](https://github.com/Ptr314/ecat3), built to WebAssembly from [our fork](https://github.com/moroz1999/ecat3), is a set of static files in `frontend/public/ecat`, licensed under the GNU GPL v3 (`LICENSE.txt`, `COPYRIGHT.txt`; the source commit is in `README.txt`).
 
-- The fork adds one thing, a build without threads. The author's build needs them, and a browser gives a page threads with shared memory only under headers (COOP and COEP) that would cut the whole site off from other sites.
+- The fork adds two things: a build without threads, and the native screen of the Agat given to the page. The author's build needs threads, and a browser gives a page threads with shared memory only under headers (COOP and COEP) that would cut the whole site off from other sites.
 - `scripts/build-ecat.sh` builds it in Docker from the commit of the fork named in it. Another version: merge it into the fork, change the commit, run the script, play a few releases, commit the files. `frame.html` and `agat-9-140.ext` are ours; the rest of the folder is written by the script and is not linted.
 - Only the Agat is taken, without the disks of the author.
 - The query of the frame: `platform`, the machine; `run`, the floppy disk, `blob:…#` and its name percent-encoded: the emulator tells the kind of an image by its extension.

@@ -98,8 +98,9 @@ public class FileSystemScreenshotFiles implements ScreenshotPictureRepository, S
         return root.resolve(screenshotId.toString());
     }
 
+    /** A native screenshot is bytes of a machine, which a browser cannot show as a picture. */
     private static String mediaType(ScreenshotFormat format) {
-        return "image/" + format.code();
+        return format.isNative() ? "application/octet-stream" : "image/" + format.code();
     }
 
     private static void delete(Path file) {

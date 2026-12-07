@@ -1,3 +1,3 @@
-Emu80 v4 by Viktor Pykhonin, licensed under the GNU GPL v3 (COPYING.txt).
-Source code: https://github.com/vpyk/emu80v4, commit 6b19c0d7c68e93f1225e9546f983af00d7a94051.
+Emu80 v4 by Viktor Pykhonin (https://github.com/vpyk/emu80v4), licensed under the GNU GPL v3 (COPYING.txt).
+Source code of this build: https://github.com/moroz1999/emu80v4, commit c03b50d2529f350f9e2510a234fce605da1a60f7.
 Built by scripts/build-emu80.sh of https://github.com/moroz1999/software-archive.

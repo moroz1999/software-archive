@@ -229,6 +229,7 @@
             throw new Error('The machine does not take the disk');
         }
         emulator.ccall('wasm_reset', null, ['number'], [1]);
+        machine = emulator;
         listenToKeys(emulator);
         run(emulator);
     }
@@ -236,6 +237,31 @@
     canvas.addEventListener('contextmenu', (event) => {
         event.preventDefault();
     });
+
+    // F11 takes a native screenshot: the mode, the palette and the memory the Agat shows, handed to the site. The browser
+    // does not get the key.
+    let machine;
+    function takeScreenshot() {
+        if (machine === undefined) {
+            return;
+        }
+        const address = machine.ccall('wasm_native_screen', 'number', [], []);
+        const size = machine.ccall('wasm_native_screen_size', 'number', [], []);
+        if (size > 0) {
+            window.parent.postMessage({screenshot: {extension: 'agscr', bytes: machine.HEAPU8.slice(address, address + size)}}, window.location.origin);
+        }
+    }
+    for (const type of ['keydown', 'keyup']) {
+        window.addEventListener(type, (event) => {
+            if (event.code === 'F11') {
+                event.preventDefault();
+                event.stopImmediatePropagation();
+                if (type === 'keydown' && !event.repeat) {
+                    takeScreenshot();
+                }
+            }
+        }, true);
+    }
     window.addEventListener('resize', fit);
     // The Apple II mode has a picture of another width.
     new MutationObserver(fit).observe(canvas, {attributes: true, attributeFilter: ['width', 'height']});

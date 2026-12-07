@@ -3,7 +3,9 @@ import {fireEvent, screen, waitFor, within} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {type components, subscribeSystemErrors, type SystemErrorReport} from '@/shared/api';
 import {json, renderWithQueries, stubFetch, stubFetchRoutes} from '@/shared/lib/test';
-import {PlayReleaseButton} from './PlayReleaseButton';
+import {ToastProvider} from '@/shared/ui/toast';
+import {screenshotsQuery} from '@/entities/software';
+import {PlayReleaseButton, type PlayReleaseButtonProps} from './PlayReleaseButton';
 
 const SOFTWARE = '00000000-0000-0000-0001-000000000001';
 const RELEASE = '00000000-0000-0000-0007-000000000001';
@@ -52,8 +54,12 @@ function program(): Response {
     return new Response('vector program', {headers: {'Content-Type': 'application/octet-stream'}});
 }
 
-function renderButton(release: components['schemas']['SoftwareReleaseDto'] = ELITE) {
-    renderWithQueries(<PlayReleaseButton softwareId={SOFTWARE} release={release}/>);
+function renderButton(release: components['schemas']['SoftwareReleaseDto'] = ELITE, screenshotsOf?: PlayReleaseButtonProps['screenshotsOf']) {
+    return renderWithQueries(
+        <ToastProvider>
+            <PlayReleaseButton softwareId={SOFTWARE} release={release} screenshotsOf={screenshotsOf}/>
+        </ToastProvider>,
+    );
 }
 
 async function play(): Promise<HTMLElement> {
@@ -67,6 +73,14 @@ function emulatorSays(frame: HTMLElement, state: string) {
         throw new TypeError('The emulator is a page of its own');
     }
     fireEvent(window, new MessageEvent('message', {data: {emulator: state}, origin: window.location.origin, source: frame.contentWindow}));
+}
+
+/** The page of the emulator, as it hands over the native screenshot taken by F11. */
+function emulatorTakes(frame: HTMLElement, screenshot: {readonly extension: string; readonly bytes: Uint8Array}, source: MessageEventSource | null = null) {
+    if (!(frame instanceof HTMLIFrameElement)) {
+        throw new TypeError('The emulator is a page of its own');
+    }
+    fireEvent(window, new MessageEvent('message', {data: {screenshot}, origin: window.location.origin, source: source ?? frame.contentWindow}));
 }
 
 describe(PlayReleaseButton, () => {
@@ -421,6 +435,115 @@ describe(PlayReleaseButton, () => {
 
             expect(new URL(restarted.getAttribute('src') ?? '', window.location.origin).searchParams.get('monitor')).toBe('mono');
             expect(within(dialog).getByRole('button', {name: 'Colour'})).toBeInTheDocument();
+        });
+    });
+
+    describe('taking native screenshots', () => {
+        const SCREEN = new Uint8Array([1, 2, 3, 4]);
+        const SAVED = {id: '00000000-0000-0000-0055-000000000001', url: '/api/screenshots/00000000-0000-0000-0055-000000000001'} satisfies components['schemas']['ScreenshotDto'];
+        const OF_SOFTWARE = `/api/software/${SOFTWARE}/screenshots`;
+        const OF_RELEASE = `/api/software/${SOFTWARE}/releases/${RELEASE}/screenshots`;
+
+        async function running(): Promise<HTMLElement> {
+            const frame = await within(await play()).findByTitle('Emulator: Elite AY');
+            emulatorSays(frame, 'started');
+            return frame;
+        }
+
+        function sentFile(fetchMock: ReturnType<typeof stubFetch>): File | undefined {
+            const body = fetchMock.mock.calls[1]?.[1]?.body;
+            const file = body instanceof FormData ? body.get('files') : null;
+            return file instanceof File ? file : undefined;
+        }
+
+        it('stores the screenshot among those of the software, named after the program, and says so', async () => {
+            const fetchMock = stubFetch(program, json([SAVED], 201));
+            const {queryClient} = renderButton(ELITE, 'software');
+            const gallery = screenshotsQuery(SOFTWARE, null).queryKey;
+            queryClient.setQueryData(gallery, []);
+
+            emulatorTakes(await running(), {extension: 'vscr', bytes: SCREEN});
+
+            await expect(screen.findByText('Screenshot saved')).resolves.toBeInTheDocument();
+            expect(fetchMock.mock.calls[1]?.[0]).toBe(OF_SOFTWARE);
+
+            const file = sentFile(fetchMock);
+
+            expect(file?.name).toBe('ELITE.vscr');
+            await expect(file?.arrayBuffer().then((bytes) => new Uint8Array(bytes))).resolves.toStrictEqual(SCREEN);
+            expect(queryClient.getQueryState(gallery)?.isInvalidated).toBe(true);
+        });
+
+        it('stores the screenshot among those of the release', async () => {
+            const fetchMock = stubFetch(program, json([SAVED], 201));
+            renderButton(ELITE, 'release');
+
+            emulatorTakes(await running(), {extension: 'vscr', bytes: SCREEN});
+
+            await expect(screen.findByText('Screenshot saved')).resolves.toBeInTheDocument();
+            expect(fetchMock.mock.calls[1]?.[0]).toBe(OF_RELEASE);
+        });
+
+        it('takes none for whoever may not change the screenshots', async () => {
+            const fetchMock = stubFetch(program);
+            renderButton();
+
+            emulatorTakes(await running(), {extension: 'vscr', bytes: SCREEN});
+
+            await new Promise((resolve) => {
+                setTimeout(resolve, 50);
+            });
+
+            expect(fetchMock).toHaveBeenCalledExactlyOnceWith(`/api/software/${SOFTWARE}/releases/${RELEASE}/files/${FIRST}/content`, expect.objectContaining({method: 'GET'}));
+            expect(screen.queryByText('Screenshot saved')).not.toBeInTheDocument();
+        });
+
+        it('takes a screenshot of its own emulator alone', async () => {
+            const fetchMock = stubFetch(program, json([SAVED], 201));
+            renderButton(ELITE, 'software');
+
+            emulatorTakes(await running(), {extension: 'vscr', bytes: SCREEN}, window);
+
+            await new Promise((resolve) => {
+                setTimeout(resolve, 50);
+            });
+
+            expect(fetchMock).toHaveBeenCalledExactlyOnceWith(`/api/software/${SOFTWARE}/releases/${RELEASE}/files/${FIRST}/content`, expect.objectContaining({method: 'GET'}));
+        });
+
+        it('tells a refusal as an error', async () => {
+            stubFetch(program, json({status: 403, code: 'access.denied'}, 403));
+            renderButton(ELITE, 'software');
+
+            emulatorTakes(await running(), {extension: 'vscr', bytes: SCREEN});
+
+            await expect(screen.findByRole('alert')).resolves.toHaveTextContent('The screenshot was not saved: you may not change these screenshots.');
+        });
+
+        it('tells a screenshot the archive does not take as an error', async () => {
+            stubFetch(program, json({status: 422, code: 'screenshot.format-unsupported', errors: [{field: 'files', code: 'screenshot.format-unsupported'}]}, 422));
+            renderButton(ELITE, 'software');
+
+            emulatorTakes(await running(), {extension: 'vscr', bytes: SCREEN});
+
+            await expect(screen.findByRole('alert')).resolves.toHaveTextContent('The screenshot was not saved: the archive does not take it.');
+        });
+
+        it('reports a failure of the server to the error dialog', async () => {
+            const reports: SystemErrorReport[] = [];
+            const unsubscribe = subscribeSystemErrors((report) => {
+                reports.push(report);
+            });
+            stubFetch(program, json({status: 500}, 500));
+            renderButton(ELITE, 'software');
+
+            emulatorTakes(await running(), {extension: 'vscr', bytes: SCREEN});
+
+            await waitFor(() => {
+                expect(reports.map(({error}) => error.kind)).toStrictEqual(['server']);
+            });
+
+            unsubscribe();
         });
     });
 });

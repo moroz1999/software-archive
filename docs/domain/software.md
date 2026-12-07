@@ -71,13 +71,22 @@ A release is played right on the site, in an emulator of its computer, without d
 ## Screenshots
 Screenshots are part of what the archive knows, as much as its records: they are kept as uploaded, never recompressed, and are not lost with the services the archive runs on.
 - Software and each of its releases can have any number of screenshots, in an order chosen by whoever may change them.
-- A screenshot is a PNG, JPEG, GIF, WebP or BMP picture, judged by its content rather than by the name of its file, of at most 10 MB. Several can be uploaded at once; when one of them is refused, none is added.
+- A screenshot is a PNG, JPEG, GIF, WebP or BMP picture, judged by its content rather than by the name of its file, or a native screenshot of a machine ([Native screenshots](#native-screenshots)), of at most 10 MB. Several can be uploaded at once; when one of them is refused, none is added.
 - Screenshots of software are added, deleted and reordered by whoever may change the software, the order also right where the screenshots are shown; screenshots of a release, by whoever may change the release ([users.md](users.md#user-groups)). A screenshot remembers nobody who added it; it keeps the name of its original file and its size.
 - Reordering names every screenshot in its new order; when the screenshots have changed meanwhile, the order is refused and has to be chosen again.
 - Deleting a release or software deletes its screenshots.
 - The card of software in a list shows the software's own screenshots; software without its own shows the screenshots of its releases, release by release in the order of the releases. A compilation without either shows the first two pictures of the card of each of its programs, in the order of its programs; a program that is itself such a compilation gives those of its own programs. Pointing at the picture across its width goes through them, one fading into the next.
 - A release in a list without screenshots of its own shows the screenshots of its software. The page of a release, and of a compilation, shows only their own.
 - A screenshot opens in a full-screen viewer. A picture that fits is enlarged only by whole multiples of its native size, while one too large to fit is reduced proportionally.
+
+### Native screenshots
+A picture captured from a PC differs from source to source: cropped, scaled, with its own idea of the colours of the machine. A native screenshot is what the machine itself had: its screen memory as it was and the registers that say how the machine showed it — the palette, the scroll, the video mode. Drawn from that, every screenshot of a platform comes out whole, of one size and in one palette, and can always be drawn anew at full quality. The archive replaces the PC pictures with native screenshots step by step.
+- Each machine has its formats of its own, told by the extension of the file: a dump of the screen memory followed by the registers its picture needs. There is no format common to all machines.
+- A machine shows its screen in several video modes; which one a native screenshot was taken in is told by the screenshot itself.
+- A native screenshot is taken while a release is played: F11 stores the screen of the running program among the screenshots of the page it is played from — of the software when played from the software page, of the release when played from the release page. It is added after the screenshots already there. F11 is given up by every emulator for that; the reset it does on the Vector is the restart of the window.
+- Only whoever may change the screenshots of that gallery can take one; for anyone else F11 does nothing.
+- The Vector, the BK-0010 and BK-0011M and the Agat-7 and Agat-9 have native screenshots; the AZBK, with a video system of its own, does not yet.
+- Native screenshots are stored before the archive can show them; showing them comes later.
 
 ## Pictures
 Besides its screenshots, software has three more galleries of its own: maps (of its levels and worlds), covers (of its box, tape or disk) and adverts (of the press and of its publishers). A release has screenshots only.

@@ -83,6 +83,17 @@ class FileSystemScreenshotFilesIT {
     }
 
     @Test
+    void findsANativeScreenshotAsBytesOfNoPicture() {
+        inTransaction(() -> {
+            ofSoftware(screenshot, "vscr");
+            files.store(screenshot, ScreenshotImages.image(ScreenshotImages.vectorScreen(), "elite.vscr"));
+        });
+
+        assertThat(files.find(screenshot.value()))
+                .hasValueSatisfying(file -> assertThat(file.mediaType()).isEqualTo("application/octet-stream"));
+    }
+
+    @Test
     void findsThePictureOfAReleaseScreenshot() {
         inTransaction(() -> {
             jdbc.update(

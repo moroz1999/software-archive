@@ -36,6 +36,7 @@ The archive takes in software from other archives so that it does not have to be
 - The description of the source fills the description of the software only when it has none; so does the preservation status of the source, only while the status of the software is unknown, and so does the lineage of the source — where the work comes from — only while the lineage of the software is unknown.
 - The links of the source — a page of the program elsewhere, its repository, a video of it — are added to the software, each address once; those it has stay.
 - A screenshot the software already has is not taken again; any other screenshot of the source is added to the program. Screenshots of a source are PNG pictures of their own size, so a screenshot of the same size is the same one: an occasional mistake does no harm. The archive keeps what it knows of an imported screenshot, its original file name and size.
+- A gallery that already holds a native screenshot ([software.md](software.md#native-screenshots)) takes no screenshots from an import: a native screenshot is better than any picture of a source.
 
 ## Results
 - A source may tell where a program was shown: the party, the compo there and the place. The result is taken only for software that has no result yet: once a work is in any compo, what the archive tells of its results stays as it is, whatever the source says, even when the event has been renamed or the work moved to another compo since.

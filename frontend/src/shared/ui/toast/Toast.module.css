@@ -1,0 +1,29 @@
+/* A manual popover at the foot of the screen: the browser shows it in the top layer, above every window on the page. */
+.region {
+    position: fixed;
+    inset: auto 0 var(--toast-viewport-padding);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--toast-gap);
+    margin: 0 auto;
+    padding: 0;
+    border: none;
+    background: transparent;
+    overflow: visible;
+}
+
+.toast {
+    max-width: var(--toast-max-width);
+    padding: var(--toast-padding);
+    border-radius: var(--toast-radius);
+    background: var(--toast-bg);
+    box-shadow: var(--toast-shadow);
+    color: var(--toast-text);
+    font-size: var(--toast-font-size);
+}
+
+.error {
+    background: var(--toast-error-bg);
+    color: var(--toast-error-text);
+}

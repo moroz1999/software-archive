@@ -66,7 +66,7 @@ function LoadedView({id}: SoftwareViewProps) {
                 <Details software={query.data}/>
                 <SoftwareRatingProvider id={id}><SoftwareRating/></SoftwareRatingProvider>
                 <Galleries id={id} title={query.data.title} canChange={query.data.canChange}/>
-                <ReleasesAndResults id={id}/>
+                <ReleasesAndResults id={id} canChange={query.data.canChange}/>
                 <CompilationPrograms id={id} programs={query.data.compilationItems}/>
                 <Votes id={id}/>
                 <AdditionNote addition={query.data.added}/>
@@ -324,17 +324,18 @@ function Pictures({id, title, canChange, gallery, enabled, viewportRef}: Picture
  * The releases are lower on the page: they are asked for once the block comes into view (docs/data-loading.md), and
  * with them the compos the software entered, which usually are none and hold no place of their own.
  */
-function ReleasesAndResults({id}: SoftwareViewProps) {
+function ReleasesAndResults({id, canChange}: SoftwareViewProps & {readonly canChange: boolean}) {
     const [ref, visible] = useInViewport();
     return (
         <>
-            <SoftwareReleasesProvider id={id} enabled={visible}><Releases id={id} viewportRef={ref}/></SoftwareReleasesProvider>
+            <SoftwareReleasesProvider id={id} enabled={visible}><Releases id={id} canChange={canChange} viewportRef={ref}/></SoftwareReleasesProvider>
             <SoftwareCompoEntriesProvider software={id} enabled={visible}><SoftwareCompoResults/></SoftwareCompoEntriesProvider>
         </>
     );
 }
 
-function Releases({id, viewportRef}: SoftwareViewProps & {readonly viewportRef: ViewportRef}) {
+/** A screenshot taken while a release is played here goes to the screenshots of the software. */
+function Releases({id, canChange, viewportRef}: SoftwareViewProps & {readonly canChange: boolean; readonly viewportRef: ViewportRef}) {
     const {t} = useTranslation();
     const addsEntries = useAbility('add-entries');
     const query = useSoftwareReleases();
@@ -350,7 +351,7 @@ function Releases({id, viewportRef}: SoftwareViewProps & {readonly viewportRef: 
                     <Heading level={2} variant="title" id={headingId}>{t('release.releases')}</Heading>
                     {addsEntries && <Button href={releaseNewPath(id)} color="secondary">{t('actions.addRelease')}</Button>}
                 </Inline>
-                <SoftwareReleases softwareId={id} creditHref={creditHref} play={(release) => <PlayReleaseButton softwareId={id} release={release}/>} actions={(release) => release.canChange && (
+                <SoftwareReleases softwareId={id} creditHref={creditHref} play={(release) => <PlayReleaseButton softwareId={id} release={release} screenshotsOf={canChange ? 'software' : undefined}/>} actions={(release) => release.canChange && (
                     <Button href={releaseEditPath(id, release.id)} color="secondary" ariaLabel={t('release.editNamed', {title: release.title})}>{t('actions.edit')}</Button>
                 )}/>
             </Stack>

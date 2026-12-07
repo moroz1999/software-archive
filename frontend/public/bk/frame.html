@@ -58,10 +58,14 @@
         tell('failed');
     });
 
-    // Keys of the debugger, the cheats and the full screen of the author's page stay with the browser.
+    // Keys of the debugger, the cheats and the full screen of the author's page stay with the browser; F11 takes a native
+    // screenshot instead (below).
     for (const type of ['keydown', 'keyup', 'keypress']) {
         window.addEventListener(type, (event) => {
             const chord = (event.ctrlKey && ['KeyL', 'Enter'].includes(event.code)) || (event.altKey && ['KeyD', 'Enter'].includes(event.code));
+            if (event.code === 'F11') {
+                event.preventDefault();
+            }
             if (event.code === 'F11' || chord) {
                 event.stopImmediatePropagation();
             }
@@ -199,6 +203,39 @@
         canvas.focus();
         tell('started');
     }
+
+    // A native screenshot: the screen page shown, the scroll register, the palette and the monitor. The AZBK, with a video
+    // system of its own, has none.
+    const SCREEN_WORDS = 8192;
+    const SCREEN_PAGE = 8192;
+    const SCREEN_PAGE_5 = 57344;
+    const PAGE_6 = 0x8000;
+
+    function takeScreenshot() {
+        if (query.get('platform') === 'azbk') {
+            return;
+        }
+        const {memory, config} = base.getState();
+        const page = config.is11M && (config.paletteReg & PAGE_6) === 0 ? SCREEN_PAGE_5 : SCREEN_PAGE;
+        const bytes = new Uint8Array(SCREEN_WORDS * 2 + 4);
+        for (let word = 0; word < SCREEN_WORDS; word += 1) {
+            const value = memory[page + word] & 0xffff;
+            bytes[word * 2] = value & 0xff;
+            bytes[word * 2 + 1] = value >>> 8;
+        }
+        const scroll = config.scrollReg & 0xffff;
+        bytes[SCREEN_WORDS * 2] = scroll & 0xff;
+        bytes[SCREEN_WORDS * 2 + 1] = scroll >>> 8;
+        bytes[SCREEN_WORDS * 2 + 2] = config.is11M ? (config.paletteReg >>> 8) & 0xf : 0;
+        bytes[SCREEN_WORDS * 2 + 3] = config.videoMode === MONITORS.mono ? 0 : 1;
+        window.parent.postMessage({screenshot: {extension: 'bkscr', bytes}}, window.location.origin);
+    }
+
+    window.addEventListener('keydown', (event) => {
+        if (event.code === 'F11' && !event.repeat) {
+            takeScreenshot();
+        }
+    }, true);
 
     window.addEventListener('message', (event) => {
         if (event.source === window.parent && event.origin === window.location.origin) {

@@ -7,6 +7,7 @@ import {CurrentUserProvider} from '@/entities/users';
 import {subscribeSessionExpiry} from '@/shared/api';
 import {Button} from '@/shared/ui/button';
 import {Dialog} from '@/shared/ui/dialog';
+import {ToastProvider} from '@/shared/ui/toast';
 import {Text} from '@/shared/ui/typography';
 import {SystemErrorDialog} from '@/widgets/system-error-dialog';
 import type {AppRouter} from './router';
@@ -28,11 +29,13 @@ export function App({router, queryClient}: AppProps) {
         <I18nProvider>
             <QueryClientProvider client={queryClient}>
                 <ContentLanguageSync/>
-                <CurrentUserProvider>
-                    <PlatformSelectionProvider>
-                        <RouterProvider router={router}/>
-                    </PlatformSelectionProvider>
-                </CurrentUserProvider>
+                <ToastProvider>
+                    <CurrentUserProvider>
+                        <PlatformSelectionProvider>
+                            <RouterProvider router={router}/>
+                        </PlatformSelectionProvider>
+                    </CurrentUserProvider>
+                </ToastProvider>
                 <SystemErrorDialog/>
                 <SessionExpiredDialog/>
             </QueryClientProvider>

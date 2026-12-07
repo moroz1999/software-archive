@@ -194,4 +194,33 @@ class SoftwareScreenshotsTest {
                         new SoftwareDeleted(ID),
                         new ScreenshotsDiscarded(List.of(shot(1).id(), shot(2).id(), shot(3).id(), shot(4).id())));
     }
+
+    @Test
+    void takesImportedScreenshotsOfSizesItHasNoScreenshotOf() {
+        Software software = withShots();
+
+        List<ScreenshotImage> images = List.of(
+                ScreenshotImages.image(ScreenshotImages.pngOf(100)),
+                ScreenshotImages.image(ScreenshotImages.pngOf(500)));
+
+        assertThat(software.screenshotsOfNewSizes(images))
+                .extracting(ScreenshotImage::size)
+                .containsExactly(500L);
+    }
+
+    @Test
+    void takesNoImportedScreenshotsOnceItHasANativeOne() {
+        Software software = software();
+        software.addScreenshots(
+                null,
+                List.of(new Screenshot(
+                        new ScreenshotId(UUID.fromString("00000000-0000-0000-0055-000000000077")),
+                        ScreenshotFormat.VECTOR_SCREEN,
+                        new ScreenshotFileName("elite.vscr"),
+                        32787)),
+                MEMBER);
+
+        assertThat(software.screenshotsOfNewSizes(List.of(ScreenshotImages.image(ScreenshotImages.pngOf(500)))))
+                .isEmpty();
+    }
 }

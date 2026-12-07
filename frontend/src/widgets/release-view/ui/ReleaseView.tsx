@@ -95,7 +95,7 @@ function LoadedView({softwareId, releaseId}: ReleaseViewProps) {
                                     <Text>{release.archive.fileName}</Text>
                                     <Text variant="bodySm" tone="muted">{fileSizeText(release.archive.size)}</Text>
                                     <Inline gap="sm" wrap>
-                                        <PlayReleaseButton softwareId={softwareId} release={release}/>
+                                        <PlayReleaseButton softwareId={softwareId} release={release} screenshotsOf={release.canChange ? 'release' : undefined}/>
                                         <Button href={release.archive.url} target="_self" color={release.launch == null ? 'primary' : 'secondary'}>{t('release.downloadArchive')}</Button>
                                     </Inline>
                                 </Stack>

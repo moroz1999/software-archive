@@ -1,16 +1,17 @@
 #!/bin/sh
-# Builds the emulator of the site, Emu80 (docs/features/release-play.md), from its sources into frontend/public/emu80.
-# Run by hand when moving to another version: set the commit, run, check a few releases, commit the result.
+# Builds the emulator of the Vector, Emu80 (docs/features/release-play.md), from our fork into frontend/public/emu80.
+# Run by hand when moving to another version: merge it into the fork, set the commit, run, check a few releases, commit
+# the result.
 set -eu
 
-COMMIT=6b19c0d
+COMMIT=c03b50d2529f350f9e2510a234fce605da1a60f7
 EMSDK=emscripten/emsdk:4.0.10
 
 target="$(cd "$(dirname "$0")/.." && pwd)/frontend/public/emu80"
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 
-git clone --quiet https://github.com/vpyk/emu80v4.git "$work"
+git clone --quiet https://github.com/moroz1999/emu80v4.git "$work"
 git -C "$work" checkout --quiet "$COMMIT"
 
 # The page that holds the emulator (frame.html) gives it its arguments, so the script that takes them from the address
@@ -27,7 +28,7 @@ cp "$work/dist/vector/vector.conf" "$work/dist/vector/vector_z80.conf" "$work/di
 : > "$target/emu80.run"
 
 cat > "$target/README.txt" <<EOF
-Emu80 v4 by Viktor Pykhonin, licensed under the GNU GPL v3 (COPYING.txt).
-Source code: https://github.com/vpyk/emu80v4, commit $(git -C "$work" rev-parse HEAD).
+Emu80 v4 by Viktor Pykhonin (https://github.com/vpyk/emu80v4), licensed under the GNU GPL v3 (COPYING.txt).
+Source code of this build: https://github.com/moroz1999/emu80v4, commit $(git -C "$work" rev-parse HEAD).
 Built by scripts/build-emu80.sh of https://github.com/moroz1999/software-archive.
 EOF

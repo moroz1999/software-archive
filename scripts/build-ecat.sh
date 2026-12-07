@@ -4,7 +4,7 @@
 # result.
 set -eu
 
-COMMIT=a7f0af6ff4d964be57fcae7eaaab3f5a703733bd
+COMMIT=eb44394d89944764d7f82df603979830997d3fb1
 EMSDK=emscripten/emsdk:4.0.10
 # What the machines of the Agat are made of. The floppy disks of the author are left out: the disk of the release is put in.
 # The list is repeated in frame.html, which loads the files.

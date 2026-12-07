@@ -36,6 +36,28 @@
         event.preventDefault();
     });
 
+    // F11 takes a native screenshot: the screen memory and the video registers of the Vector, handed to the site. Neither
+    // the emulator, for which it resets the machine, nor the browser get the key.
+    function takeScreenshot() {
+        const address = Module.ccall('wasmEmuGetNativeScreen', 'number', [], []);
+        const size = Module.ccall('wasmEmuGetNativeScreenSize', 'number', [], []);
+        if (size > 0) {
+            window.parent.postMessage({screenshot: {extension: 'vscr', bytes: Module.HEAPU8.slice(address, address + size)}}, window.location.origin);
+        }
+    }
+
+    for (const type of ['keydown', 'keyup', 'keypress']) {
+        window.addEventListener(type, (event) => {
+            if (event.code === 'F11') {
+                event.preventDefault();
+                event.stopImmediatePropagation();
+                if (type === 'keydown' && !event.repeat) {
+                    takeScreenshot();
+                }
+            }
+        }, true);
+    }
+
     // The emulator gives the canvas the size of its picture once the machine is there.
     const resized = new MutationObserver(() => {
         resized.disconnect();

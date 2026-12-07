@@ -14,10 +14,12 @@ import {LaunchFileChoice} from './LaunchFileChoice';
 export interface PlayReleaseButtonProps {
     readonly softwareId: string;
     readonly release: SoftwareRelease;
+    /** The gallery a screenshot taken in the emulator is stored in; none for whoever may not change it. */
+    readonly screenshotsOf?: 'software' | 'release' | undefined;
 }
 
 /** Starts the release in the emulator, in a window; nothing for a release that cannot be started. */
-export function PlayReleaseButton({softwareId, release}: PlayReleaseButtonProps) {
+export function PlayReleaseButton({softwareId, release, screenshotsOf}: PlayReleaseButtonProps) {
     const {t} = useTranslation();
     const [open, setOpen] = useState(false);
     // Asked anew every time the window is opened.
@@ -48,7 +50,7 @@ export function PlayReleaseButton({softwareId, release}: PlayReleaseButtonProps)
                 {file === undefined
                     ? <LaunchFileChoice files={files} onChoose={setChosen}/>
                     : (
-                        <PlayReleaseProvider softwareId={softwareId} releaseId={release.id} machine={release.launch.machine} file={file}>
+                        <PlayReleaseProvider softwareId={softwareId} releaseId={release.id} machine={release.launch.machine} file={file} screenshotsOf={screenshotsOf}>
                             <Stack gap="md" align="center">
                                 <Emulator title={release.title}/>
                                 <EmulatorControls onChooseAnother={only === undefined ? () => {

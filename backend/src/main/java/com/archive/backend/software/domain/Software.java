@@ -305,8 +305,14 @@ public final class Software {
         return true;
     }
 
-    /** The pictures of sizes the software has no screenshot of yet, each size once (docs/domain/imports.md). */
+    /**
+     * The pictures of sizes the software has no screenshot of yet, each size once; none once it has a native screenshot
+     * (docs/domain/imports.md).
+     */
     public List<ScreenshotImage> screenshotsOfNewSizes(List<ScreenshotImage> images) {
+        if (getScreenshots().all().stream().anyMatch(shot -> shot.format().isNative())) {
+            return List.of();
+        }
         Set<Long> sizes = getScreenshots().all().stream().map(Screenshot::size).collect(Collectors.toSet());
         return images.stream().filter(image -> sizes.add(image.size())).toList();
     }
