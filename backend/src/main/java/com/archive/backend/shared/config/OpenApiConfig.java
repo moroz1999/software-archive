@@ -32,6 +32,7 @@ import com.archive.backend.software.domain.LineageReliability;
 import com.archive.backend.software.domain.LineageRework;
 import com.archive.backend.software.domain.PreservationStatus;
 import com.archive.backend.software.domain.ReleaseType;
+import com.archive.backend.software.domain.ScreenshotFormat;
 import com.archive.backend.software.domain.SoftwareCreditDraft;
 import com.archive.backend.software.domain.SoftwareLinkType;
 import com.archive.backend.software.domain.SoftwareReferenceType;
@@ -98,6 +99,7 @@ class OpenApiConfig {
             entry("LineageRework", codes(LineageRework.values(), LineageRework::code)),
             entry("SoftwareReferenceType", codes(SoftwareReferenceType.values(), SoftwareReferenceType::code)),
             entry("SoftwareLinkType", codes(SoftwareLinkType.values(), SoftwareLinkType::code)),
+            entry("ScreenshotFormat", codes(ScreenshotFormat.values(), ScreenshotFormat::code)),
             entry("CreditRole", SoftwareCreditDraft.ALLOWED_ROLES),
             entry("GroupMemberRole", GroupMemberDraft.ALLOWED_ROLES),
             entry("PersonReferenceType", codes(PersonReferenceType.values(), PersonReferenceType::code)),

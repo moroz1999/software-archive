@@ -10951,6 +10951,111 @@
         "tags" : [ "comment-controller" ]
       }
     },
+    "/api/screenshots/{format}/{id}" : {
+      "get" : {
+        "operationId" : "shown",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "format",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "image/*" : {
+                "schema" : {
+                  "type" : "string",
+                  "format" : "binary"
+                }
+              }
+            },
+            "description" : "The picture to show"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Bad Request"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Not Found"
+          },
+          "409" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Conflict"
+          },
+          "422" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Unprocessable Entity"
+          },
+          "500" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Internal Server Error"
+          }
+        },
+        "tags" : [ "screenshot-controller" ]
+      }
+    },
     "/api/screenshots/{id}" : {
       "get" : {
         "operationId" : "picture",
@@ -15636,6 +15741,10 @@
       "CardScreenshotDto" : {
         "type" : "object",
         "properties" : {
+          "format" : {
+            "type" : "string",
+            "$ref" : "#/components/schemas/ScreenshotFormat"
+          },
           "id" : {
             "type" : "string",
             "format" : "uuid"
@@ -15644,7 +15753,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "id", "url" ]
+        "required" : [ "format", "id", "url" ]
       },
       "CatalogOrder" : {
         "type" : "string",
@@ -18901,6 +19010,10 @@
       "ScreenshotDto" : {
         "type" : "object",
         "properties" : {
+          "format" : {
+            "type" : "string",
+            "$ref" : "#/components/schemas/ScreenshotFormat"
+          },
           "id" : {
             "type" : "string",
             "format" : "uuid"
@@ -18909,7 +19022,11 @@
             "type" : "string"
           }
         },
-        "required" : [ "id", "url" ]
+        "required" : [ "format", "id", "url" ]
+      },
+      "ScreenshotFormat" : {
+        "type" : "string",
+        "enum" : [ "png", "jpeg", "gif", "webp", "bmp", "v6c", "v6h", "bkm", "bkc", "bk11", "a7l", "a7m", "a7h", "a7t", "a7w", "a9c", "a9m", "a9h", "a9d", "a9t", "a9w", "a2t", "a2h", "a2x" ]
       },
       "ScreenshotOrderDto" : {
         "type" : "object",

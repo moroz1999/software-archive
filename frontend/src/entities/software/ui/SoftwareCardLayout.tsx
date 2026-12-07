@@ -9,6 +9,7 @@ import {Stack} from '@/shared/ui/stack';
 import {Heading, Text} from '@/shared/ui/typography';
 import {releaseYear} from '../lib/release-year';
 import type {Software} from '../model/software';
+import {screenshotPictures} from '../lib/screenshot-pictures';
 
 export interface SoftwareCardContentProps {
     readonly software: Software;
@@ -47,7 +48,7 @@ export function SoftwareCardLayout({software, href, children, footer}: SoftwareC
             )}
         >
             {software.screenshots.length > 0
-                ? <CardScreenshots urls={software.screenshots.map((screenshot) => screenshot.url)} alt={software.title}/>
+                ? <CardScreenshots pictures={screenshotPictures(software.screenshots)} alt={software.title}/>
                 : <ImagePlaceholder label={t('empty.noScreenshot')}/>}
             <Inset padding="lg">
                 <Stack gap="md">

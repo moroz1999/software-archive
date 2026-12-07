@@ -33,10 +33,10 @@ public enum ScreenshotFormat {
     AGAT9_MONO("a9h", 8192 + 1),
     AGAT9_DOUBLE("a9d", 16384 + 1),
     AGAT9_TEXT32("a9t", 2048),
-    AGAT9_TEXT64("a9w", 2048),
-    APPLE_TEXT("a2t", 1024),
+    AGAT9_TEXT64("a9w", 2048 + 1),
+    APPLE_TEXT("a2t", 1024 + 1),
     APPLE_GRAPHICS("a2h", 8192),
-    APPLE_MIXED("a2x", 8192 + 1024);
+    APPLE_MIXED("a2x", 8192 + 1024 + 1);
 
     private final String code;
     /** The size of a native screenshot of the format; 0 for a picture. */
@@ -57,7 +57,7 @@ public enum ScreenshotFormat {
     }
 
     /** Whether a native screenshot of the format may be of the size: it is always of one. */
-    boolean fitsNative(long size) {
+    public boolean fitsNative(long size) {
         return size == nativeSize;
     }
 

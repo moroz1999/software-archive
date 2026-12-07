@@ -13,7 +13,7 @@ The text page of the Agat-7 in its mode of 64 columns, and whether it is inverte
 
 ## Picture
 
-64 × 32 characters of 7 × 8 points: 448 × 256.
+64 × 32 characters of 7 × 8 points, 448 × 256, between black sides of 32 points: 512 × 256, as the Agat shows them.
 
 ## What it does not hold
 

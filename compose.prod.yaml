@@ -60,6 +60,7 @@ services:
       SPRING_MAIL_PROPERTIES_MAIL_SMTP_STARTTLS_ENABLE: "true"
       SPRING_MAIL_PROPERTIES_MAIL_SMTP_STARTTLS_REQUIRED: "true"
       SCREENSHOTS_STORAGEPATH: /data/upload/images
+      SCREENSHOTS_RENDERPATH: /data/upload/renders
       RELEASEARCHIVES_STORAGEPATH: /data/upload/releases
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
     volumes:
@@ -82,6 +83,8 @@ services:
       - "443:443/udp"
     volumes:
       - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      # The pictures of screenshots and the drawings of native ones, served as they are.
+      - uploads:/uploads:ro
       - caddy-data:/data
       - caddy-config:/config
     networks: [internal]

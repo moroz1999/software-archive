@@ -10,6 +10,7 @@ import com.archive.backend.search.read.SoftwareCatalogFilter;
 import com.archive.backend.search.read.SoftwareCatalogItem;
 import com.archive.backend.search.read.SoftwareCatalogPage;
 import com.archive.backend.search.read.YearCount;
+import com.archive.backend.software.read.SoftwareScreenshot;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -261,10 +262,9 @@ public class TypesenseSoftwareCatalog implements SoftwareCatalog {
                 UUID.fromString(String.valueOf(doc.get("id"))),
                 String.valueOf(doc.get("title")),
                 releaseDate == null ? null : String.valueOf(releaseDate),
-                doc.get("screenshots") instanceof List<?> screenshots
-                        ? screenshots.stream()
-                                .map(id -> UUID.fromString(String.valueOf(id)))
-                                .toList()
+                doc.get("card_screenshots") instanceof List<?> screenshots
+                        ? SoftwareScreenshot.ofKeys(
+                                screenshots.stream().map(String::valueOf).toArray(String[]::new))
                         : List.of(),
                 doc.get("made_by") instanceof List<?> madeBy
                         ? madeBy.stream().map(String::valueOf).toList()

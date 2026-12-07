@@ -147,14 +147,15 @@ class SoftwareControllerTest {
         when(latestHandler.handle(new ListLatestSoftwareQuery(null, PageRequest.of(0, 12))))
                 .thenReturn(new PageImpl<>(
                         List.of(new SoftwareSummary(
-                                ID, "Title", null, List.of(new SoftwareScreenshot(shot)), List.of("Ultimate"))),
+                                ID, "Title", null, List.of(new SoftwareScreenshot(shot, "a9c")), List.of("Ultimate"))),
                         PageRequest.of(0, 12),
                         1));
 
         mvc.perform(get("/api/software/latest").param("size", "12"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.content[0].screenshots[0].id").value(shot.toString()))
-                .andExpect(jsonPath("$.content[0].screenshots[0].url").value("/api/screenshots/" + shot))
+                .andExpect(jsonPath("$.content[0].screenshots[0].url").value("/api/screenshots/a9c/" + shot))
+                .andExpect(jsonPath("$.content[0].screenshots[0].format").value("a9c"))
                 .andExpect(jsonPath("$.content[0].madeBy[0]").value("Ultimate"));
     }
 
@@ -170,7 +171,7 @@ class SoftwareControllerTest {
                         null,
                         null,
                         List.of(),
-                        List.of(new SoftwareScreenshot(shot)),
+                        List.of(new SoftwareScreenshot(shot, "a9c")),
                         ADDED,
                         null,
                         false)));
@@ -178,7 +179,8 @@ class SoftwareControllerTest {
         mvc.perform(get("/api/software/{id}/releases", ID))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].screenshots[0].id").value(shot.toString()))
-                .andExpect(jsonPath("$[0].screenshots[0].url").value("/api/screenshots/" + shot));
+                .andExpect(jsonPath("$[0].screenshots[0].url").value("/api/screenshots/a9c/" + shot))
+                .andExpect(jsonPath("$[0].screenshots[0].format").value("a9c"));
     }
 
     @Test

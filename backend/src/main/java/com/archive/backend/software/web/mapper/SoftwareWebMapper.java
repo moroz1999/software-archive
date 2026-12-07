@@ -97,7 +97,7 @@ public interface SoftwareWebMapper {
     List<SoftwareDetailsDto.SoftwareCreditDto> toCreditDtos(List<SoftwareCredit> credits);
 
     default ScreenshotDto toScreenshot(SoftwareScreenshot screenshot) {
-        return new ScreenshotDto(screenshot.id(), ScreenshotWebMapper.url(screenshot.id()));
+        return ScreenshotWebMapper.toDto(screenshot);
     }
 
     private static @Nullable ReleaseDate toReleaseDate(@Nullable String date) {

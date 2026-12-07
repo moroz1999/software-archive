@@ -27,14 +27,14 @@ describe(SoftwareCardLayout, () => {
 
     it('shows its screenshots in place of the placeholder, the first at once', () => {
         const screenshots = [
-            {id: '00000000-0000-0000-0055-000000000001', url: '/api/screenshots/1'},
-            {id: '00000000-0000-0000-0055-000000000002', url: '/api/screenshots/2'},
-        ];
+            {id: '00000000-0000-0000-0055-000000000001', url: '/api/screenshots/png/1', format: 'png'},
+            {id: '00000000-0000-0000-0055-000000000002', url: '/api/screenshots/png/2', format: 'png'},
+        ] as const;
         render(<MemoryRouter><SoftwareCardLayout footer={null} software={{...ALPHA, screenshots}} href="/software/1"/></MemoryRouter>);
 
         const card = screen.getByRole('article', {name: 'Fixture Software Alpha'});
 
-        expect(within(card).getByRole('img', {name: 'Fixture Software Alpha'})).toHaveAttribute('src', '/api/screenshots/1');
+        expect(within(card).getByRole('img', {name: 'Fixture Software Alpha'})).toHaveAttribute('src', '/api/screenshots/png/1');
         expect(within(card).queryByRole('img', {name: 'No screenshot yet'})).not.toBeInTheDocument();
     });
 

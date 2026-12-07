@@ -23,7 +23,7 @@ public class AddScreenshotsHandler {
     private final ApplicationEventPublisher events;
 
     @Transactional
-    public List<ScreenshotId> handle(AddScreenshotsCommand c) {
+    public List<Screenshot> handle(AddScreenshotsCommand c) {
         Software software = repository.findById(c.softwareId()).orElseThrow(SoftwareNotFoundException::new);
         List<Screenshot> offered = c.images().stream()
                 .map(image ->
@@ -39,6 +39,6 @@ public class AddScreenshotsHandler {
         }
         repository.save(software);
         software.pullEvents().forEach(events::publishEvent);
-        return added.stream().map(Screenshot::id).toList();
+        return added;
     }
 }

@@ -39,6 +39,8 @@ springdoc:
 screenshots:
   # Business data like the database: kept outside the build, backed up with it.
   storage-path: ../upload/images
+  # The drawings of native screenshots: a cache, drawn again from the screenshots whenever it is gone.
+  render-path: ../upload/renders
 
 release-archives:
   # Kept beside the screenshots in upload, in a folder of their own, under internal UUIDs.

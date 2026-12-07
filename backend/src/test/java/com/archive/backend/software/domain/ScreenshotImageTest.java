@@ -1,6 +1,7 @@
 package com.archive.backend.software.domain;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatNoException;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.archive.backend.shared.domain.error.RuleViolationException;
@@ -83,15 +84,18 @@ class ScreenshotImageTest {
         {"a9h", 8193, ScreenshotFormat.AGAT9_MONO},
         {"a9d", 16385, ScreenshotFormat.AGAT9_DOUBLE},
         {"a9t", 2048, ScreenshotFormat.AGAT9_TEXT32},
-        {"a9w", 2048, ScreenshotFormat.AGAT9_TEXT64},
-        {"a2t", 1024, ScreenshotFormat.APPLE_TEXT},
+        {"a9w", 2049, ScreenshotFormat.AGAT9_TEXT64},
+        {"a2t", 1025, ScreenshotFormat.APPLE_TEXT},
         {"a2h", 8192, ScreenshotFormat.APPLE_GRAPHICS},
-        {"a2x", 9216, ScreenshotFormat.APPLE_MIXED},
+        {"a2x", 9217, ScreenshotFormat.APPLE_MIXED},
     };
 
     @Test
     void tellsANativeScreenshotByTheExtensionOfItsFile() {
         for (Object[] format : NATIVE) {
+            assertThatNoException()
+                    .as("shot.%s of %d bytes", format[0], format[1])
+                    .isThrownBy(() -> ScreenshotImages.image(new byte[(int) format[1]], "shot." + format[0]));
             assertThat(ScreenshotImages.image(new byte[(int) format[1]], "shot." + format[0])
                             .format())
                     .as("shot.%s", format[0])

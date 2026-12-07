@@ -115,28 +115,32 @@ class JdbcSoftwareReadRepositoryIT {
         assertThat(page.getTotalElements()).isEqualTo(1);
     }
 
+    /** A screenshot whose format is told apart by its number: the odd ones native screenshots of the Vector. */
     private static SoftwareScreenshot shot(int n) {
-        return new SoftwareScreenshot(UUID.fromString("00000000-0000-0000-0055-%012d".formatted(n)));
+        return new SoftwareScreenshot(
+                UUID.fromString("00000000-0000-0000-0055-%012d".formatted(n)), n % 2 == 1 ? "v6c" : "png");
     }
 
     /** Stores the screenshots of the software, in the order given. */
     private void softwareShots(UUID software, SoftwareScreenshot... shots) {
         for (int i = 0; i < shots.length; i++) {
             jdbc.update(
-                    "INSERT INTO software_screenshot (software_id, position, id, format, file_name, size) VALUES (?, ?, ?, 'png', 'shot.png', 1)",
+                    "INSERT INTO software_screenshot (software_id, position, id, format, file_name, size) VALUES (?, ?, ?, ?, 'shot', 1)",
                     software,
                     i,
-                    shots[i].id());
+                    shots[i].id(),
+                    shots[i].format());
         }
     }
 
     private void releaseShots(UUID release, SoftwareScreenshot... shots) {
         for (int i = 0; i < shots.length; i++) {
             jdbc.update(
-                    "INSERT INTO software_release_screenshot (release_id, position, id, format, file_name, size) VALUES (?, ?, ?, 'png', 'shot.png', 1)",
+                    "INSERT INTO software_release_screenshot (release_id, position, id, format, file_name, size) VALUES (?, ?, ?, ?, 'shot', 1)",
                     release,
                     i,
-                    shots[i].id());
+                    shots[i].id(),
+                    shots[i].format());
         }
     }
 
@@ -256,10 +260,11 @@ class JdbcSoftwareReadRepositoryIT {
         for (int i = 0; i < pictures.length; i++) {
             jdbc.update(
                     "INSERT INTO software_screenshot (software_id, position, id, format, file_name, size, gallery)"
-                            + " VALUES (?, ?, ?, 'png', 'map.png', 1, ?)",
+                            + " VALUES (?, ?, ?, ?, 'map', 1, ?)",
                     software,
                     from + i,
                     pictures[i].id(),
+                    pictures[i].format(),
                     gallery);
         }
     }

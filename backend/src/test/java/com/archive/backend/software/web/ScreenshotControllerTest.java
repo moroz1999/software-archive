@@ -25,6 +25,8 @@ import com.archive.backend.software.app.DeleteScreenshotCommand;
 import com.archive.backend.software.app.DeleteScreenshotHandler;
 import com.archive.backend.software.app.GetScreenshotFileHandler;
 import com.archive.backend.software.app.GetScreenshotFileQuery;
+import com.archive.backend.software.app.GetScreenshotPictureHandler;
+import com.archive.backend.software.app.GetScreenshotPictureQuery;
 import com.archive.backend.software.app.ListScreenshotsHandler;
 import com.archive.backend.software.app.ListScreenshotsQuery;
 import com.archive.backend.software.app.ReorderScreenshotsCommand;
@@ -32,6 +34,8 @@ import com.archive.backend.software.app.ReorderScreenshotsHandler;
 import com.archive.backend.software.domain.Gallery;
 import com.archive.backend.software.domain.ReleaseId;
 import com.archive.backend.software.domain.ReleaseNotFoundException;
+import com.archive.backend.software.domain.Screenshot;
+import com.archive.backend.software.domain.ScreenshotFileName;
 import com.archive.backend.software.domain.ScreenshotFormat;
 import com.archive.backend.software.domain.ScreenshotId;
 import com.archive.backend.software.domain.ScreenshotImage;
@@ -93,6 +97,13 @@ class ScreenshotControllerTest {
     @MockitoBean
     private GetScreenshotFileHandler fileHandler;
 
+    @MockitoBean
+    private GetScreenshotPictureHandler pictureHandler;
+
+    private static Screenshot added(UUID id, ScreenshotFormat format) {
+        return new Screenshot(new ScreenshotId(id), format, new ScreenshotFileName("shot"), 1);
+    }
+
     private static MockMultipartFile file(byte[] bytes) {
         return file("shot.png", bytes);
     }
@@ -104,23 +115,26 @@ class ScreenshotControllerTest {
     @Test
     void listsTheScreenshotsOfSoftwareWithTheAddressesOfTheirPictures() throws Exception {
         when(listHandler.handle(new ListScreenshotsQuery(new SoftwareId(ELITE), null)))
-                .thenReturn(List.of(new SoftwareScreenshot(TITLE), new SoftwareScreenshot(GAME)));
+                .thenReturn(List.of(new SoftwareScreenshot(TITLE, "png"), new SoftwareScreenshot(GAME, "v6c")));
 
         mvc.perform(get(OF_SOFTWARE, ELITE))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].id").value(TITLE.toString()))
-                .andExpect(jsonPath("$[0].url").value("/api/screenshots/" + TITLE))
-                .andExpect(jsonPath("$[1].id").value(GAME.toString()));
+                .andExpect(jsonPath("$[0].url").value("/api/screenshots/png/" + TITLE))
+                .andExpect(jsonPath("$[0].format").value("png"))
+                .andExpect(jsonPath("$[1].id").value(GAME.toString()))
+                .andExpect(jsonPath("$[1].url").value("/api/screenshots/v6c/" + GAME))
+                .andExpect(jsonPath("$[1].format").value("v6c"));
     }
 
     @Test
     void listsTheScreenshotsOfARelease() throws Exception {
         when(listHandler.handle(new ListScreenshotsQuery(new SoftwareId(ELITE), new ReleaseId(AY_MOD))))
-                .thenReturn(List.of(new SoftwareScreenshot(GAME)));
+                .thenReturn(List.of(new SoftwareScreenshot(GAME, "v6c")));
 
         mvc.perform(get(OF_RELEASE, ELITE, AY_MOD))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$[0].url").value("/api/screenshots/" + GAME));
+                .andExpect(jsonPath("$[0].url").value("/api/screenshots/v6c/" + GAME));
     }
 
     @Test
@@ -141,15 +155,17 @@ class ScreenshotControllerTest {
     @Test
     void uploadsScreenshotsAndAnswersWithThem() throws Exception {
         when(addHandler.handle(any(AddScreenshotsCommand.class)))
-                .thenReturn(List.of(new ScreenshotId(TITLE), new ScreenshotId(GAME)));
+                .thenReturn(List.of(added(TITLE, ScreenshotFormat.PNG), added(GAME, ScreenshotFormat.GIF)));
 
         mvc.perform(multipart(OF_SOFTWARE, ELITE)
                         .file(file("title.png", ScreenshotImages.png()))
                         .file(file("game.gif", ScreenshotImages.gif())))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$[0].id").value(TITLE.toString()))
-                .andExpect(jsonPath("$[0].url").value("/api/screenshots/" + TITLE))
-                .andExpect(jsonPath("$[1].id").value(GAME.toString()));
+                .andExpect(jsonPath("$[0].url").value("/api/screenshots/png/" + TITLE))
+                .andExpect(jsonPath("$[1].id").value(GAME.toString()))
+                .andExpect(jsonPath("$[1].url").value("/api/screenshots/gif/" + GAME))
+                .andExpect(jsonPath("$[1].format").value("gif"));
 
         ArgumentCaptor<AddScreenshotsCommand> sent = ArgumentCaptor.forClass(AddScreenshotsCommand.class);
         verify(addHandler).handle(sent.capture());
@@ -172,7 +188,8 @@ class ScreenshotControllerTest {
 
     @Test
     void uploadsScreenshotsOfARelease() throws Exception {
-        when(addHandler.handle(any(AddScreenshotsCommand.class))).thenReturn(List.of(new ScreenshotId(TITLE)));
+        when(addHandler.handle(any(AddScreenshotsCommand.class)))
+                .thenReturn(List.of(added(TITLE, ScreenshotFormat.PNG)));
 
         mvc.perform(multipart(OF_RELEASE, ELITE, AY_MOD).file(file(ScreenshotImages.jpeg())))
                 .andExpect(status().isCreated());
@@ -186,17 +203,18 @@ class ScreenshotControllerTest {
     @ValueSource(strings = {"maps", "covers", "adverts"})
     void listsThePicturesOfAGalleryOfTheSoftware(String gallery) throws Exception {
         when(listHandler.handle(new ListScreenshotsQuery(new SoftwareId(ELITE), null, Gallery.fromCode(gallery))))
-                .thenReturn(List.of(new SoftwareScreenshot(TITLE)));
+                .thenReturn(List.of(new SoftwareScreenshot(TITLE, "png")));
 
         mvc.perform(get("/api/software/{softwareId}/" + gallery, ELITE))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$[0].url").value("/api/screenshots/" + TITLE));
+                .andExpect(jsonPath("$[0].url").value("/api/screenshots/png/" + TITLE));
     }
 
     @ParameterizedTest
     @ValueSource(strings = {"maps", "covers", "adverts"})
     void uploadsPicturesToAGalleryOfTheSoftware(String gallery) throws Exception {
-        when(addHandler.handle(any(AddScreenshotsCommand.class))).thenReturn(List.of(new ScreenshotId(TITLE)));
+        when(addHandler.handle(any(AddScreenshotsCommand.class)))
+                .thenReturn(List.of(added(TITLE, ScreenshotFormat.PNG)));
 
         mvc.perform(multipart("/api/software/{softwareId}/" + gallery, ELITE).file(file(ScreenshotImages.png())))
                 .andExpect(status().isCreated())
@@ -328,6 +346,42 @@ class ScreenshotControllerTest {
                 .andExpect(header().string("Content-Type", "image/gif"))
                 .andExpect(header().string("Cache-Control", "max-age=31536000, public, immutable"))
                 .andExpect(content().bytes(ScreenshotImages.gif()));
+    }
+
+    @Test
+    void servesAPictureByTheFormatOfItsAddressForAYear(@TempDir Path dir) throws Exception {
+        Path picture = Files.write(dir.resolve("picture"), ScreenshotImages.png());
+        when(pictureHandler.handle(new GetScreenshotPictureQuery(ScreenshotFormat.PNG, new ScreenshotId(TITLE))))
+                .thenReturn(new ScreenshotFile(picture, "image/png"));
+
+        mvc.perform(get("/api/screenshots/{format}/{id}", "png", TITLE))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Content-Type", "image/png"))
+                .andExpect(header().string("Cache-Control", "max-age=31536000, public, immutable"))
+                .andExpect(content().bytes(ScreenshotImages.png()));
+    }
+
+    /** A drawing may be drawn better tomorrow: a browser asks for it again after a day. */
+    @Test
+    void servesANativeScreenshotDrawnForADay(@TempDir Path dir) throws Exception {
+        Path drawn = Files.write(dir.resolve("drawn.webp"), ScreenshotImages.webp());
+        when(pictureHandler.handle(new GetScreenshotPictureQuery(ScreenshotFormat.VECTOR_256, new ScreenshotId(GAME))))
+                .thenReturn(new ScreenshotFile(drawn, "image/webp"));
+
+        mvc.perform(get("/api/screenshots/{format}/{id}", "v6c", GAME))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Content-Type", "image/webp"))
+                .andExpect(header().string("Cache-Control", "max-age=86400, public"))
+                .andExpect(content().bytes(ScreenshotImages.webp()));
+    }
+
+    @Test
+    void answersNotFoundForAPictureToShowThatIsNotThere() throws Exception {
+        when(pictureHandler.handle(any(GetScreenshotPictureQuery.class))).thenThrow(new ScreenshotNotFoundException());
+
+        mvc.perform(get("/api/screenshots/{format}/{id}", "png", TITLE))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.code").value("screenshot.not-found"));
     }
 
     @Test

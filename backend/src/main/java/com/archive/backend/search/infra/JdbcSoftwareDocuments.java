@@ -2,11 +2,13 @@ package com.archive.backend.search.infra;
 
 import static com.archive.backend.search.infra.SqlArrays.list;
 
+import com.archive.backend.search.domain.CardScreenshot;
 import com.archive.backend.search.domain.SoftwareDocument;
 import com.archive.backend.search.domain.SoftwareDocuments;
 import com.archive.backend.software.read.CardMadeBySql;
 import com.archive.backend.software.read.CardScreenshotsSql;
 import com.archive.backend.software.read.ReleaseDateSql;
+import com.archive.backend.software.read.SoftwareScreenshot;
 import com.archive.backend.vote.read.CardRatingSql;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -119,7 +121,9 @@ public class JdbcSoftwareDocuments implements SoftwareDocuments {
                 rs.getObject("year", Integer.class),
                 list(rs.getArray("categories"), UUID.class),
                 list(rs.getArray("countries"), UUID.class),
-                list(rs.getArray("screenshots"), UUID.class),
+                SoftwareScreenshot.ofKeys((String[]) rs.getArray("screenshots").getArray()).stream()
+                        .map(shot -> new CardScreenshot(shot.id(), shot.format()))
+                        .toList(),
                 list(rs.getArray("made_by"), String.class),
                 list(rs.getArray("cities"), UUID.class),
                 byGroup(list(rs.getArray("hardware"), String.class)),

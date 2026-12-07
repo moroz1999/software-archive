@@ -31,6 +31,7 @@ import com.archive.backend.shared.config.SecurityConfig;
 import com.archive.backend.shared.config.WebConfig;
 import com.archive.backend.shared.domain.Language;
 import com.archive.backend.shared.web.ApiExceptionHandler;
+import com.archive.backend.software.read.SoftwareScreenshot;
 import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
@@ -68,7 +69,10 @@ class SoftwareCatalogControllerTest {
                         new SoftwareCatalogPage(
                                 new PageImpl<>(
                                         List.of(new SoftwareCatalogItem(
-                                                ELITE, "Elite", "1987-05-01", List.of(TITLE_SCREEN))),
+                                                ELITE,
+                                                "Elite",
+                                                "1987-05-01",
+                                                List.of(new SoftwareScreenshot(TITLE_SCREEN, "bkm")))),
                                         PageRequest.of(0, 20),
                                         41),
                                 new SoftwareCatalogFacets(
@@ -92,7 +96,8 @@ class SoftwareCatalogControllerTest {
         mvc.perform(get("/api/software"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.content[0].screenshots[0].id").value(TITLE_SCREEN.toString()))
-                .andExpect(jsonPath("$.content[0].screenshots[0].url").value("/api/screenshots/" + TITLE_SCREEN));
+                .andExpect(jsonPath("$.content[0].screenshots[0].url").value("/api/screenshots/bkm/" + TITLE_SCREEN))
+                .andExpect(jsonPath("$.content[0].screenshots[0].format").value("bkm"));
     }
 
     @Test

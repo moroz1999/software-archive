@@ -355,7 +355,8 @@ VALUES ('00000000-0000-0000-0001-000000000001', '623ec340-9a17-5999-9331-9a52e9f
 -- Screenshots, here because deleting the releases above deletes theirs. Their pictures are in db/fixtures/screenshots,
 -- named by the ids, and are copied to the file storage on startup with the fixtures profile.
 -- Ids: 00000000-0000-0000-000a-{n}. Elite has screenshots of its own and its AY mod one more; Tetris (BK) has none of
--- its own, only its 11M release has, so its card shows those; every other software has none.
+-- its own, only its 11M release has, so its card shows those, the last a native screenshot; every other software has
+-- none.
 
 DELETE FROM software_screenshot WHERE software_id = '00000000-0000-0000-0001-000000000001';
 DELETE FROM software_release_screenshot
@@ -377,4 +378,6 @@ WHERE id = '00000000-0000-0000-0001-000000000001';
 INSERT INTO software_release_screenshot (release_id, position, id, format, file_name, size)
 VALUES ('00000000-0000-0000-0007-000000000002', 0, '00000000-0000-0000-000a-000000000004', 'png', 'elite-ay.png', 689),
        ('00000000-0000-0000-0007-000000000004', 0, '00000000-0000-0000-000a-000000000005', 'png', 'tetris-11m-1.png', 796),
-       ('00000000-0000-0000-0007-000000000004', 1, '00000000-0000-0000-000a-000000000006', 'png', 'tetris-11m-2.png', 583);
+       ('00000000-0000-0000-0007-000000000004', 1, '00000000-0000-0000-000a-000000000006', 'png', 'tetris-11m-2.png', 583),
+       -- A native screenshot of the BK-0011M in colour, drawn by the archive (docs/formats/bk11.md).
+       ('00000000-0000-0000-0007-000000000004', 2, '00000000-0000-0000-000a-000000000009', 'bk11', 'TETRIS.bk11', 16387);

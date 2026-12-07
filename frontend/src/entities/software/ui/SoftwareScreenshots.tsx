@@ -8,6 +8,7 @@ import {galleryKey} from '../lib/gallery-texts';
 import type {Gallery} from '../model/screenshot';
 import {useScreenshots} from '../model/screenshots-context';
 import {SoftwareScreenshotsSkeleton} from './SoftwareScreenshotsSkeleton';
+import {screenshotPictures} from '../lib/screenshot-pictures';
 
 export interface SoftwareScreenshotsProps {
     /** What the screenshots are of, naming their viewer. */
@@ -41,7 +42,7 @@ export function SoftwareScreenshots({title, viewportRef, controls, note, gallery
     return (
         <Stack as="section" gap="md" ariaLabel={t(galleryKey(gallery, 'heading'))}>
             <Heading level={2} variant="title">{t(galleryKey(gallery, 'heading'))}</Heading>
-            <ScreenshotGallery urls={query.data.map((screenshot) => screenshot.url)} title={title} controls={controls} pictureLabel={(n, count) => t(galleryKey(gallery, 'nOfCount'), {n, count})}/>
+            <ScreenshotGallery pictures={screenshotPictures(query.data)} title={title} controls={controls} pictureLabel={(n, count) => t(galleryKey(gallery, 'nOfCount'), {n, count})}/>
             {note}
         </Stack>
     );

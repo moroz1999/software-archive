@@ -219,9 +219,7 @@ public class JdbcEventReadRepository implements EventReadRepository {
                 rs.getObject("id", UUID.class),
                 rs.getString("title"),
                 rs.getString("release_date"),
-                Arrays.stream((UUID[]) rs.getArray("screenshots").getArray())
-                        .map(SoftwareScreenshot::new)
-                        .toList(),
+                SoftwareScreenshot.ofKeys((String[]) rs.getArray("screenshots").getArray()),
                 Arrays.asList((String[]) rs.getArray("made_by").getArray()),
                 rs.getDouble("rating"),
                 rs.getInt("votes_amount"));

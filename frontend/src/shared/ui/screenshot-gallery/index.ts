@@ -1,2 +1,2 @@
-export {ScreenshotGallery, type ScreenshotGalleryProps} from './ScreenshotGallery';
+export {ScreenshotGallery, type ScreenshotGalleryProps, type Picture} from './ScreenshotGallery';
 export {ScreenshotGallerySkeleton} from './ScreenshotGallerySkeleton';

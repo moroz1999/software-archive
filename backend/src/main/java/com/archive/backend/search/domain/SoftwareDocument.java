@@ -22,7 +22,7 @@ public record SoftwareDocument(
         @Nullable Integer year,
         List<UUID> categories,
         List<UUID> countries,
-        List<UUID> screenshots,
+        List<CardScreenshot> screenshots,
         List<String> madeBy,
         List<UUID> cities,
         Map<String, List<String>> hardware,
@@ -39,7 +39,7 @@ public record SoftwareDocument(
             @Nullable Integer year,
             List<UUID> categories,
             List<UUID> countries,
-            List<UUID> screenshots,
+            List<CardScreenshot> screenshots,
             List<String> madeBy,
             List<UUID> cities,
             Map<String, List<String>> hardware) {
@@ -69,7 +69,7 @@ public record SoftwareDocument(
             @Nullable Integer year,
             List<UUID> categories,
             List<UUID> countries,
-            List<UUID> screenshots,
+            List<CardScreenshot> screenshots,
             List<String> madeBy) {
         this(
                 id,
@@ -107,7 +107,7 @@ public record SoftwareDocument(
             @Nullable Integer year,
             List<UUID> categories,
             List<UUID> countries,
-            List<UUID> screenshots) {
+            List<CardScreenshot> screenshots) {
         this(id, title, releaseDate, alternativeTitles, platform, year, categories, countries, screenshots, List.of());
     }
 

@@ -6,11 +6,14 @@ import com.archive.backend.IntegrationTest;
 import com.archive.backend.software.domain.ScreenshotId;
 import com.archive.backend.software.domain.ScreenshotImages;
 import com.archive.backend.software.read.ScreenshotFile;
+import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
+import javax.imageio.ImageIO;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -33,6 +36,9 @@ class FileSystemScreenshotFilesIT {
 
     @Autowired
     private JdbcTemplate jdbc;
+
+    @Autowired
+    private ScreenshotStorageProperties storage;
 
     @Autowired
     private PlatformTransactionManager transactions;
@@ -105,6 +111,52 @@ class FileSystemScreenshotFilesIT {
 
         assertThat(files.find(screenshot.value()))
                 .hasValueSatisfying(file -> assertThat(file.mediaType()).isEqualTo("image/webp"));
+    }
+
+    /** A file put in the folder as a stored screenshot would be, with no row of it in the database. */
+    private void dumped(ScreenshotId id, byte[] bytes) throws IOException {
+        Files.createDirectories(storage.folder());
+        Files.write(storage.folder().resolve(id.value().toString()), bytes);
+    }
+
+    @Test
+    void findsAPictureToShowByTheFormatOfItsAddressWithoutAskingTheDatabase() throws IOException {
+        dumped(screenshot, ScreenshotImages.png());
+
+        Optional<ScreenshotFile> found = files.picture("png", screenshot.value());
+
+        assertThat(found).isPresent();
+        ScreenshotFile file = found.orElseThrow();
+
+        assertThat(file.mediaType()).isEqualTo("image/png");
+        assertThat(Files.readAllBytes(file.path())).isEqualTo(ScreenshotImages.png());
+    }
+
+    @Test
+    void drawsANativeScreenshotOnceAsALosslessWebpAndServesTheDrawingAfterwards() throws IOException {
+        dumped(screenshot, ScreenshotImages.vectorScreen());
+
+        Optional<ScreenshotFile> found = files.picture("v6c", screenshot.value());
+
+        assertThat(found).isPresent();
+        ScreenshotFile drawn = found.orElseThrow();
+        assertThat(drawn.mediaType()).isEqualTo("image/webp");
+        BufferedImage picture = ImageIO.read(drawn.path().toFile());
+        assertThat(picture).isNotNull();
+        assertThat(picture.getWidth()).isEqualTo(312);
+        assertThat(picture.getHeight()).isEqualTo(288);
+
+        Files.delete(storage.folder().resolve(screenshot.value().toString()));
+        assertThat(files.picture("v6c", screenshot.value())).hasValue(drawn);
+    }
+
+    @Test
+    void findsNoPictureToShowOfAMissingFileOrOfADumpOfAnotherSize() throws IOException {
+        assertThat(files.picture("png", screenshot.value())).isEmpty();
+
+        dumped(screenshot, new byte[100]);
+
+        assertThat(files.picture("v6c", screenshot.value())).isEmpty();
     }
 
     @Test

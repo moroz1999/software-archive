@@ -16,6 +16,12 @@
     transition: opacity var(--card-screenshots-fade-duration) ease-in-out;
 }
 
+/* A screen of a machine fills the frame, stretched to the 4:3 of its monitor, its points kept sharp. */
+.screen {
+    object-fit: fill;
+    image-rendering: pixelated;
+}
+
 /* The shown picture fades in over the one before, also when it is put in the frame only now. */
 .shown {
     opacity: 1;

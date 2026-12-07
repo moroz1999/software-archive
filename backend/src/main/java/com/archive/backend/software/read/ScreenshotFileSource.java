@@ -7,4 +7,10 @@ import java.util.UUID;
 public interface ScreenshotFileSource {
 
     Optional<ScreenshotFile> find(UUID screenshotId);
+
+    /**
+     * The picture to show of the screenshot stored under the id in the format of the code, told by its address alone:
+     * a picture as stored, a native screenshot drawn; empty when there is no such file.
+     */
+    Optional<ScreenshotFile> picture(String format, UUID screenshotId);
 }

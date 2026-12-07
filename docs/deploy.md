@@ -8,7 +8,7 @@ On the first start the backend applies the migrations to the empty database — 
 
 ## Data
 
-Named volumes keep what must survive a rebuild of the containers: the database, the search index, the uploads (screenshots and release archives, business data like the database: back them up together) and Caddy's certificates. `down` keeps them; only `down -v` deletes them. The search index can always be built anew from the database ([features/search.md](features/search.md#initial-load-and-rebuild)).
+Named volumes keep what must survive a rebuild of the containers: the database, the search index, the uploads (screenshots and release archives, business data like the database: back them up together; beside them the drawings of native screenshots, a cache that needs no backup) and Caddy's certificates. Caddy mounts the uploads read-only and serves the pictures of screenshots from them itself ([features/screenshots.md](features/screenshots.md#serving)). `down` keeps them; only `down -v` deletes them. The search index can always be built anew from the database ([features/search.md](features/search.md#initial-load-and-rebuild)).
 
 ## Mail
 

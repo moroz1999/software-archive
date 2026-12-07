@@ -11,6 +11,7 @@ import com.archive.backend.software.domain.ScreenshotId;
 import com.archive.backend.software.domain.SoftwareId;
 import com.archive.backend.software.read.ReleaseDetails;
 import com.archive.backend.software.read.ScreenshotFile;
+import com.archive.backend.software.read.ScreenshotFileSource;
 import com.archive.backend.software.read.SoftwareDetails;
 import com.archive.backend.software.read.SoftwarePlatform;
 import com.archive.backend.software.read.SoftwareScreenshot;
@@ -26,11 +27,11 @@ class ScreenshotQueriesTest {
     private static final UUID ELITE = UUID.fromString("00000000-0000-0000-0000-000000000001");
     private static final UUID AY_MOD = UUID.fromString("00000000-0000-0000-0000-000000000012");
     private static final SoftwareScreenshot TITLE =
-            new SoftwareScreenshot(UUID.fromString("00000000-0000-0000-0055-000000000001"));
+            new SoftwareScreenshot(UUID.fromString("00000000-0000-0000-0055-000000000001"), "png");
     private static final SoftwareScreenshot GAME =
-            new SoftwareScreenshot(UUID.fromString("00000000-0000-0000-0055-000000000002"));
+            new SoftwareScreenshot(UUID.fromString("00000000-0000-0000-0055-000000000002"), "png");
     private static final SoftwareScreenshot AY =
-            new SoftwareScreenshot(UUID.fromString("00000000-0000-0000-0055-000000000003"));
+            new SoftwareScreenshot(UUID.fromString("00000000-0000-0000-0055-000000000003"), "png");
 
     private final InMemorySoftwareReadRepository reads = new InMemorySoftwareReadRepository();
     private final ListScreenshotsHandler list = new ListScreenshotsHandler(reads);
@@ -79,8 +80,17 @@ class ScreenshotQueriesTest {
     @Test
     void givesTheStoredPictureOfAScreenshot() {
         ScreenshotFile file = new ScreenshotFile(Path.of("/screenshots/1"), "image/png");
-        GetScreenshotFileHandler get = new GetScreenshotFileHandler(
-                id -> Optional.ofNullable(Map.of(TITLE.id(), file).get(id)));
+        GetScreenshotFileHandler get = new GetScreenshotFileHandler(new ScreenshotFileSource() {
+            @Override
+            public Optional<ScreenshotFile> find(UUID id) {
+                return Optional.ofNullable(Map.of(TITLE.id(), file).get(id));
+            }
+
+            @Override
+            public Optional<ScreenshotFile> picture(String format, UUID id) {
+                return Optional.empty();
+            }
+        });
 
         assertThat(get.handle(new GetScreenshotFileQuery(new ScreenshotId(TITLE.id()))))
                 .isEqualTo(file);

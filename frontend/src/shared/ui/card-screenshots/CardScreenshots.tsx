@@ -1,10 +1,11 @@
 import {useState} from 'react';
 import {classNames} from '@/shared/lib/class-names';
+import type {Picture} from '../screenshot-gallery';
 import styles from './CardScreenshots.module.css';
 
 export interface CardScreenshotsProps {
-    /** The addresses of the pictures, in their order; at least one. */
-    readonly urls: readonly string[];
+    /** The pictures, in their order; at least one. */
+    readonly pictures: readonly Picture[];
     /** What the pictures show, for assistive technology. */
     readonly alt: string;
 }
@@ -13,7 +14,9 @@ export interface CardScreenshotsProps {
  * The screenshots of a card in a 4:3 frame: the first is shown, and pointing across the frame goes through the others,
  * each owning an equal strip of its width; leaving the frame shows the first again.
  */
-export function CardScreenshots({urls, alt}: CardScreenshotsProps) {
+export function CardScreenshots({pictures: shownPictures, alt}: CardScreenshotsProps) {
+    const urls = shownPictures.map((picture) => picture.url);
+    const screens = shownPictures.map((picture) => picture.aspectRatio !== undefined);
     // The pointer is over a picture of these pictures; other pictures start from the first again.
     const pictures = urls.join('\n');
     const [pointed, setPointed] = useState<{readonly pictures: string; readonly index: number} | null>(null);
@@ -33,7 +36,7 @@ export function CardScreenshots({urls, alt}: CardScreenshotsProps) {
                     // Only the shown picture speaks: the others are the same thing a pointer away.
                     alt={index === shown ? alt : ''}
                     loading="lazy"
-                    className={classNames(styles.picture, index === shown && styles.shown)}
+                    className={classNames(styles.picture, index === shown && styles.shown, screens[index] === true && styles.screen)}
                 />
             ))}
             {urls.length > 1 && (

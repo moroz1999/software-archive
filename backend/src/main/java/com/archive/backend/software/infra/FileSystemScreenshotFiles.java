@@ -28,12 +28,18 @@ import org.springframework.transaction.support.TransactionSynchronizationManager
 @Repository
 public class FileSystemScreenshotFiles implements ScreenshotPictureRepository, ScreenshotFileSource {
 
+    /** The type of the drawing of a native screenshot. */
+    private static final String DRAWING = "image/webp";
+
     private final Path root;
     private final JdbcClient jdbc;
+    private final ScreenshotRenders renders;
 
-    public FileSystemScreenshotFiles(ScreenshotStorageProperties properties, JdbcClient jdbc) {
+    public FileSystemScreenshotFiles(
+            ScreenshotStorageProperties properties, JdbcClient jdbc, ScreenshotRenders renders) {
         this.root = properties.folder();
         this.jdbc = jdbc;
+        this.renders = renders;
     }
 
     @Override
@@ -92,6 +98,35 @@ public class FileSystemScreenshotFiles implements ScreenshotPictureRepository, S
                 .optional()
                 .map(format -> new ScreenshotFile(file(screenshotId), mediaType(ScreenshotFormat.fromCode(format))))
                 .filter(found -> Files.isRegularFile(found.path()));
+    }
+
+    /**
+     * Told by the format of the address alone: the database is not asked. A native screenshot is drawn once and served
+     * as its drawing from then on; a file of another size than its format has is none of it.
+     */
+    @Override
+    public Optional<ScreenshotFile> picture(String format, UUID screenshotId) {
+        ScreenshotFormat shown = ScreenshotFormat.fromCode(format);
+        if (!shown.isNative()) {
+            Path file = file(screenshotId);
+            return Files.isRegularFile(file)
+                    ? Optional.of(new ScreenshotFile(file, mediaType(shown)))
+                    : Optional.empty();
+        }
+        Path drawing = renders.of(format, screenshotId);
+        if (Files.isRegularFile(drawing)) {
+            return Optional.of(new ScreenshotFile(drawing, DRAWING));
+        }
+        Path dump = file(screenshotId);
+        try {
+            if (!Files.isRegularFile(dump) || !shown.fitsNative(Files.size(dump))) {
+                return Optional.empty();
+            }
+            return Optional.of(
+                    new ScreenshotFile(renders.drawing(shown, screenshotId, Files.readAllBytes(dump)), DRAWING));
+        } catch (IOException e) {
+            throw new UncheckedIOException("Could not read native screenshot " + screenshotId, e);
+        }
     }
 
     private Path file(UUID screenshotId) {

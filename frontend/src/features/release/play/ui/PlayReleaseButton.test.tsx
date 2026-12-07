@@ -440,7 +440,7 @@ describe(PlayReleaseButton, () => {
 
     describe('taking native screenshots', () => {
         const SCREEN = new Uint8Array([1, 2, 3, 4]);
-        const SAVED = {id: '00000000-0000-0000-0055-000000000001', url: '/api/screenshots/00000000-0000-0000-0055-000000000001'} satisfies components['schemas']['ScreenshotDto'];
+        const SAVED = {id: '00000000-0000-0000-0055-000000000001', url: '/api/screenshots/v6c/00000000-0000-0000-0055-000000000001', format: 'v6c'} satisfies components['schemas']['ScreenshotDto'];
         const OF_SOFTWARE = `/api/software/${SOFTWARE}/screenshots`;
         const OF_RELEASE = `/api/software/${SOFTWARE}/releases/${RELEASE}/screenshots`;
 

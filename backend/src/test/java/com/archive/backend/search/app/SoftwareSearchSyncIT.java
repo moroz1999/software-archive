@@ -64,6 +64,7 @@ import com.archive.backend.software.domain.ReleaseContent;
 import com.archive.backend.software.domain.ReleaseDate;
 import com.archive.backend.software.domain.ReleaseId;
 import com.archive.backend.software.domain.ReleaseType;
+import com.archive.backend.software.domain.Screenshot;
 import com.archive.backend.software.domain.ScreenshotId;
 import com.archive.backend.software.domain.ScreenshotImage;
 import com.archive.backend.software.domain.ScreenshotImages;
@@ -280,11 +281,14 @@ class SoftwareSearchSyncIT {
         for (int i = 0; i < count; i++) {
             images.add(ScreenshotImages.image(ScreenshotImages.png()));
         }
-        return addScreenshots.handle(new AddScreenshotsCommand(ADMIN, software, release, images));
+        return addScreenshots.handle(new AddScreenshotsCommand(ADMIN, software, release, images)).stream()
+                .map(Screenshot::id)
+                .toList();
     }
 
+    /** The keys the card keeps of PNG screenshots: their format and id. */
     private static List<String> strings(List<ScreenshotId> ids) {
-        return ids.stream().map(id -> id.value().toString()).toList();
+        return ids.stream().map(id -> "png/" + id.value()).toList();
     }
 
     @Test
@@ -294,15 +298,15 @@ class SoftwareSearchSyncIT {
                 ADMIN, elite, new ReleaseContent(null, null, ReleaseType.MOD, null, null), Set.of()));
         List<ScreenshotId> ofRelease = screenshots(elite, ayMod, 2);
         worker.handle();
-        assertThat(listIn(document(elite), "screenshots")).containsExactlyElementsOf(strings(ofRelease));
+        assertThat(listIn(document(elite), "card_screenshots")).containsExactlyElementsOf(strings(ofRelease));
 
         List<ScreenshotId> own = screenshots(elite, null, 1);
         worker.handle();
-        assertThat(listIn(document(elite), "screenshots")).containsExactlyElementsOf(strings(own));
+        assertThat(listIn(document(elite), "card_screenshots")).containsExactlyElementsOf(strings(own));
 
         deleteScreenshot.handle(new DeleteScreenshotCommand(ADMIN, elite, null, own.get(0)));
         worker.handle();
-        assertThat(listIn(document(elite), "screenshots")).containsExactlyElementsOf(strings(ofRelease));
+        assertThat(listIn(document(elite), "card_screenshots")).containsExactlyElementsOf(strings(ofRelease));
     }
 
     @Test
@@ -320,11 +324,12 @@ class SoftwareSearchSyncIT {
 
         List<ScreenshotId> ofElite = screenshots(elite, null, 3);
         worker.handle();
-        assertThat(listIn(document(hits), "screenshots")).containsExactlyElementsOf(strings(ofElite.subList(0, 2)));
+        assertThat(listIn(document(hits), "card_screenshots"))
+                .containsExactlyElementsOf(strings(ofElite.subList(0, 2)));
 
         deleteSoftware.handle(new DeleteSoftwareCommand(ADMIN, elite));
         worker.handle();
-        assertThat(listIn(document(hits), "screenshots")).isEmpty();
+        assertThat(listIn(document(hits), "card_screenshots")).isEmpty();
     }
 
     @Test

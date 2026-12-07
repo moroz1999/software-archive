@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.archive.backend.IntegrationTest;
 import com.archive.backend.search.TypesenseProbe;
+import com.archive.backend.search.domain.CardScreenshot;
 import com.archive.backend.search.domain.SearchCollection;
 import com.archive.backend.search.domain.SearchEntityType;
 import com.archive.backend.search.domain.SoftwareDocument;
@@ -15,6 +16,7 @@ import com.archive.backend.search.read.SoftwareCatalogFilter;
 import com.archive.backend.search.read.SoftwareCatalogItem;
 import com.archive.backend.search.read.SoftwareCatalogPage;
 import com.archive.backend.search.read.YearCount;
+import com.archive.backend.software.read.SoftwareScreenshot;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
@@ -61,7 +63,7 @@ class TypesenseSoftwareCatalogIT {
                     1987,
                     List.of(SHOOTERS, ACTION, GAMES),
                     List.of(FINLAND),
-                    List.of(TITLE_SCREEN, IN_GAME),
+                    List.of(new CardScreenshot(TITLE_SCREEN, "png"), new CardScreenshot(IN_GAME, "a9c")),
                     List.of("Ultimate", "Zed")),
             List.of(HELSINKI),
             Map.of("computers", List.of("vector06c"), "sound", List.of("ay8910")));
@@ -202,7 +204,11 @@ class TypesenseSoftwareCatalogIT {
 
         assertThat(page.items().getContent())
                 .containsExactly(new SoftwareCatalogItem(
-                        ELITE.id(), "Elite", "1987-05-01", List.of(TITLE_SCREEN, IN_GAME), List.of("Ultimate", "Zed")));
+                        ELITE.id(),
+                        "Elite",
+                        "1987-05-01",
+                        List.of(new SoftwareScreenshot(TITLE_SCREEN, "png"), new SoftwareScreenshot(IN_GAME, "a9c")),
+                        List.of("Ultimate", "Zed")));
         assertThat(find(new SoftwareCatalogFilter("Demo", "vector", null, null, null))
                         .items()
                         .getContent())

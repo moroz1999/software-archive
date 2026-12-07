@@ -17,7 +17,7 @@ The scroll moves the rows: line `y` of the screen, counted from the top, 0 to 25
 
 ## Points
 
-Every bit of a column is a point. Taking the four bits of a place in the planes as the index `8000` bit 3, `A000` bit 2, `C000` bit 1, `E000` bit 0, the left point of the place has the colour `index & 0x03` (planes `C000`, `E000`), the right one `index & 0x0C` (planes `8000`, `A000`). The border colour is split the same way, the left half `border & 0x03`, the right `border & 0x0C`, in turns along the line.
+Every bit of a column is a point. Taking the four bits of a place in the planes as the index `8000` bit 3, `A000` bit 2, `C000` bit 1, `E000` bit 0, the left point of the place has the colour `index & 0x03` (planes `C000`, `E000`), the right one `index & 0x0C` (planes `8000`, `A000`). The border colour is split the same way, its points taking `border & 0x0C` and `border & 0x03` in turns from the left edge of the picture, as Emu80 draws them.
 
 ## Palette byte
 

@@ -13,10 +13,14 @@ The screenshots of software and of its releases ([domain/software.md](../domain/
 
 ## Native screenshots
 
-A native screenshot ([domain/software.md](../domain/software.md#native-screenshots)) is a format of its own for each video mode of a machine, told by the extension of the file name (`ScreenshotFormat.nativeOf`) and checked by its one size (`ScreenshotFormat.fitsNative`); any other file is still told by its first bytes. A file with a native extension and another size is refused as `screenshot.format-unsupported`. It is served as `application/octet-stream`; the galleries show it as a broken picture until a viewer draws it.
+A native screenshot ([domain/software.md](../domain/software.md#native-screenshots)) is a format of its own for each video mode of a machine, told by the extension of the file name (`ScreenshotFormat.nativeOf`) and checked by its one size (`ScreenshotFormat.fitsNative`); any other file is still told by its first bytes. A file with a native extension and another size is refused as `screenshot.format-unsupported`. As uploaded it is served as `application/octet-stream`; it is shown as its drawing ([Serving](#serving)).
 
 - They are taken in the window of a release by F11 ([release-play.md](release-play.md#native-screenshots)) and uploaded by the usual call, named after the program that was started (`ELITE.R0M` → `ELITE.v6c`).
 - An import adds no screenshots to software whose screenshots hold a native one (`Software.screenshotsOfNewSizes`).
+
+- The archive draws it (`software/infra/screen/NativeScreens`) in the resolution of its mode, as the specification of its format says, and encodes the drawing as a lossless WebP (`webp-imageio`, libwebp bundled for Linux, macOS and Windows).
+- The drawings are a cache (`ScreenshotRenders`) in the folder `screenshots.render-path` (`upload/renders`, `/data/upload/renders` in production), each `{format}/{id}.webp`, written aside and moved in. A drawing is made at the first request and kept. `ScreenshotRenders.VERSION` is raised with every change of how a screenshot is drawn: on start the backend drops every drawing of another version, recorded in the file `VERSION` of the folder, and the next request draws anew. The screenshots themselves are never touched.
+- The frontend shows it by its format (`entities/software/lib/screenshot-pictures`): every native format is stretched to 4:3, the screen of a monitor, with sharp points ([design-system/screenshot-gallery.md](../design-system/screenshot-gallery.md), [design-system/card-screenshots.md](../design-system/card-screenshots.md)). The backend sends only the format.
 
 Each format has its specification; the window chooses it by the mode the machine is in when F11 is pressed:
 
@@ -40,9 +44,16 @@ Each format has its specification; the window chooses it by the mode the machine
 - [`.a2h`](../formats/a2h.md) — Agat-9, Apple II graphics
 - [`.a2x`](../formats/a2x.md) — Agat-9, Apple II mixed
 
+## Serving
+
+The address of the picture to show carries the format of the screenshot (`SoftwareScreenshot.url`), so serving it never asks the database: every list that names a screenshot knows its format already.
+
+- In production Caddy serves them from the uploads, mounted read-only into it ([deploy.md](../deploy.md)): a picture from `images`, its type taken from the format of the address; a native screenshot from `renders` once drawn. What is not there goes to the backend, which draws a native screenshot not drawn yet and answers `404` for a missing one. So the backend sees a native screenshot once, at its first showing.
+- Locally, without Caddy, the backend serves every address the same way (`FileSystemScreenshotFiles.picture`).
+
 ## Card
 
-The card of software shows its own screenshots — never its maps, covers or adverts —, or when it has none those of its releases, releases in the order of the release list (by release date — a year before the days of that year —, unknown dates last, then title), each release's in its order. A compilation without either shows the first two pictures of the card of each program, in the order of its programs (by title); a program without pictures of its own or of its releases is walked down to its own programs. One SQL expression (`software/read/CardScreenshotsSql`) gives them to the latest list and to the search documents, so the home page, the catalog and the search show the same pictures; the search keeps them in the `screenshots` field of the software document, not indexed. Every change of the screenshots of software or of a release changes its card and the cards of the compilations that include it, so their search documents are updated as for any change of the software ([search.md](search.md#synchronization)).
+The card of software shows its own screenshots — never its maps, covers or adverts —, or when it has none those of its releases, releases in the order of the release list (by release date — a year before the days of that year —, unknown dates last, then title), each release's in its order. A compilation without either shows the first two pictures of the card of each program, in the order of its programs (by title); a program without pictures of its own or of its releases is walked down to its own programs. One SQL expression (`software/read/CardScreenshotsSql`) gives them to the latest list and to the search documents, so the home page, the catalog and the search show the same pictures; each is a key `format/id` (`CardScreenshotsSql.key`, read by `SoftwareScreenshot.ofKeys`), all its address needs, and the search keeps them in the `card_screenshots` field of the software document, not indexed. Every change of the screenshots of software or of a release changes its card and the cards of the compilations that include it, so their search documents are updated as for any change of the software ([search.md](search.md#synchronization)).
 
 A release in a list — the releases of the software, of a person, a group or a label — shows its own screenshots, or when it has none the own screenshots of its software. The gallery of the release page and of its editing stays its own.
 
@@ -68,18 +79,19 @@ A release in a list — the releases of the software, of a person, a group or a 
 
 - The blocks are lazy: they load when the place of the screenshots comes into view. Only the screenshots have a skeleton; the other galleries are usually empty and hold no place ([data-loading.md](../data-loading.md)).
 - A refusal of an upload or a move (format, size, sign-in, permission, changed meanwhile) is shown next to the screenshots; system errors go to the error dialog ([error-handling.md](../error-handling.md)).
-- The pictures are served with `Cache-Control: max-age=31536000, public, immutable`: a picture never changes under its id.
+- A picture is served with `Cache-Control: max-age=31536000, public, immutable`: it never changes under its id. A drawing of a native screenshot is served with `max-age=86400, public`: a better drawing reaches browsers within a day.
 
 ## REST
 
-Every call on the screenshots of software has one on the screenshots of a release beside it, under `/api/software/{id}/releases/{releaseId}/screenshots`, and one on each other gallery of the software, under `/api/software/{id}/maps`, `/covers` and `/adverts`, with the same answers and errors. The pictures of every gallery are served by `GET /api/screenshots/{screenshotId}`.
+Every call on the screenshots of software has one on the screenshots of a release beside it, under `/api/software/{id}/releases/{releaseId}/screenshots`, and one on each other gallery of the software, under `/api/software/{id}/maps`, `/covers` and `/adverts`, with the same answers and errors. The picture to show of every screenshot is at the `url` its answers carry, `/api/screenshots/{format}/{screenshotId}` ([Serving](#serving)); `GET /api/screenshots/{screenshotId}` gives the file as uploaded.
 
 | Call | Answer | Errors |
 |---|---|---|
-| `GET /api/software/{id}/screenshots` | `[{id, url}]` in their order | `404 software.not-found`, `404 release.not-found` |
-| `POST /api/software/{id}/screenshots`, multipart `files` (one or more) | `201`, the new `[{id, url}]` | `422 screenshot.format-unsupported`, `422 screenshot.too-large` (field `files`), `401 auth.required`, `403 access.denied`, the `404`s; `400` without files |
+| `GET /api/software/{id}/screenshots` | `[{id, url, format}]` in their order | `404 software.not-found`, `404 release.not-found` |
+| `POST /api/software/{id}/screenshots`, multipart `files` (one or more) | `201`, the new `[{id, url, format}]` | `422 screenshot.format-unsupported`, `422 screenshot.too-large` (field `files`), `401 auth.required`, `403 access.denied`, the `404`s; `400` without files |
 | `PUT /api/software/{id}/screenshots/order` `{order: [id]}` | `204` | `409 screenshot.order-outdated` when the order does not name exactly the screenshots there are; `401`, `403`, the `404`s |
 | `DELETE /api/software/{id}/screenshots/{screenshotId}` | `204` | `404 screenshot.not-found`, `401`, `403`, the `404`s |
-| `GET /api/screenshots/{screenshotId}` | the picture, its type by its format | `404 screenshot.not-found`; `400` for a malformed id |
+| `GET /api/screenshots/{format}/{screenshotId}` | the picture to show: a picture as uploaded, a native screenshot as its drawing (`image/webp`) | `404 screenshot.not-found`; `400` for an unknown format or a malformed id |
+| `GET /api/screenshots/{screenshotId}` | the file as uploaded, its type by its format | `404 screenshot.not-found`; `400` for a malformed id |
 
-An upload is taken whole or refused whole. The answers of the latest list, of the catalog and of the searches, and the releases of the software, carry `screenshots: [{id, url}]` of each card and release.
+An upload is taken whole or refused whole. The answers of the latest list, of the catalog and of the searches, and the releases of the software, carry `screenshots: [{id, url, format}]` of each card and release.

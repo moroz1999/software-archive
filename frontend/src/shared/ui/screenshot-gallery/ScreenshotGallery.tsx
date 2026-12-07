@@ -1,5 +1,6 @@
 import {type ReactNode, useCallback, useEffect, useRef, useState} from 'react';
 import {createPortal} from 'react-dom';
+import {classNames} from '@/shared/lib/class-names';
 import {useTranslation} from 'react-i18next';
 import {Button} from '../button';
 import {ChevronLeftIcon, ChevronRightIcon, CloseIcon} from '../icon';
@@ -22,9 +23,16 @@ function integerFitScale(native: PixelSize, stage: PixelSize): number {
     return fit < 1 ? Math.max(fit, 0) : Math.floor(fit);
 }
 
+/** A picture to show: a screen of a machine is stretched to its aspect, its points kept sharp. */
+export interface Picture {
+    readonly url: string;
+    /** The width to height of the screen it shows; none for a picture shown as it is. */
+    readonly aspectRatio?: number | undefined;
+}
+
 export interface ScreenshotGalleryProps {
-    /** The addresses of the pictures, in their order. */
-    readonly urls: readonly string[];
+    /** The pictures, in their order. */
+    readonly pictures: readonly Picture[];
     /** What the pictures are of: names the viewer for assistive technology. */
     readonly title: string;
     /** What can be done to the screenshot at an index, laid over the foot of its thumbnail. */
@@ -34,10 +42,10 @@ export interface ScreenshotGalleryProps {
 }
 
 /** Screenshots as a grid of 4:3 thumbnails; a thumbnail opens its picture whole in a viewer that goes through them all. */
-export function ScreenshotGallery({urls, title, controls, pictureLabel}: ScreenshotGalleryProps) {
+export function ScreenshotGallery({pictures, title, controls, pictureLabel}: ScreenshotGalleryProps) {
     const {t} = useTranslation();
     const [open, setOpen] = useState<number | null>(null);
-    const count = urls.length;
+    const count = pictures.length;
     const label = (index: number) => pictureLabel === undefined
         ? t('screenshots.nOfCount', {n: index + 1, count})
         : pictureLabel(index + 1, count);
@@ -45,19 +53,19 @@ export function ScreenshotGallery({urls, title, controls, pictureLabel}: Screens
     return (
         <>
             <ul className={styles.grid}>
-                {urls.map((url, index) => (
+                {pictures.map(({url, aspectRatio}, index) => (
                     <li key={url} className={styles.item}>
                         <button type="button" className={styles.thumbnail} aria-label={label(index)} onClick={() => {
                             setOpen(index);
                         }}>
-                            <img src={url} alt={label(index)} aria-hidden="true" loading="lazy" className={styles.thumbnailPicture}/>
+                            <img src={url} alt={label(index)} aria-hidden="true" loading="lazy" className={classNames(styles.thumbnailPicture, aspectRatio !== undefined && styles.screen)}/>
                         </button>
                         {controls !== undefined && <div className={styles.controls}>{controls(index)}</div>}
                     </li>
                 ))}
             </ul>
             {open !== null && (
-                <Viewer urls={urls} title={title} index={open} label={label} onIndex={setOpen} onClose={() => {
+                <Viewer pictures={pictures} title={title} index={open} label={label} onIndex={setOpen} onClose={() => {
                     setOpen(null);
                 }}/>
             )}
@@ -66,7 +74,7 @@ export function ScreenshotGallery({urls, title, controls, pictureLabel}: Screens
 }
 
 interface ViewerProps {
-    readonly urls: readonly string[];
+    readonly pictures: readonly Picture[];
     readonly title: string;
     readonly index: number;
     readonly label: (index: number) => string;
@@ -75,11 +83,11 @@ interface ViewerProps {
 }
 
 /** One picture whole over the dimmed page, going round through the others by its buttons and the arrow keys. */
-function Viewer({urls, title, index, label, onIndex, onClose}: ViewerProps) {
+function Viewer({pictures, title, index, label, onIndex, onClose}: ViewerProps) {
     const {t} = useTranslation();
     const [backdrop, setBackdrop] = useState<HTMLDivElement | null>(null);
-    const count = urls.length;
-    const current = urls[index];
+    const count = pictures.length;
+    const current = pictures[index];
     const previous = (index + count - 1) % count;
     const next = (index + 1) % count;
 
@@ -136,7 +144,7 @@ function Viewer({urls, title, index, label, onIndex, onClose}: ViewerProps) {
             <Button color="primary" size="sm" square ariaLabel={t('actions.close')} onClick={onClose} className={styles.close}>
                 <CloseIcon/>
             </Button>
-            <FittedPicture key={current} src={current} alt={label(index)} stage={backdrop}/>
+            <FittedPicture key={current.url} src={current.url} aspectRatio={current.aspectRatio} alt={label(index)} stage={backdrop}/>
             {count > 1 && (
                 <>
                     <Button color="primary" square ariaLabel={t('screenshots.previous')} onClick={() => {
@@ -154,6 +162,8 @@ function Viewer({urls, title, index, label, onIndex, onClose}: ViewerProps) {
 
 interface FittedPictureProps {
     readonly src: string;
+    /** The aspect a screen of a machine is stretched to; none for a picture shown in its own proportions. */
+    readonly aspectRatio: number | undefined;
     readonly alt: string;
     /** The element whose content box is the area the picture is fitted to. */
     readonly stage: HTMLElement | null;
@@ -169,8 +179,11 @@ function contentSize(element: HTMLElement): PixelSize {
     };
 }
 
-/** A pixel-art picture fitted to the area of its stage without fractional enlargement. */
-function FittedPicture({src, alt, stage}: FittedPictureProps) {
+/**
+ * A pixel-art picture fitted to the area of its stage without fractional enlargement. A screen of a machine is taken as
+ * wide as its aspect makes its height, so its lines grow by whole multiples and only its width is stretched.
+ */
+function FittedPicture({src, aspectRatio, alt, stage}: FittedPictureProps) {
     const nativeSize = useRef<PixelSize | null>(null);
     const [displaySize, setDisplaySize] = useState<PixelSize | null>(null);
 
@@ -192,14 +205,17 @@ function FittedPicture({src, alt, stage}: FittedPictureProps) {
             if (!current) {
                 return;
             }
-            nativeSize.current = {width: image.naturalWidth, height: image.naturalHeight};
+            nativeSize.current = {
+                width: aspectRatio === undefined ? image.naturalWidth : Math.round(image.naturalHeight * aspectRatio),
+                height: image.naturalHeight,
+            };
             updateDisplaySize();
         };
         image.src = src;
         return () => {
             current = false;
         };
-    }, [src, updateDisplaySize]);
+    }, [src, aspectRatio, updateDisplaySize]);
 
     useEffect(() => {
         if (stage === null) {
@@ -214,5 +230,5 @@ function FittedPicture({src, alt, stage}: FittedPictureProps) {
 
     return displaySize === null
         ? null
-        : <img src={src} alt={alt} width={displaySize.width} height={displaySize.height} className={styles.picture}/>;
+        : <img src={src} alt={alt} width={displaySize.width} height={displaySize.height} className={classNames(styles.picture, aspectRatio !== undefined && styles.screen)}/>;
 }

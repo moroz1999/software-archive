@@ -274,10 +274,11 @@
         if ((switches & APPLE_MODE) !== 0) {
             const text = memory.slice(0, APPLE_TEXT_PAGE);
             const graphics = memory.slice(APPLE_TEXT_PAGE);
+            // The text of the Apple II mode is drawn in the colours of the palette, its graphics are not.
             if ((switches & APPLE_TEXT) !== 0) {
-                return {extension: 'a2t', bytes: text};
+                return {extension: 'a2t', bytes: joined(text, [palette])};
             }
-            return (switches & APPLE_MIXED) !== 0 ? {extension: 'a2x', bytes: joined(graphics, text)} : {extension: 'a2h', bytes: graphics};
+            return (switches & APPLE_MIXED) !== 0 ? {extension: 'a2x', bytes: joined(graphics, text, [palette])} : {extension: 'a2h', bytes: graphics};
         }
         switch (mode) {
             case 0x00:
@@ -285,7 +286,7 @@
             case 0x01:
             case 0x81: return {extension: 'a9m', bytes: memory};
             case 0x02: return {extension: 'a9t', bytes: memory};
-            case 0x82: return {extension: 'a9w', bytes: memory};
+            case 0x82: return {extension: 'a9w', bytes: withByte(palette)};
             case 0x03: return {extension: 'a9h', bytes: withByte(palette)};
             default: return {extension: 'a9d', bytes: withByte(palette)};
         }

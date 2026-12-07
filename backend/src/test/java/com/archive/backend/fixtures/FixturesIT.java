@@ -135,6 +135,9 @@ class FixturesIT {
                 .andExpect(header().string("Content-Type", "image/png"));
         mvc.perform(get("/api/screenshots/{id}", "00000000-0000-0000-000a-000000000006"))
                 .andExpect(status().isOk());
+        mvc.perform(get("/api/screenshots/{format}/{id}", "bk11", "00000000-0000-0000-000a-000000000009"))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Content-Type", "image/webp"));
     }
 
     @Test
@@ -155,7 +158,9 @@ class FixturesIT {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.content[?(@.id == '00000000-0000-0000-0001-000000000004')].screenshots[*].id")
                         .value(contains(
-                                "00000000-0000-0000-000a-000000000005", "00000000-0000-0000-000a-000000000006")));
+                                "00000000-0000-0000-000a-000000000005",
+                                "00000000-0000-0000-000a-000000000006",
+                                "00000000-0000-0000-000a-000000000009")));
     }
 
     @Test

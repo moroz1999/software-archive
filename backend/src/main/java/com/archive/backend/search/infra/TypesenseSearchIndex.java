@@ -84,9 +84,9 @@ public class TypesenseSearchIndex implements SearchIndex {
                                 .type(FieldTypes.STRING_ARRAY)
                                 .facet(true)
                                 .optional(true),
-                        // Shown on the card only.
+                        // Shown on the card only: the key of each, format/id, all its picture is served under.
                         new Field()
-                                .name("screenshots")
+                                .name("card_screenshots")
                                 .type(FieldTypes.STRING_ARRAY)
                                 .index(false)
                                 .optional(true),
@@ -196,7 +196,11 @@ public class TypesenseSearchIndex implements SearchIndex {
         }
         doc.put("categories", d.categories().stream().map(UUID::toString).toList());
         doc.put("countries", d.countries().stream().map(UUID::toString).toList());
-        doc.put("screenshots", d.screenshots().stream().map(UUID::toString).toList());
+        doc.put(
+                "card_screenshots",
+                d.screenshots().stream()
+                        .map(shot -> shot.format() + "/" + shot.id())
+                        .toList());
         doc.put("made_by", d.madeBy());
         doc.put("rating", d.rating());
         doc.put("votes_amount", d.votesAmount());

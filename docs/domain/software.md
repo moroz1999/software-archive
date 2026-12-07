@@ -11,6 +11,7 @@ Software (a production) is a release of a program: the work itself, as it is kno
 - It has instructions: how it is loaded, run and played, kept apart from the description and written the same way. The instructions may be unknown.
 - The title follows the common title rules (see the domain index). The description and the release date may be unknown.
 - Software can be added, edited and deleted, its base hardware with it, chosen from the hardware of its platform. For now anyone can do it; access rules come later.
+- Adding software opens its page so the editor can see the saved entry.
 - Deleting software deletes what belongs only to it: its releases with their files and file trees, screenshots, maps, covers, adverts, alternative titles, languages, links, credits and where it was imported from. The people, groups and labels it credited stay, with their groups. Software with competition results is not deleted until its results are removed ([events.md](events.md#results)).
 - It can be known under alternative titles; an alternative title can be tied to a language.
 - It lists the languages it is available in.
@@ -49,6 +50,7 @@ A release (a version) is a version of the software. It never lives apart from it
 - Release types are a fixed list: original, rerelease, adaptation, localization, bugfix, mod, crack, mia (missing in action), corrupted, compilation, incomplete, demo version, unknown.
 - A release can be modified or adapted — other memory, another OS, added sound — and states its own hardware for that ([hardware.md](hardware.md#hardware-of-software-and-releases)).
 - Each release has its own page, reached from the releases of its software. Releases are added, edited and deleted in the context of their software; for now anyone can do it. The version is at most 50 characters.
+- Adding a release opens its page so the editor can see the saved version.
 - A release's hardware is chosen from the hardware of its software's platform.
 - A release has credits of its own, by the same rules as the credits of software ([Credits](#credits)): who made, cracked, adapted or otherwise worked on this version. They are kept apart from the credits of the software: neither is shown or counted as the other, and the authors of the software, its card, the catalog and search go by the credits of the software alone. The credits of a release are shown on its page and with it among the releases of its software, in the table and on cards.
 - On the page of the software its releases can be sorted by title or year and narrowed to one type.
@@ -77,17 +79,19 @@ Screenshots are part of what the archive knows, as much as its records: they are
 - Deleting a release or software deletes its screenshots.
 - The card of software in a list shows the software's own screenshots; software without its own shows the screenshots of its releases, release by release in the order of the releases. A compilation without either shows the first two pictures of the card of each of its programs, in the order of its programs; a program that is itself such a compilation gives those of its own programs. Pointing at the picture across its width goes through them, one fading into the next.
 - A release in a list without screenshots of its own shows the screenshots of its software. The page of a release, and of a compilation, shows only their own.
-- A screenshot opens in a full-screen viewer. A picture that fits is enlarged only by whole multiples of its native size, while one too large to fit is reduced proportionally.
+- A screenshot opens in a full-screen viewer. A picture that fits is enlarged only by whole multiples of its native size, while one too large to fit is reduced proportionally; a native screenshot is stretched to its monitor ([Native screenshots](#native-screenshots)).
 
 ### Native screenshots
-A picture captured from a PC differs from source to source: cropped, scaled, with its own idea of the colours of the machine. A native screenshot is what the machine itself had: its screen memory as it was and the registers that say how the machine showed it — the palette, the scroll, the video mode. Drawn from that, every screenshot of a platform comes out whole, of one size and in one palette, and can always be drawn anew at full quality. The archive replaces the PC pictures with native screenshots step by step.
+A picture captured from a PC differs from source to source: cropped, scaled, with its own idea of the colours of the machine. A native screenshot is what the machine itself had: its screen memory as it was and the registers that say how the machine showed it — the palette, the scroll, the video mode. Drawn from that, every screenshot of a platform comes out whole and in one palette, and can always be drawn anew at full quality. The archive replaces the PC pictures with native screenshots step by step.
 - Each video mode of a machine has a format of its own, told by the extension of the file: only the screen memory the mode shows and the registers its picture needs, of one fixed size. There is no format common to modes or machines, and nothing in a file says what its extension already says.
-- A screenshot is drawn in the resolution of its own mode; modes are not brought to one size.
+- A screenshot is drawn in the resolution of its own mode, as the emulator of the machine shows it: the Vector with its border, the text of the Agat between the black sides of its screen, the Apple II picture of the Agat-9 amid the lines of its screen. Modes are not brought to one size.
+- Whatever its resolution, a screen filled the screen of a monitor: a native screenshot is shown stretched to its 4:3, its points sharp, never blurred. A viewer enlarges its lines only by whole multiples.
+- A blinking character is drawn in the phase it is shown as it is.
 - The monitor a BK program was looked at on, black-and-white or colour, is part of its format: a program drawn for one looks wrong on the other.
 - A native screenshot is taken while a release is played: F11 stores the screen of the running program among the screenshots of the page it is played from — of the software when played from the software page, of the release when played from the release page. It is added after the screenshots already there. F11 is given up by every emulator for that; the reset it does on the Vector is the restart of the window.
 - Only whoever may change the screenshots of that gallery can take one; for anyone else F11 does nothing.
 - The Vector, the BK-0010 and BK-0011M and the Agat-7 and Agat-9 have native screenshots; the AZBK, with a video system of its own, does not yet.
-- Native screenshots are stored before the archive can show them; showing them comes later.
+- The drawing of a native screenshot can be made anew at any time: when the archive draws a machine better, every screenshot of it is drawn again, while the screenshots themselves stay as they were taken.
 
 ## Pictures
 Besides its screenshots, software has three more galleries of its own: maps (of its levels and worlds), covers (of its box, tape or disk) and adverts (of the press and of its publishers). A release has screenshots only.

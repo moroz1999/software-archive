@@ -53,6 +53,12 @@
 			<artifactId>commons-compress</artifactId>
 			<version>1.28.0</version>
 		</dependency>
+		<!-- Encodes the drawings of native screenshots as lossless WebP: libwebp, bundled for Linux, macOS and Windows -->
+		<dependency>
+			<groupId>com.github.usefulness</groupId>
+			<artifactId>webp-imageio</artifactId>
+			<version>0.11.0</version>
+		</dependency>
 		<dependency>
 			<groupId>org.tukaani</groupId>
 			<artifactId>xz</artifactId>

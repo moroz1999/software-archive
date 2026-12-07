@@ -12,7 +12,7 @@ The graphics page of the Agat-9 in the Apple II mode. 8192 bytes, no header; tol
 
 ## Picture
 
-280 × 192 points.
+280 × 192 points. The picture of 192 lines stands amid the 256 lines of the Agat, black above and below: 280 × 256.
 
 ## What it does not hold
 

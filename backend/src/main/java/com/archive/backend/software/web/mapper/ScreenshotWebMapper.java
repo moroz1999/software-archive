@@ -6,6 +6,7 @@ import com.archive.backend.software.app.ListScreenshotsQuery;
 import com.archive.backend.software.app.ReorderScreenshotsCommand;
 import com.archive.backend.software.domain.Gallery;
 import com.archive.backend.software.domain.ReleaseId;
+import com.archive.backend.software.domain.Screenshot;
 import com.archive.backend.software.domain.ScreenshotFileName;
 import com.archive.backend.software.domain.ScreenshotId;
 import com.archive.backend.software.domain.ScreenshotImage;
@@ -28,21 +29,19 @@ import org.springframework.web.multipart.MultipartFile;
 @Component
 public class ScreenshotWebMapper {
 
-    /** Where the picture of a screenshot is served. */
-    public static String url(UUID id) {
-        return "/api/screenshots/" + id;
-    }
-
-    public ScreenshotDto toDto(UUID id) {
-        return new ScreenshotDto(id, url(id));
+    public static ScreenshotDto toDto(SoftwareScreenshot screenshot) {
+        return new ScreenshotDto(screenshot.id(), screenshot.url(), screenshot.format());
     }
 
     public List<ScreenshotDto> toDtos(List<SoftwareScreenshot> screenshots) {
-        return screenshots.stream().map(screenshot -> toDto(screenshot.id())).toList();
+        return screenshots.stream().map(ScreenshotWebMapper::toDto).toList();
     }
 
-    public List<ScreenshotDto> toAdded(List<ScreenshotId> ids) {
-        return ids.stream().map(id -> toDto(id.value())).toList();
+    public List<ScreenshotDto> toAdded(List<Screenshot> added) {
+        return added.stream()
+                .map(screenshot -> toDto(new SoftwareScreenshot(
+                        screenshot.id().value(), screenshot.format().code())))
+                .toList();
     }
 
     public ListScreenshotsQuery toList(UUID softwareId, @Nullable UUID releaseId) {

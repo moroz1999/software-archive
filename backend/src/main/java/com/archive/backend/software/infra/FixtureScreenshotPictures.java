@@ -34,7 +34,7 @@ public class FixtureScreenshotPictures {
     public void copy() throws IOException {
         Files.createDirectories(screenshotRoot);
         for (Resource picture :
-                new PathMatchingResourcePatternResolver().getResources("classpath:db/fixtures/screenshots/*.png")) {
+                new PathMatchingResourcePatternResolver().getResources("classpath:db/fixtures/screenshots/*.*")) {
             String name = Objects.requireNonNull(picture.getFilename());
             copy(picture, screenshotRoot.resolve(name.substring(0, name.lastIndexOf('.'))));
         }

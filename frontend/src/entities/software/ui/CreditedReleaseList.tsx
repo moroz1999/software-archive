@@ -17,6 +17,7 @@ import type {CreditedOwner} from '../model/credited-software';
 import {CreditedReleasesProvider} from '../model/CreditedReleasesProvider';
 import {CreditedReleasesSkeleton} from './CreditedSkeletons';
 import {OwnCreditLine} from './OwnCreditLine';
+import {screenshotPictures} from '../lib/screenshot-pictures';
 
 export interface CreditedReleaseListProps {
     readonly owner: CreditedOwner;
@@ -77,7 +78,7 @@ function ReleaseCard({release}: {readonly release: CreditedRelease}) {
         <Panel as="article" labelledBy={titleId} padding="md">
             <Stack gap="sm">
                 {release.screenshots.length > 0 && (
-                    <CardScreenshots urls={release.screenshots.map((screenshot) => screenshot.url)} alt={release.title}/>
+                    <CardScreenshots pictures={screenshotPictures(release.screenshots)} alt={release.title}/>
                 )}
                 <Inline gap="sm" justify="between" align="center" wrap>
                     <Heading id={titleId} level={3} variant="title">

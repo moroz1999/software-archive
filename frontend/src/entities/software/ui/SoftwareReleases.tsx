@@ -21,6 +21,7 @@ import {type CreditHref, SoftwareCreditList} from './SoftwareCreditList';
 import {ReleaseHeader, type Sort, type SortField} from './ReleaseHeader';
 import {SoftwareReleasesSkeleton} from './SoftwareReleasesSkeleton';
 import styles from './SoftwareReleases.module.css';
+import {screenshotPictures} from '../lib/screenshot-pictures';
 
 export interface SoftwareReleasesProps {
     /** The software whose releases these are: when given, every release title leads to its page. */
@@ -211,7 +212,7 @@ function ReleaseCard({softwareId, release, actions, play, creditHref}: ReleaseCa
         <Panel as="article" labelledBy={titleId} padding="md">
             <Stack gap="sm">
                 {release.screenshots.length > 0 && (
-                    <CardScreenshots urls={release.screenshots.map((screenshot) => screenshot.url)} alt={release.title}/>
+                    <CardScreenshots pictures={screenshotPictures(release.screenshots)} alt={release.title}/>
                 )}
                 <Inline gap="sm" justify="between" align="center" wrap>
                     <Heading id={titleId} level={3} variant="title"><ReleaseTitle softwareId={softwareId} release={release}/></Heading>

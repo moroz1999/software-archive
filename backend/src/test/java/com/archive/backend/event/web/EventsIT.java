@@ -632,7 +632,7 @@ class EventsIT {
         String wild = addCompo(event, "Wild", "wild");
         UUID shot = UUID.randomUUID();
         jdbc.update(
-                "INSERT INTO software_screenshot (software_id, position, id, format, file_name, size) VALUES (?, 0, ?, 'png', 'shot.png', 1)",
+                "INSERT INTO software_screenshot (software_id, position, id, format, file_name, size) VALUES (?, 0, ?, 'a7h', 'shot.a7h', 8192)",
                 ELITE,
                 shot);
         jdbc.update("UPDATE software SET release_year = 1985 WHERE id = ?", ELITE);
@@ -657,7 +657,7 @@ class EventsIT {
                 .andExpect(
                         jsonPath("$[0].entries[0].software.screenshots[0].id").value(shot.toString()))
                 .andExpect(
-                        jsonPath("$[0].entries[0].software.screenshots[0].url").value("/api/screenshots/" + shot))
+                        jsonPath("$[0].entries[0].software.screenshots[0].url").value("/api/screenshots/a7h/" + shot))
                 .andExpect(jsonPath("$[0].entries[0].software.madeBy").value(empty()))
                 .andExpect(jsonPath("$[0].entries[0].software.rating").value(0.0))
                 .andExpect(jsonPath("$[0].entries[0].software.votesAmount").value(0))

@@ -1,5 +1,6 @@
 package com.archive.backend.search.read;
 
+import com.archive.backend.software.read.SoftwareScreenshot;
 import java.util.List;
 import java.util.UUID;
 import org.jspecify.annotations.Nullable;
@@ -12,13 +13,17 @@ public record SoftwareCatalogItem(
         UUID id,
         String title,
         @Nullable String releaseDate,
-        List<UUID> screenshots,
+        List<SoftwareScreenshot> screenshots,
         List<String> madeBy,
         double rating,
         int votesAmount) {
 
     public SoftwareCatalogItem(
-            UUID id, String title, @Nullable String releaseDate, List<UUID> screenshots, List<String> madeBy) {
+            UUID id,
+            String title,
+            @Nullable String releaseDate,
+            List<SoftwareScreenshot> screenshots,
+            List<String> madeBy) {
         this(id, title, releaseDate, screenshots, madeBy, 0, 0);
     }
 
@@ -26,7 +31,8 @@ public record SoftwareCatalogItem(
         this(id, title, releaseDate, List.of(), List.of());
     }
 
-    public SoftwareCatalogItem(UUID id, String title, @Nullable String releaseDate, List<UUID> screenshots) {
+    public SoftwareCatalogItem(
+            UUID id, String title, @Nullable String releaseDate, List<SoftwareScreenshot> screenshots) {
         this(id, title, releaseDate, screenshots, List.of());
     }
 }

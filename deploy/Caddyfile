@@ -3,6 +3,42 @@
 	encode zstd gzip
 
 	handle /api/* {
+		# The pictures of screenshots, told by the format in their address, served from the uploads without the backend
+		# (docs/features/screenshots.md#serving): a picture as stored, a native screenshot as its drawing once drawn.
+		@picture path_regexp picture ^/api/screenshots/(png|jpeg|gif|webp|bmp)/([0-9a-f-]{36})$
+		@native path_regexp native ^/api/screenshots/([a-z0-9]+)/([0-9a-f-]{36})$
+
+		handle @picture {
+			@stored file {
+				root /uploads/images
+				try_files /{re.picture.2}
+			}
+			handle @stored {
+				root * /uploads/images
+				rewrite * {file_match.relative}
+				header Content-Type image/{re.picture.1}
+				header Cache-Control "max-age=31536000, public, immutable"
+				file_server
+			}
+			# A picture that is not there is answered by the backend, as any other missing screenshot.
+			reverse_proxy backend:8080
+		}
+
+		handle @native {
+			# A screenshot not drawn yet is drawn by the backend, which keeps the drawing here.
+			@drawn file {
+				root /uploads/renders
+				try_files /{re.native.1}/{re.native.2}.webp
+			}
+			handle @drawn {
+				root * /uploads/renders
+				rewrite * {file_match.relative}
+				header Cache-Control "max-age=86400, public"
+				file_server
+			}
+			reverse_proxy backend:8080
+		}
+
 		reverse_proxy backend:8080
 	}
 

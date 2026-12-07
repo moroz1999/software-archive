@@ -47,8 +47,12 @@ class ScreenshotHandlersTest {
         return repository.findById(ELITE).orElseThrow();
     }
 
+    private static List<ScreenshotId> ids(List<Screenshot> added) {
+        return added.stream().map(Screenshot::id).toList();
+    }
+
     private List<ScreenshotId> added(@Nullable ReleaseId release, ScreenshotImage... images) {
-        List<ScreenshotId> ids = add.handle(new AddScreenshotsCommand(ADMIN, ELITE, release, List.of(images)));
+        List<ScreenshotId> ids = ids(add.handle(new AddScreenshotsCommand(ADMIN, ELITE, release, List.of(images))));
         events.published.clear();
         return ids;
     }
@@ -57,7 +61,7 @@ class ScreenshotHandlersTest {
     void addsScreenshotsToTheSoftwareRememberingTheirFileNamesAndSizesAndStoresTheirPictures() {
         repository.save(eliteWithAyMod());
 
-        List<ScreenshotId> ids = add.handle(new AddScreenshotsCommand(ADMIN, ELITE, null, List.of(PNG, GIF)));
+        List<ScreenshotId> ids = ids(add.handle(new AddScreenshotsCommand(ADMIN, ELITE, null, List.of(PNG, GIF))));
 
         assertThat(ids).hasSize(2).doesNotHaveDuplicates();
         assertThat(stored().screenshots(null).all())
@@ -81,7 +85,7 @@ class ScreenshotHandlersTest {
     void addsScreenshotsToARelease() {
         repository.save(eliteWithAyMod());
 
-        List<ScreenshotId> ids = add.handle(new AddScreenshotsCommand(ADMIN, ELITE, AY_MOD, List.of(PNG)));
+        List<ScreenshotId> ids = ids(add.handle(new AddScreenshotsCommand(ADMIN, ELITE, AY_MOD, List.of(PNG))));
 
         assertThat(stored().screenshots(AY_MOD).ids()).isEqualTo(ids);
         assertThat(stored().screenshots(null).all()).isEmpty();
@@ -117,7 +121,7 @@ class ScreenshotHandlersTest {
         repository.save(eliteWithAyMod());
 
         List<ScreenshotId> ids =
-                add.handle(new AddScreenshotsCommand(ADMIN, ELITE, null, List.of(PNG, GIF), Gallery.MAPS));
+                ids(add.handle(new AddScreenshotsCommand(ADMIN, ELITE, null, List.of(PNG, GIF), Gallery.MAPS)));
 
         assertThat(stored().pictures(Gallery.MAPS).ids()).isEqualTo(ids);
         assertThat(stored().screenshots(null).all()).isEmpty();
@@ -128,7 +132,7 @@ class ScreenshotHandlersTest {
     void reordersAndDeletesThePicturesOfAGallery() {
         repository.save(eliteWithAyMod());
         List<ScreenshotId> ids =
-                add.handle(new AddScreenshotsCommand(ADMIN, ELITE, null, List.of(PNG, GIF), Gallery.COVERS));
+                ids(add.handle(new AddScreenshotsCommand(ADMIN, ELITE, null, List.of(PNG, GIF), Gallery.COVERS)));
 
         reorder.handle(
                 new ReorderScreenshotsCommand(ADMIN, ELITE, null, List.of(ids.get(1), ids.get(0)), Gallery.COVERS));

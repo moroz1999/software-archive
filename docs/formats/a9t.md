@@ -12,7 +12,7 @@ The text page of the Agat-9 in its mode of 32 columns. 2048 bytes, no header; to
 
 ## Picture
 
-32 × 32 characters of 7 × 8 points: 224 × 256.
+32 × 32 characters of 7 × 8 points, 224 × 256, between black sides of 16 points: 256 × 256, as the Agat shows them.
 
 ## Colours
 

@@ -68,14 +68,15 @@ public class JdbcSoftwareReadRepository implements SoftwareReadRepository {
      * The screenshots a release shows in a list, of the release {@code r} of the software {@code s}: its own, else the
      * own screenshots of its software (docs/domain/software.md#screenshots).
      */
-    private static final String LISTED_RELEASE_SCREENSHOTS = """
+    private static final String LISTED_RELEASE_SCREENSHOTS =
+            """
             COALESCE(
-                (SELECT array_agg(own.id ORDER BY own.position)
+                (SELECT array_agg(%s ORDER BY own.position)
                  FROM software_release_screenshot own WHERE own.release_id = r.id),
-                (SELECT array_agg(of_software.id ORDER BY of_software.position)
+                (SELECT array_agg(%s ORDER BY of_software.position)
                  FROM software_screenshot of_software
                  WHERE of_software.software_id = s.id AND of_software.gallery = 'screenshots'),
-                ARRAY[]::uuid[])""";
+                ARRAY[]::text[])""".formatted(CardScreenshotsSql.key("own"), CardScreenshotsSql.key("of_software"));
 
     private static final Credited SOFTWARE_CREDITS = new Credited("software_contribution", "software_id");
     private static final Credited RELEASE_CREDITS = new Credited("software_release_contribution", "release_id");
@@ -549,12 +550,12 @@ public class JdbcSoftwareReadRepository implements SoftwareReadRepository {
     @Override
     public List<SoftwareScreenshot> findPictures(UUID softwareId, String gallery) {
         return jdbc.sql("""
-                        SELECT id FROM software_screenshot WHERE software_id = :id AND gallery = :gallery
+                        SELECT id, format FROM software_screenshot WHERE software_id = :id AND gallery = :gallery
                         ORDER BY position
                         """)
                 .param("id", softwareId)
                 .param("gallery", gallery)
-                .query((rs, row) -> new SoftwareScreenshot(rs.getObject("id", UUID.class)))
+                .query((rs, row) -> new SoftwareScreenshot(rs.getObject("id", UUID.class), rs.getString("format")))
                 .list();
     }
 
@@ -569,15 +570,13 @@ public class JdbcSoftwareReadRepository implements SoftwareReadRepository {
     }
 
     private List<SoftwareScreenshot> screenshots(String table, String ownerColumn, UUID ownerId) {
-        return jdbc.sql("SELECT id FROM " + table + " WHERE " + ownerColumn + " = :id ORDER BY position")
+        return jdbc.sql("SELECT id, format FROM " + table + " WHERE " + ownerColumn + " = :id ORDER BY position")
                 .param("id", ownerId)
-                .query((rs, row) -> new SoftwareScreenshot(rs.getObject("id", UUID.class)))
+                .query((rs, row) -> new SoftwareScreenshot(rs.getObject("id", UUID.class), rs.getString("format")))
                 .list();
     }
 
     private static List<SoftwareScreenshot> screenshots(ResultSet rs) throws SQLException {
-        return Arrays.stream((UUID[]) rs.getArray("screenshots").getArray())
-                .map(SoftwareScreenshot::new)
-                .toList();
+        return SoftwareScreenshot.ofKeys((String[]) rs.getArray("screenshots").getArray());
     }
 }

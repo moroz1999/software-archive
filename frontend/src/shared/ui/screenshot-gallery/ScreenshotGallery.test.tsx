@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import {ScreenshotGallery} from './ScreenshotGallery';
 
 const URLS = ['/api/screenshots/1', '/api/screenshots/2', '/api/screenshots/3'];
+const PICTURES = URLS.map((url) => ({url}));
 
 let nativeSize: {width: number; height: number};
 let stageSize: {width: number; height: number};
@@ -49,7 +50,7 @@ describe(ScreenshotGallery, () => {
     });
 
     it('shows every screenshot as a thumbnail button in its order', () => {
-        render(<ScreenshotGallery urls={URLS} title="Elite"/>);
+        render(<ScreenshotGallery pictures={PICTURES} title="Elite"/>);
 
         const thumbnails = screen.getAllByRole('button', {name: /^Screenshot \d of 3$/u});
 
@@ -57,7 +58,7 @@ describe(ScreenshotGallery, () => {
     });
 
     it('puts the controls given for a thumbnail on it, beside its button', () => {
-        render(<ScreenshotGallery urls={URLS} title="Elite" controls={(index) => <span>{`controls of ${String(index + 1)}`}</span>}/>);
+        render(<ScreenshotGallery pictures={PICTURES} title="Elite" controls={(index) => <span>{`controls of ${String(index + 1)}`}</span>}/>);
 
         const items = screen.getAllByRole('listitem');
 
@@ -66,7 +67,7 @@ describe(ScreenshotGallery, () => {
     });
 
     it('opens the picture of a thumbnail whole in a viewer named by the title', async () => {
-        render(<ScreenshotGallery urls={URLS} title="Elite"/>);
+        render(<ScreenshotGallery pictures={PICTURES} title="Elite"/>);
 
         await userEvent.click(screen.getByRole('button', {name: 'Screenshot 2 of 3'}));
 
@@ -77,7 +78,7 @@ describe(ScreenshotGallery, () => {
 
 
     it('shows the picture at the largest whole multiple of its native size that fits and recalculates it on resize', async () => {
-        render(<ScreenshotGallery urls={URLS} title="Elite"/>);
+        render(<ScreenshotGallery pictures={PICTURES} title="Elite"/>);
         await userEvent.click(screen.getByRole('button', {name: 'Screenshot 1 of 3'}));
         const picture = within(screen.getByRole('dialog', {name: 'Elite'})).getByRole('img', {name: 'Screenshot 1 of 3'});
 
@@ -96,7 +97,7 @@ describe(ScreenshotGallery, () => {
     it('shrinks a picture larger than the viewport just enough to fit', async () => {
         nativeSize = {width: 1000, height: 500};
         stageSize = {width: 532, height: 900};
-        render(<ScreenshotGallery urls={URLS} title="Elite"/>);
+        render(<ScreenshotGallery pictures={PICTURES} title="Elite"/>);
 
         await userEvent.click(screen.getByRole('button', {name: 'Screenshot 1 of 3'}));
 
@@ -106,8 +107,23 @@ describe(ScreenshotGallery, () => {
         expect(picture).toHaveAttribute('height', '250');
     });
 
+    it('stretches the screen of a machine to its aspect in whole multiples of its height, its points kept sharp', async () => {
+        nativeSize = {width: 312, height: 288};
+        render(<ScreenshotGallery pictures={[{url: '/api/screenshots/v6c/1', aspectRatio: 4 / 3}, {url: '/api/screenshots/png/2'}]} title="Elite"/>);
+
+        expect(within(screen.getByRole('button', {name: 'Screenshot 1 of 2'})).getByRole('img', {hidden: true})).toHaveClass('screen');
+        expect(within(screen.getByRole('button', {name: 'Screenshot 2 of 2'})).getByRole('img', {hidden: true})).not.toHaveClass('screen');
+
+        await userEvent.click(screen.getByRole('button', {name: 'Screenshot 1 of 2'}));
+        const picture = within(screen.getByRole('dialog', {name: 'Elite'})).getByRole('img', {name: 'Screenshot 1 of 2'});
+
+        expect(picture).toHaveAttribute('width', '768');
+        expect(picture).toHaveAttribute('height', '576');
+        expect(picture).toHaveClass('screen');
+    });
+
     it('goes through the pictures by its buttons and the arrow keys, round from the last to the first', async () => {
-        render(<ScreenshotGallery urls={URLS} title="Elite"/>);
+        render(<ScreenshotGallery pictures={PICTURES} title="Elite"/>);
         await userEvent.click(screen.getByRole('button', {name: 'Screenshot 3 of 3'}));
         const viewer = screen.getByRole('dialog', {name: 'Elite'});
 
@@ -129,7 +145,7 @@ describe(ScreenshotGallery, () => {
     });
 
     it('closes the viewer by Escape', async () => {
-        render(<ScreenshotGallery urls={URLS} title="Elite"/>);
+        render(<ScreenshotGallery pictures={PICTURES} title="Elite"/>);
         await userEvent.click(screen.getByRole('button', {name: 'Screenshot 1 of 3'}));
 
         await userEvent.keyboard('{Escape}');
@@ -138,7 +154,7 @@ describe(ScreenshotGallery, () => {
     });
 
     it('closes the viewer by a click on its backdrop around the picture', async () => {
-        render(<ScreenshotGallery urls={URLS} title="Elite"/>);
+        render(<ScreenshotGallery pictures={PICTURES} title="Elite"/>);
         await userEvent.click(screen.getByRole('button', {name: 'Screenshot 1 of 3'}));
 
         await userEvent.click(screen.getByRole('dialog', {name: 'Elite'}));
@@ -147,7 +163,7 @@ describe(ScreenshotGallery, () => {
     });
 
     it('closes the viewer by its cross', async () => {
-        render(<ScreenshotGallery urls={URLS} title="Elite"/>);
+        render(<ScreenshotGallery pictures={PICTURES} title="Elite"/>);
         await userEvent.click(screen.getByRole('button', {name: 'Screenshot 1 of 3'}));
 
         await userEvent.click(within(screen.getByRole('dialog', {name: 'Elite'})).getByRole('button', {name: 'Close'}));
@@ -156,7 +172,7 @@ describe(ScreenshotGallery, () => {
     });
 
     it('keeps the viewer open on a click on the picture and on its buttons', async () => {
-        render(<ScreenshotGallery urls={URLS} title="Elite"/>);
+        render(<ScreenshotGallery pictures={PICTURES} title="Elite"/>);
         await userEvent.click(screen.getByRole('button', {name: 'Screenshot 1 of 3'}));
         const viewer = screen.getByRole('dialog', {name: 'Elite'});
 
@@ -168,7 +184,7 @@ describe(ScreenshotGallery, () => {
     });
 
     it('keeps the viewer open when a press on the picture is released on the backdrop', async () => {
-        render(<ScreenshotGallery urls={URLS} title="Elite"/>);
+        render(<ScreenshotGallery pictures={PICTURES} title="Elite"/>);
         await userEvent.click(screen.getByRole('button', {name: 'Screenshot 1 of 3'}));
         const viewer = screen.getByRole('dialog', {name: 'Elite'});
 
@@ -180,7 +196,7 @@ describe(ScreenshotGallery, () => {
     });
 
     it('has nothing to go through for a single screenshot', async () => {
-        render(<ScreenshotGallery urls={['/api/screenshots/1']} title="Elite"/>);
+        render(<ScreenshotGallery pictures={[{url: '/api/screenshots/1'}]} title="Elite"/>);
         await userEvent.click(screen.getByRole('button', {name: 'Screenshot 1 of 1'}));
 
         expect(screen.queryByRole('button', {name: 'Next screenshot'})).not.toBeInTheDocument();
