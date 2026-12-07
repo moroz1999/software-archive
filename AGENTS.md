@@ -59,6 +59,7 @@ Read ONLY the documents relevant to your task.
 ### Core Documentation
 - **[docs/domain.md](docs/domain.md)** - Archive domain and entities: WHAT the archive does, never HOW
 - **[docs/features/](docs/features/)** - How individual features are built: the implementation behind a domain document
+- **[docs/formats/](docs/formats/)** - Specifications of the native screenshot formats of the machines
 - **[docs/local-dev.md](docs/local-dev.md)** - Running the stack locally and reaching it over HTTP
 - **[docs/deploy.md](docs/deploy.md)** - Production stack in Docker Compose behind Caddy: first start, volumes
 - **[docs/value-objects.md](docs/value-objects.md)** - Value objects of the backend's domain, commands and entities; scalars only in request/response and persistence

@@ -204,8 +204,8 @@
         tell('started');
     }
 
-    // A native screenshot: the screen page shown, the scroll register, the palette and the monitor. The AZBK, with a video
-    // system of its own, has none.
+    // A native screenshot of the mode the BK is in (docs/formats): the screen page shown and the scroll register, and the
+    // palette of a BK-0011M in colour. The AZBK, with a video system of its own, has none.
     const SCREEN_WORDS = 8192;
     const SCREEN_PAGE = 8192;
     const SCREEN_PAGE_5 = 57344;
@@ -217,7 +217,9 @@
         }
         const {memory, config} = base.getState();
         const page = config.is11M && (config.paletteReg & PAGE_6) === 0 ? SCREEN_PAGE_5 : SCREEN_PAGE;
-        const bytes = new Uint8Array(SCREEN_WORDS * 2 + 4);
+        const mono = config.videoMode === MONITORS.mono;
+        const palette = !mono && config.is11M;
+        const bytes = new Uint8Array(SCREEN_WORDS * 2 + 2 + (palette ? 1 : 0));
         for (let word = 0; word < SCREEN_WORDS; word += 1) {
             const value = memory[page + word] & 0xffff;
             bytes[word * 2] = value & 0xff;
@@ -226,9 +228,11 @@
         const scroll = config.scrollReg & 0xffff;
         bytes[SCREEN_WORDS * 2] = scroll & 0xff;
         bytes[SCREEN_WORDS * 2 + 1] = scroll >>> 8;
-        bytes[SCREEN_WORDS * 2 + 2] = config.is11M ? (config.paletteReg >>> 8) & 0xf : 0;
-        bytes[SCREEN_WORDS * 2 + 3] = config.videoMode === MONITORS.mono ? 0 : 1;
-        window.parent.postMessage({screenshot: {extension: 'bkscr', bytes}}, window.location.origin);
+        if (palette) {
+            bytes[SCREEN_WORDS * 2 + 2] = (config.paletteReg >>> 8) & 0xf;
+        }
+        const extension = mono ? 'bkm' : (palette ? 'bk11' : 'bkc');
+        window.parent.postMessage({screenshot: {extension, bytes}}, window.location.origin);
     }
 
     window.addEventListener('keydown', (event) => {

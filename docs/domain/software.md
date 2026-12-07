@@ -81,8 +81,9 @@ Screenshots are part of what the archive knows, as much as its records: they are
 
 ### Native screenshots
 A picture captured from a PC differs from source to source: cropped, scaled, with its own idea of the colours of the machine. A native screenshot is what the machine itself had: its screen memory as it was and the registers that say how the machine showed it — the palette, the scroll, the video mode. Drawn from that, every screenshot of a platform comes out whole, of one size and in one palette, and can always be drawn anew at full quality. The archive replaces the PC pictures with native screenshots step by step.
-- Each machine has its formats of its own, told by the extension of the file: a dump of the screen memory followed by the registers its picture needs. There is no format common to all machines.
-- A machine shows its screen in several video modes; which one a native screenshot was taken in is told by the screenshot itself.
+- Each video mode of a machine has a format of its own, told by the extension of the file: only the screen memory the mode shows and the registers its picture needs, of one fixed size. There is no format common to modes or machines, and nothing in a file says what its extension already says.
+- A screenshot is drawn in the resolution of its own mode; modes are not brought to one size.
+- The monitor a BK program was looked at on, black-and-white or colour, is part of its format: a program drawn for one looks wrong on the other.
 - A native screenshot is taken while a release is played: F11 stores the screen of the running program among the screenshots of the page it is played from — of the software when played from the software page, of the release when played from the release page. It is added after the screenshots already there. F11 is given up by every emulator for that; the reset it does on the Vector is the restart of the window.
 - Only whoever may change the screenshots of that gallery can take one; for anyone else F11 does nothing.
 - The Vector, the BK-0010 and BK-0011M and the Agat-7 and Agat-9 have native screenshots; the AZBK, with a video system of its own, does not yet.

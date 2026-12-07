@@ -215,9 +215,9 @@ class SoftwareScreenshotsTest {
                 null,
                 List.of(new Screenshot(
                         new ScreenshotId(UUID.fromString("00000000-0000-0000-0055-000000000077")),
-                        ScreenshotFormat.VECTOR_SCREEN,
-                        new ScreenshotFileName("elite.vscr"),
-                        32787)),
+                        ScreenshotFormat.VECTOR_256,
+                        new ScreenshotFileName("elite.v6c"),
+                        32786)),
                 MEMBER);
 
         assertThat(software.screenshotsOfNewSizes(List.of(ScreenshotImages.image(ScreenshotImages.pngOf(500)))))

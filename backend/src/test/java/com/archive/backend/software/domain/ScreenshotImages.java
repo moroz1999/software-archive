@@ -47,23 +47,9 @@ public final class ScreenshotImages {
                 () -> new ByteArrayInputStream(bytes));
     }
 
-    /** A native screenshot of the Vector-06C: its screen memory, palette, scroll, border and mode. */
+    /** A native screenshot of the Vector-06C in its mode of 256 points: screen memory, palette, scroll and border. */
     public static byte[] vectorScreen() {
-        return new byte[32768 + 16 + 3];
-    }
-
-    /** A native screenshot of the BK: its screen page, scroll register, palette and monitor. */
-    public static byte[] bkScreen() {
-        return new byte[16384 + 4];
-    }
-
-    /** A native screenshot of the Agat: its header (model, mode, palette, Apple II switches), then the memory shown. */
-    public static byte[] agatScreen(int model, int mode, int apple, int memory) {
-        byte[] bytes = new byte[4 + memory];
-        bytes[0] = (byte) model;
-        bytes[1] = (byte) mode;
-        bytes[3] = (byte) apple;
-        return bytes;
+        return new byte[32768 + 16 + 2];
     }
 
     /** A PNG of exactly the size. */

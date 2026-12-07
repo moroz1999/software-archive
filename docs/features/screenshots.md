@@ -13,17 +13,32 @@ The screenshots of software and of its releases ([domain/software.md](../domain/
 
 ## Native screenshots
 
-A native screenshot ([domain/software.md](../domain/software.md#native-screenshots)) is a format of its own for each machine, told by the extension of the file name (`ScreenshotFormat.nativeOf`) and checked by its size (`NativeScreens`); any other file is still told by its first bytes. A file with a native extension and another size is refused as `screenshot.format-unsupported`. It is served as `application/octet-stream`; the galleries show it as a broken picture until a viewer draws it.
+A native screenshot ([domain/software.md](../domain/software.md#native-screenshots)) is a format of its own for each video mode of a machine, told by the extension of the file name (`ScreenshotFormat.nativeOf`) and checked by its one size (`ScreenshotFormat.fitsNative`); any other file is still told by its first bytes. A file with a native extension and another size is refused as `screenshot.format-unsupported`. It is served as `application/octet-stream`; the galleries show it as a broken picture until a viewer draws it.
 
-| Extension | Machine | Layout |
-|---|---|---|
-| `.vscr` | Vector-06C | 32 768 bytes of screen memory `8000–FFFF` as is (four planes of 8 KB); 16 palette bytes as written to the port (`BBGGGRRR`); the scroll byte; the border colour index; the mode, 0 for 256 points, 1 for 512. 32 787 bytes |
-| `.bkscr` | BK-0010, BK-0011M | the screen page shown, 16 384 bytes (page 5 or 6 of the BK-0011M); the scroll register `177664`, two bytes, low first, with its bit 9 of the full screen; the palette number 0–15 (always 0 on the BK-0010); the monitor, 0 black and white, 1 colour. 16 388 bytes |
-| `.agscr` | Agat-7, Agat-9 | a header of four bytes: the model, 7 or 9; the value of the mode port; the palette 0–3 of the Agat-9; the Apple II switches of the Agat-9 (bit 0 the Apple II mode, 1 text, 2 mixed, 3 the second page). Then the memory the mode shows: 2 KB for text and low resolution graphics, 8 KB for middle and high resolution graphics of the Agat-7 and for ЦГСР and МГВР of the Agat-9, 16 KB over two banks for ЦГВР and МГДП; in the Apple II mode the text page of 1 KB and then the graphics page of 8 KB |
-
-- They are taken in the window of a release by F11 ([release-play.md](release-play.md#native-screenshots)) and uploaded by the usual call, named after the program that was started (`ELITE.R0M` → `ELITE.vscr`).
+- They are taken in the window of a release by F11 ([release-play.md](release-play.md#native-screenshots)) and uploaded by the usual call, named after the program that was started (`ELITE.R0M` → `ELITE.v6c`).
 - An import adds no screenshots to software whose screenshots hold a native one (`Software.screenshotsOfNewSizes`).
-- The registers are those of the moment F11 was pressed: a program that changes the palette, the scroll or the mode within a frame is drawn otherwise than it was seen.
+
+Each format has its specification; the window chooses it by the mode the machine is in when F11 is pressed:
+
+- [`.v6c`](../formats/v6c.md) — Vector-06C, 256 points
+- [`.v6h`](../formats/v6h.md) — Vector-06C, 512 points
+- [`.bkm`](../formats/bkm.md) — BK, black-and-white monitor
+- [`.bkc`](../formats/bkc.md) — BK-0010, colour monitor
+- [`.bk11`](../formats/bk11.md) — BK-0011M, colour monitor
+- [`.a7l`](../formats/a7l.md) — Agat-7, ГНР
+- [`.a7m`](../formats/a7m.md) — Agat-7, ГСР
+- [`.a7h`](../formats/a7h.md) — Agat-7, ГВР
+- [`.a7t`](../formats/a7t.md) — Agat-7, АЦР-32
+- [`.a7w`](../formats/a7w.md) — Agat-7, АЦР-64
+- [`.a9c`](../formats/a9c.md) — Agat-9, ЦГВР
+- [`.a9m`](../formats/a9m.md) — Agat-9, ЦГСР
+- [`.a9h`](../formats/a9h.md) — Agat-9, МГВР
+- [`.a9d`](../formats/a9d.md) — Agat-9, МГДП
+- [`.a9t`](../formats/a9t.md) — Agat-9, АЦР-32
+- [`.a9w`](../formats/a9w.md) — Agat-9, АЦР-64
+- [`.a2t`](../formats/a2t.md) — Agat-9, Apple II text
+- [`.a2h`](../formats/a2h.md) — Agat-9, Apple II graphics
+- [`.a2x`](../formats/a2x.md) — Agat-9, Apple II mixed
 
 ## Card
 

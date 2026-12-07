@@ -462,14 +462,14 @@ describe(PlayReleaseButton, () => {
             const gallery = screenshotsQuery(SOFTWARE, null).queryKey;
             queryClient.setQueryData(gallery, []);
 
-            emulatorTakes(await running(), {extension: 'vscr', bytes: SCREEN});
+            emulatorTakes(await running(), {extension: 'v6c', bytes: SCREEN});
 
             await expect(screen.findByText('Screenshot saved')).resolves.toBeInTheDocument();
             expect(fetchMock.mock.calls[1]?.[0]).toBe(OF_SOFTWARE);
 
             const file = sentFile(fetchMock);
 
-            expect(file?.name).toBe('ELITE.vscr');
+            expect(file?.name).toBe('ELITE.v6c');
             await expect(file?.arrayBuffer().then((bytes) => new Uint8Array(bytes))).resolves.toStrictEqual(SCREEN);
             expect(queryClient.getQueryState(gallery)?.isInvalidated).toBe(true);
         });
@@ -478,7 +478,7 @@ describe(PlayReleaseButton, () => {
             const fetchMock = stubFetch(program, json([SAVED], 201));
             renderButton(ELITE, 'release');
 
-            emulatorTakes(await running(), {extension: 'vscr', bytes: SCREEN});
+            emulatorTakes(await running(), {extension: 'v6c', bytes: SCREEN});
 
             await expect(screen.findByText('Screenshot saved')).resolves.toBeInTheDocument();
             expect(fetchMock.mock.calls[1]?.[0]).toBe(OF_RELEASE);
@@ -488,7 +488,7 @@ describe(PlayReleaseButton, () => {
             const fetchMock = stubFetch(program);
             renderButton();
 
-            emulatorTakes(await running(), {extension: 'vscr', bytes: SCREEN});
+            emulatorTakes(await running(), {extension: 'v6c', bytes: SCREEN});
 
             await new Promise((resolve) => {
                 setTimeout(resolve, 50);
@@ -502,7 +502,7 @@ describe(PlayReleaseButton, () => {
             const fetchMock = stubFetch(program, json([SAVED], 201));
             renderButton(ELITE, 'software');
 
-            emulatorTakes(await running(), {extension: 'vscr', bytes: SCREEN}, window);
+            emulatorTakes(await running(), {extension: 'v6c', bytes: SCREEN}, window);
 
             await new Promise((resolve) => {
                 setTimeout(resolve, 50);
@@ -515,7 +515,7 @@ describe(PlayReleaseButton, () => {
             stubFetch(program, json({status: 403, code: 'access.denied'}, 403));
             renderButton(ELITE, 'software');
 
-            emulatorTakes(await running(), {extension: 'vscr', bytes: SCREEN});
+            emulatorTakes(await running(), {extension: 'v6c', bytes: SCREEN});
 
             await expect(screen.findByRole('alert')).resolves.toHaveTextContent('The screenshot was not saved: you may not change these screenshots.');
         });
@@ -524,7 +524,7 @@ describe(PlayReleaseButton, () => {
             stubFetch(program, json({status: 422, code: 'screenshot.format-unsupported', errors: [{field: 'files', code: 'screenshot.format-unsupported'}]}, 422));
             renderButton(ELITE, 'software');
 
-            emulatorTakes(await running(), {extension: 'vscr', bytes: SCREEN});
+            emulatorTakes(await running(), {extension: 'v6c', bytes: SCREEN});
 
             await expect(screen.findByRole('alert')).resolves.toHaveTextContent('The screenshot was not saved: the archive does not take it.');
         });
@@ -537,7 +537,7 @@ describe(PlayReleaseButton, () => {
             stubFetch(program, json({status: 500}, 500));
             renderButton(ELITE, 'software');
 
-            emulatorTakes(await running(), {extension: 'vscr', bytes: SCREEN});
+            emulatorTakes(await running(), {extension: 'v6c', bytes: SCREEN});
 
             await waitFor(() => {
                 expect(reports.map(({error}) => error.kind)).toStrictEqual(['server']);

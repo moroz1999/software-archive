@@ -66,71 +66,53 @@ class ScreenshotImageTest {
                 .isInstanceOf(ScreenshotTooLargeException.class);
     }
 
+    /** Every native format, one for each video mode of a machine, by its extension and its size. */
+    private static final Object[][] NATIVE = {
+        {"v6c", 32786, ScreenshotFormat.VECTOR_256},
+        {"v6h", 32786, ScreenshotFormat.VECTOR_512},
+        {"bkm", 16386, ScreenshotFormat.BK_MONO},
+        {"bkc", 16386, ScreenshotFormat.BK0010_COLOUR},
+        {"bk11", 16387, ScreenshotFormat.BK0011_COLOUR},
+        {"a7l", 2048, ScreenshotFormat.AGAT7_LOW},
+        {"a7m", 8192, ScreenshotFormat.AGAT7_MIDDLE},
+        {"a7h", 8192, ScreenshotFormat.AGAT7_HIGH},
+        {"a7t", 2048, ScreenshotFormat.AGAT7_TEXT32},
+        {"a7w", 2049, ScreenshotFormat.AGAT7_TEXT64},
+        {"a9c", 16385, ScreenshotFormat.AGAT9_COLOUR},
+        {"a9m", 8192, ScreenshotFormat.AGAT9_MIDDLE},
+        {"a9h", 8193, ScreenshotFormat.AGAT9_MONO},
+        {"a9d", 16385, ScreenshotFormat.AGAT9_DOUBLE},
+        {"a9t", 2048, ScreenshotFormat.AGAT9_TEXT32},
+        {"a9w", 2048, ScreenshotFormat.AGAT9_TEXT64},
+        {"a2t", 1024, ScreenshotFormat.APPLE_TEXT},
+        {"a2h", 8192, ScreenshotFormat.APPLE_GRAPHICS},
+        {"a2x", 9216, ScreenshotFormat.APPLE_MIXED},
+    };
+
     @Test
     void tellsANativeScreenshotByTheExtensionOfItsFile() {
-        assertThat(ScreenshotImages.image(ScreenshotImages.vectorScreen(), "elite.vscr")
-                        .format())
-                .isEqualTo(ScreenshotFormat.VECTOR_SCREEN);
-        assertThat(ScreenshotImages.image(ScreenshotImages.bkScreen(), "monty.bkscr")
-                        .format())
-                .isEqualTo(ScreenshotFormat.BK_SCREEN);
-        assertThat(ScreenshotImages.image(ScreenshotImages.agatScreen(7, 0x03, 0, 8192), "robbo.agscr")
-                        .format())
-                .isEqualTo(ScreenshotFormat.AGAT_SCREEN);
-        assertThat(ScreenshotImages.image(ScreenshotImages.vectorScreen(), "ELITE.VSCR")
-                        .format())
-                .isEqualTo(ScreenshotFormat.VECTOR_SCREEN);
+        for (Object[] format : NATIVE) {
+            assertThat(ScreenshotImages.image(new byte[(int) format[1]], "shot." + format[0])
+                            .format())
+                    .as("shot.%s", format[0])
+                    .isEqualTo(format[2]);
+        }
+        assertThat(ScreenshotImages.image(new byte[32786], "ELITE.V6C").format())
+                .isEqualTo(ScreenshotFormat.VECTOR_256);
     }
 
     @Test
     void refusesANativeScreenshotOfAnotherSize() {
-        assertThatThrownBy(() -> ScreenshotImages.image(ScreenshotImages.bkScreen(), "elite.vscr"))
-                .isInstanceOf(ScreenshotFormatUnsupportedException.class);
-        assertThatThrownBy(() -> ScreenshotImages.image(ScreenshotImages.vectorScreen(), "monty.bkscr"))
-                .isInstanceOf(ScreenshotFormatUnsupportedException.class);
-        assertThatThrownBy(() -> ScreenshotImages.image(ScreenshotImages.png(), "elite.vscr"))
-                .isInstanceOf(ScreenshotFormatUnsupportedException.class);
-    }
-
-    @Test
-    void takesTheMemoryOfTheAgatThatItsVideoModeShows() {
-        int[][] shown = {
-            // Agat-7: low, middle and high resolution graphics, text of 32 and of 64 columns
-            {7, 0x00, 0, 2048},
-            {7, 0x01, 0, 8192},
-            {7, 0x03, 0, 8192},
-            {7, 0x02, 0, 2048},
-            {7, 0x82, 0, 2048},
-            // Agat-9: colour graphics of high and middle resolution, text, mono graphics of 256 and 512 points
-            {9, 0x00, 0, 16384},
-            {9, 0x01, 0, 8192},
-            {9, 0x02, 0, 2048},
-            {9, 0x82, 0, 2048},
-            {9, 0x03, 0, 8192},
-            {9, 0x83, 0, 16384},
-            // Agat-9 in the Apple II mode: its text page and its graphics page
-            {9, 0x00, 1, 1024 + 8192},
-        };
-        for (int[] screen : shown) {
-            assertThat(ScreenshotImages.image(
-                                    ScreenshotImages.agatScreen(screen[0], screen[1], screen[2], screen[3]),
-                                    "shot.agscr")
-                            .format())
-                    .as("model %d, mode %02x, Apple II %d", screen[0], screen[1], screen[2])
-                    .isEqualTo(ScreenshotFormat.AGAT_SCREEN);
+        for (Object[] format : NATIVE) {
+            int size = (int) format[1];
+            assertThatThrownBy(() -> ScreenshotImages.image(new byte[size - 1], "shot." + format[0]))
+                    .as("shot.%s of %d bytes", format[0], size - 1)
+                    .isInstanceOf(ScreenshotFormatUnsupportedException.class);
+            assertThatThrownBy(() -> ScreenshotImages.image(new byte[size + 1], "shot." + format[0]))
+                    .as("shot.%s of %d bytes", format[0], size + 1)
+                    .isInstanceOf(ScreenshotFormatUnsupportedException.class);
         }
-    }
-
-    @Test
-    void refusesAnAgatScreenshotWhoseMemoryIsNotWhatItsModeShows() {
-        assertThatThrownBy(() -> ScreenshotImages.image(ScreenshotImages.agatScreen(7, 0x03, 0, 2048), "shot.agscr"))
-                .isInstanceOf(ScreenshotFormatUnsupportedException.class);
-        assertThatThrownBy(() -> ScreenshotImages.image(ScreenshotImages.agatScreen(9, 0x00, 0, 8192), "shot.agscr"))
-                .isInstanceOf(ScreenshotFormatUnsupportedException.class);
-        // The Agat-7 has no Apple II mode, and no machine is numbered 8
-        assertThatThrownBy(() -> ScreenshotImages.image(ScreenshotImages.agatScreen(7, 0x00, 1, 9216), "shot.agscr"))
-                .isInstanceOf(ScreenshotFormatUnsupportedException.class);
-        assertThatThrownBy(() -> ScreenshotImages.image(ScreenshotImages.agatScreen(8, 0x03, 0, 8192), "shot.agscr"))
+        assertThatThrownBy(() -> ScreenshotImages.image(ScreenshotImages.png(), "elite.v6c"))
                 .isInstanceOf(ScreenshotFormatUnsupportedException.class);
     }
 }

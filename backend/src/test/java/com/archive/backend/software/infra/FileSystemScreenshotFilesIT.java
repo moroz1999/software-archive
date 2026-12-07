@@ -85,8 +85,8 @@ class FileSystemScreenshotFilesIT {
     @Test
     void findsANativeScreenshotAsBytesOfNoPicture() {
         inTransaction(() -> {
-            ofSoftware(screenshot, "vscr");
-            files.store(screenshot, ScreenshotImages.image(ScreenshotImages.vectorScreen(), "elite.vscr"));
+            ofSoftware(screenshot, "v6c");
+            files.store(screenshot, ScreenshotImages.image(ScreenshotImages.vectorScreen(), "elite.v6c"));
         });
 
         assertThat(files.find(screenshot.value()))

@@ -238,8 +238,59 @@
         event.preventDefault();
     });
 
-    // F11 takes a native screenshot: the mode, the palette and the memory the Agat shows, handed to the site. The browser
-    // does not get the key.
+    // F11 takes a native screenshot of the mode the Agat is in (docs/formats), handed to the site. The browser does not get
+    // the key. The emulator gives the model, the mode port, the palette and the Apple II switches, then the memory shown.
+    const APPLE_MODE = 0x01;
+    const APPLE_TEXT = 0x02;
+    const APPLE_MIXED = 0x04;
+    const APPLE_TEXT_PAGE = 1024;
+    const INVERSE_TEXT = 0x04;
+
+    /** The parts one after another. */
+    function joined(...parts) {
+        const bytes = new Uint8Array(parts.reduce((size, part) => size + part.length, 0));
+        parts.reduce((offset, part) => {
+            bytes.set(part, offset);
+            return offset + part.length;
+        }, 0);
+        return bytes;
+    }
+
+    /** The format of the mode and its bytes; undefined for a mode with none. */
+    function nativeScreenshot(header, memory) {
+        const [model, port, palette, switches] = header;
+        const mode = port & 0x83;
+        const withByte = (byte) => joined(memory, [byte]);
+        if (model === 7) {
+            switch (mode) {
+                case 0x00: return {extension: 'a7l', bytes: memory};
+                case 0x01: return {extension: 'a7m', bytes: memory};
+                case 0x02: return {extension: 'a7t', bytes: memory};
+                case 0x03: return {extension: 'a7h', bytes: memory};
+                case 0x82: return {extension: 'a7w', bytes: withByte((port & INVERSE_TEXT) === 0 ? 1 : 0)};
+                default: return undefined;
+            }
+        }
+        if ((switches & APPLE_MODE) !== 0) {
+            const text = memory.slice(0, APPLE_TEXT_PAGE);
+            const graphics = memory.slice(APPLE_TEXT_PAGE);
+            if ((switches & APPLE_TEXT) !== 0) {
+                return {extension: 'a2t', bytes: text};
+            }
+            return (switches & APPLE_MIXED) !== 0 ? {extension: 'a2x', bytes: joined(graphics, text)} : {extension: 'a2h', bytes: graphics};
+        }
+        switch (mode) {
+            case 0x00:
+            case 0x80: return {extension: 'a9c', bytes: withByte(palette)};
+            case 0x01:
+            case 0x81: return {extension: 'a9m', bytes: memory};
+            case 0x02: return {extension: 'a9t', bytes: memory};
+            case 0x82: return {extension: 'a9w', bytes: memory};
+            case 0x03: return {extension: 'a9h', bytes: withByte(palette)};
+            default: return {extension: 'a9d', bytes: withByte(palette)};
+        }
+    }
+
     let machine;
     function takeScreenshot() {
         if (machine === undefined) {
@@ -247,8 +298,9 @@
         }
         const address = machine.ccall('wasm_native_screen', 'number', [], []);
         const size = machine.ccall('wasm_native_screen_size', 'number', [], []);
-        if (size > 0) {
-            window.parent.postMessage({screenshot: {extension: 'agscr', bytes: machine.HEAPU8.slice(address, address + size)}}, window.location.origin);
+        const screenshot = size > 4 ? nativeScreenshot(machine.HEAPU8.slice(address, address + 4), machine.HEAPU8.slice(address + 4, address + size)) : undefined;
+        if (screenshot !== undefined) {
+            window.parent.postMessage({screenshot}, window.location.origin);
         }
     }
     for (const type of ['keydown', 'keyup']) {

@@ -6,8 +6,8 @@ import java.util.Arrays;
 
 /**
  * The picture of a screenshot as uploaded, kept byte for byte, of at most {@link #MAX_BYTES}
- * (docs/domain/software.md#screenshots): a native screenshot of a machine by the extension of its file and of the size
- * its format gives it, anything else a PNG, JPEG, GIF, WebP or BMP by its content. It is judged by its first bytes and
+ * (docs/domain/software.md#screenshots): a native screenshot of a machine by the extension of its file and of the one size
+ * of its format, anything else a PNG, JPEG, GIF, WebP or BMP by its content. It is judged by its first bytes and
  * its size; the whole picture is only streamed to where it is kept.
  */
 @ValueObject
@@ -42,13 +42,13 @@ public final class ScreenshotImage {
             throw new ScreenshotTooLargeException();
         }
         ScreenshotFormat format = ScreenshotFormat.nativeOf(name)
-                .map(screen -> nativeScreen(screen, head, size))
+                .map(screen -> nativeScreen(screen, size))
                 .orElseGet(() -> formatOf(head));
         return new ScreenshotImage(format, name, size, content);
     }
 
-    private static ScreenshotFormat nativeScreen(ScreenshotFormat format, byte[] head, long size) {
-        if (!NativeScreens.fits(format, head, size)) {
+    private static ScreenshotFormat nativeScreen(ScreenshotFormat format, long size) {
+        if (!format.fitsNative(size)) {
             throw new ScreenshotFormatUnsupportedException();
         }
         return format;

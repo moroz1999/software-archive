@@ -18,7 +18,7 @@
 F11 in the window stores a native screenshot ([screenshots.md](screenshots.md#native-screenshots)) of the running program among the screenshots of the page the window was opened from: of the software on the software page, of the release on the release page. The page gives the button the gallery only when the visitor may change it; otherwise F11 does nothing. "Screenshot saved" is told in a toast ([design-system/toast.md](../design-system/toast.md)), a refusal in a toast of an error; a system failure goes to the error dialog.
 
 - The frame takes F11 in the capture phase, before the emulator and the browser: neither gets it. It posts `{screenshot: {extension, bytes}}` to the page; the page takes it from its own frame alone.
-- Emu80 and eCat give the bytes through functions of our forks, `wasmEmuGetNativeScreen` and `wasm_native_screen`, with their sizes; the frame copies them from the memory of the module (`HEAPU8`). The BK frame reads the screen page and the registers from the state of the emulator (`base.getState()`). The AZBK has none.
+- Emu80 and eCat give the bytes through functions of our forks, `wasmEmuGetNativeScreen` and `wasm_native_screen`, with their sizes; the frame copies them from the memory of the module (`HEAPU8`). The BK frame reads the screen page and the registers from the state of the emulator (`base.getState()`). The frame chooses the format by the mode the machine is in: the mode flag of the Vector, the monitor and the model of the BK, the mode port and the Apple II switches of the Agat; a mode with no format (an Agat-7 mode it does not have) gives nothing. The AZBK has none.
 
 ## Errors
 

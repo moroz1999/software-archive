@@ -36,13 +36,17 @@
         event.preventDefault();
     });
 
-    // F11 takes a native screenshot: the screen memory and the video registers of the Vector, handed to the site. Neither
-    // the emulator, for which it resets the machine, nor the browser get the key.
+    // F11 takes a native screenshot of the mode the Vector is in (docs/formats), handed to the site. Neither the emulator,
+    // for which it resets the machine, nor the browser get the key. The emulator gives the screen memory, the palette, the
+    // scroll and the border, and the mode in its last byte.
+    const VECTOR_SCREEN = 32768 + 16 + 2;
+
     function takeScreenshot() {
         const address = Module.ccall('wasmEmuGetNativeScreen', 'number', [], []);
         const size = Module.ccall('wasmEmuGetNativeScreenSize', 'number', [], []);
-        if (size > 0) {
-            window.parent.postMessage({screenshot: {extension: 'vscr', bytes: Module.HEAPU8.slice(address, address + size)}}, window.location.origin);
+        if (size === VECTOR_SCREEN + 1) {
+            const extension = Module.HEAPU8[address + VECTOR_SCREEN] === 1 ? 'v6h' : 'v6c';
+            window.parent.postMessage({screenshot: {extension, bytes: Module.HEAPU8.slice(address, address + VECTOR_SCREEN)}}, window.location.origin);
         }
     }
 
