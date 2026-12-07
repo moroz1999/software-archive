@@ -13,6 +13,7 @@ Countries and cities are listed by the name visitors see. Cities are chosen with
 Administrators keep the countries and the cities in the management, as a tree: every country with its cities under it, each with how many places of people, groups, labels and events are in it — a country counting those in its cities too.
 
 - A country or a city is added and edited with its names and its coordinates, a latitude and a longitude given both or not at all; coordinates are kept for later use and may stay unknown.
+- Adding a country or city opens its editing form in the management.
 - The cities of no known country are listed apart, over the tree, each with how many places are in it, and are put in a country one by one; the places in such a city are then in that country.
 - A city of no known country may turn out to be a country itself: an import takes every place it does not know as a country for a city. Such a city is made a country of its names and coordinates; every place in it is then in that country alone, primary as it was, and the city goes. A city of a country is never made one, nor a city an old record of a label names, as that record would have nowhere to go. A country of the same name already in the archive is not looked for: the two show up as possible duplicates.
 - A city is put in a country, or in none while its country is not known. Moving a city to another country moves every place in it there: the places follow their city.

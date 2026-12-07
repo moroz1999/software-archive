@@ -7,7 +7,7 @@ import {createPlaceMessages} from '../config/messages';
 
 export interface CreatePlaceProviderProps {
     readonly kind: PlaceKind;
-    readonly onCreated: () => void;
+    readonly onCreated: (id: string) => void;
     readonly children: ReactNode;
 }
 
@@ -17,9 +17,9 @@ export function CreatePlaceProvider({kind, onCreated, children}: CreatePlaceProv
     const queryClient = useQueryClient();
     const {mutate, isPending, error} = useMutation({
         mutationFn: (draft: PlaceDraft) => createPlace(kind, draft),
-        onSuccess: async () => {
+        onSuccess: async (id) => {
             await queryClient.invalidateQueries({queryKey: GEO_QUERY_KEY, refetchType: 'none'});
-            onCreated();
+            onCreated(id);
         },
     });
 

@@ -46,20 +46,22 @@ function LoadedView({softwareId, releaseId}: ReleaseViewProps) {
     const software = useSoftwareDetails();
     const releases = useSoftwareReleases();
     const softwareSkeleton = useSkeleton(software);
-    const releasesSkeleton = useSkeleton(releases);
+    const release = releases.data?.find((item) => item.id === releaseId);
+    // The cached list may predate the release. Wait for the refresh before checking for a missing release.
+    const releasePending = releases.isPending || (release === undefined && releases.fetchStatus !== 'idle');
+    const releasesSkeleton = useSkeleton({isPending: releasePending, isFetching: releases.isFetching});
 
-    if (softwareSkeleton || releasesSkeleton || software.isPending || releases.isPending) {
+    if (softwareSkeleton || releasesSkeleton || software.isPending) {
         return (
             <PageLayout title={<TextSkeleton variant="inherit" width="lg"/>} breadcrumbs="loading">
                 <div data-testid="release-view-skeleton" aria-hidden="true"><ReleaseViewSkeleton/></div>
             </PageLayout>
         );
     }
-    if (software.isLoadingError || releases.isLoadingError) {
+    if (software.isLoadingError || (release === undefined && releases.isError)) {
         // The error dialog shows why it failed (docs/error-handling.md).
         return null;
     }
-    const release = releases.data.find((item) => item.id === releaseId);
     if (release === undefined) {
         throw new NotFoundError('release.not-found');
     }

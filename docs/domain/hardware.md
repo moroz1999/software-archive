@@ -58,6 +58,7 @@ Hardware is shown grouped by its group, the groups in their order.
 
 ## Keeping the reference book
 Administrators add, edit and delete groups and hardware.
+- Adding a hardware group or item opens its editing form in the reference book.
 - The hardware list shows every item's platforms. It highlights items whose names are missing in any site language so administrators can find and fill in the gaps from any interface language.
 - A code is lower-case Latin letters and digits, words joined by a hyphen. It is given once, when the group or the item is added, and never changes: links and the search know things by it. Two groups, or two items, never share a code.
 - A name is given in Russian at least, in any other language of the site besides, at most 255 characters each.

@@ -1,8 +1,9 @@
 import {afterEach, describe, expect, it, vi} from 'vitest';
 import {render, screen, within} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import {createQueryClient} from '@/shared/api';
-import {json, noContent, stubFetchRoutes} from '@/shared/lib/test';
+import {softwareReleasesQuery} from '@/entities/software';
+import {type components, createQueryClient} from '@/shared/api';
+import {json, noContent, stubFetchRoutes, stubGlobalFetch, urlOf} from '@/shared/lib/test';
 import {App} from './App';
 import {type AppRouter, createAppRouter} from './router';
 
@@ -79,6 +80,45 @@ describe('release view routes', () => {
         expect(screen.getByText('05.10.1985')).toBeInTheDocument();
         expect(screen.getByText('1.1')).toBeInTheDocument();
         expect(screen.getByText('Mod')).toBeInTheDocument();
+    });
+
+    it('opens the new release even when refreshing the cached release list takes time', async () => {
+        const url = `/api/software/${SOFTWARE_ID}/releases`;
+        const release = {...RELEASE, type: 'mod', archive: null, launch: null, screenshots: []} satisfies components['schemas']['SoftwareReleaseDto'];
+        let answer: (response: Response) => void = () => undefined;
+        const later = new Promise<Response>((resolve) => {
+            answer = resolve;
+        });
+        const answers = new Map([
+            ['/api/auth/me', noContent()],
+            ['/api/platforms', json([{code: 'vector', name: 'Vector'}])],
+            ['/api/hardware?platform=vector', json([])],
+            [`/api/software/${SOFTWARE_ID}`, json(SOFTWARE)],
+            [`${url}/${RELEASE_ID}/screenshots`, json([])],
+            [`/api/releases/${RELEASE_ID}/comments`, json([])],
+        ]);
+        stubGlobalFetch(vi.fn<typeof fetch>((input, init) => {
+            const path = urlOf(input);
+            if (path === url) {
+                return init?.method === 'POST' ? Promise.resolve(json({id: RELEASE_ID}, 201)()) : later;
+            }
+            const response = answers.get(path);
+            return response === undefined ? Promise.reject(new TypeError(`Unexpected fetch: ${path}`)) : Promise.resolve(response());
+        }));
+        const queryClient = createQueryClient();
+        queryClient.setQueryData(softwareReleasesQuery(SOFTWARE_ID).queryKey, []);
+        window.history.replaceState(null, '', `/software/${SOFTWARE_ID}/releases/new`);
+        router = createAppRouter(queryClient);
+        render(<App router={router} queryClient={queryClient}/>);
+
+        await userEvent.click(await screen.findByRole('button', {name: 'Add release'}));
+
+        await expect(screen.findByTestId('release-view-skeleton')).resolves.toBeInTheDocument();
+
+        answer(json([release])());
+
+        await expect(screen.findByRole('heading', {level: 1, name: 'Elite AY'})).resolves.toBeInTheDocument();
+        expect(window.location.pathname).toBe(`/software/${SOFTWARE_ID}/releases/${RELEASE_ID}`);
     });
 
     it('shows the release description and effective hardware', async () => {

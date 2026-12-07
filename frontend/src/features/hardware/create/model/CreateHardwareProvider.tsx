@@ -10,7 +10,7 @@ export interface CreateHardwareProviderProps {
     /** The groups and the platforms an item of hardware is put in; undefined while they load. */
     readonly groups?: readonly HardwareGroupItem[] | undefined;
     readonly platforms?: readonly HardwarePlatformChoice[] | undefined;
-    readonly onCreated: () => void;
+    readonly onCreated: (code: string) => void;
     readonly children: ReactNode;
 }
 
@@ -23,9 +23,9 @@ export function CreateHardwareProvider({kind, groups, platforms, onCreated, chil
     const queryClient = useQueryClient();
     const {mutate, isPending, error} = useMutation({
         mutationFn: (draft: HardwareDraft) => createHardware(kind, draft),
-        onSuccess: async () => {
+        onSuccess: async (code) => {
             await queryClient.invalidateQueries({refetchType: 'none'});
-            onCreated();
+            onCreated(code);
         },
     });
 

@@ -7,7 +7,7 @@ Keeping the countries and the cities from the management ([domain/geo.md](../dom
 | Page | Path | Content |
 |---|---|---|
 | Geography | `/management/geography` | "Add country" and "Add city" next to the title; the management tabs; "Cities of no country" as a table of City, Places, Country — a choice of country and "Put in the country" — and "Make a country" for each, "Every city is in a country." without them; then "Possible duplicates", "No possible duplicates." without them; under it the tree of countries, folded to them, each country and city leading to its editing with the count of places in it |
-| Add country, Add city | `/management/geography/countries/new`, `/management/geography/cities/new` | Management tabs and an empty form; Cancel and the submit button both return to the tree |
+| Add country, Add city | `/management/geography/countries/new`, `/management/geography/cities/new` | Management tabs and an empty form. Cancel returns to the tree. Successful submission opens the new country's or city's editing form. |
 | Edit country, Edit city | `/management/geography/countries/{id}/edit`, `/management/geography/cities/{id}/edit` | Management tabs; "Merge into another" and "Delete" next to the title; the form with Cancel and "Save" back to the tree; the tree after merging or deleting |
 
 ## Cities of no country

@@ -14,6 +14,7 @@ Demoparties and competitions, the compos held at them, and the results of the wo
 
 - A compo is held at one event, under its official title, which is not unique: two compos of one event may be called alike. It may have a type, taken from the types of compo of ZXArt or the general one, and a source of its results, an address of http or https.
 - A new title, type or source keeps the compo's results.
+- Adding a compo opens its section on the event page. An administrator can open its editing there to enter results.
 - A compo is deleted only once it has no entries.
 
 ## Results

@@ -7,6 +7,7 @@ import {json, renderWithQueries, stubFetchRoutes} from '@/shared/lib/test';
 import {loadSoftwareNewPage} from '../index';
 
 const GAMES = '00000000-0000-0000-0006-000000000001';
+const ELITE = '00000000-0000-0000-0001-000000000001';
 
 describe('SoftwareNewPage', () => {
     // The page is a chunk of its own: loaded once up front, so its first import does not eat the time of a check.
@@ -18,15 +19,16 @@ describe('SoftwareNewPage', () => {
         vi.unstubAllGlobals();
     });
 
-    it('adds software and returns to the list', async () => {
+    it('adds software and opens the new software page', async () => {
         stubFetchRoutes(new Map([
             ['/api/platforms', json([{code: 'vector', name: 'Vector'}])],
             ['/api/hardware?platform=vector', json([])],
             ['/api/categories', json([])],
-            ['/api/software', json({id: '00000000-0000-0000-0001-000000000001'}, 201)],
+            ['/api/software', json({id: ELITE}, 201)],
         ]));
         const router = createMemoryRouter([
             {path: '/software', element: <p>Software list</p>},
+            {path: `/software/${ELITE}`, element: <h1>Elite</h1>},
             {path: '/software/new', lazy: {Component: loadSoftwareNewPage}, HydrateFallback: () => null},
         ], {initialEntries: ['/software/new']});
         renderWithQueries(<PlatformSelectionProvider><RouterProvider router={router}/></PlatformSelectionProvider>);
@@ -37,7 +39,7 @@ describe('SoftwareNewPage', () => {
         await userEvent.selectOptions(screen.getByRole('combobox', {name: 'Platform'}), await screen.findByRole('option', {name: 'Vector'}));
         await userEvent.click(screen.getByRole('button', {name: 'Add software'}));
 
-        await expect(screen.findByText('Software list')).resolves.toBeInTheDocument();
+        await expect(screen.findByRole('heading', {level: 1, name: 'Elite'})).resolves.toBeInTheDocument();
     });
 
     it('adds software in the categories chosen', async () => {
@@ -45,10 +47,11 @@ describe('SoftwareNewPage', () => {
             ['/api/platforms', json([{code: 'vector', name: 'Vector'}])],
             ['/api/hardware?platform=vector', json([])],
             ['/api/categories', json([{id: GAMES, title: 'Games', children: []}])],
-            ['/api/software', json({id: '00000000-0000-0000-0001-000000000001'}, 201)],
+            ['/api/software', json({id: ELITE}, 201)],
         ]));
         const router = createMemoryRouter([
             {path: '/software', element: <p>Software list</p>},
+            {path: `/software/${ELITE}`, element: <h1>Elite</h1>},
             {path: '/software/new', lazy: {Component: loadSoftwareNewPage}, HydrateFallback: () => null},
         ], {initialEntries: ['/software/new']});
         renderWithQueries(<PlatformSelectionProvider><RouterProvider router={router}/></PlatformSelectionProvider>);
@@ -58,8 +61,8 @@ describe('SoftwareNewPage', () => {
         await userEvent.click(await screen.findByRole('checkbox', {name: 'Games'}));
         await userEvent.click(screen.getByRole('button', {name: 'Add software'}));
 
-        await expect(screen.findByText('Software list')).resolves.toBeInTheDocument();
-
-        expect(fetchMock.mock.calls.find((call) => call[1]?.method === 'POST')?.[1]?.body).toContain(`"categories":["${GAMES}"]`);
+        await vi.waitFor(() => {
+            expect(fetchMock.mock.calls.find((call) => call[1]?.method === 'POST')?.[1]?.body).toContain(`"categories":["${GAMES}"]`);
+        });
     });
 });

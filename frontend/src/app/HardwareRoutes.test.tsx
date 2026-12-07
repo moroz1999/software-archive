@@ -127,20 +127,26 @@ describe('hardware routes', () => {
     });
 
     describe('groups', () => {
-        it('adds a group with its code and names and returns to the list', async () => {
-            const fetchMock = stubApi(ADMIN, {'POST /api/hardware-groups': json({code: 'video'}, 201)});
+        it('adds a hardware group with its code and names and opens its editing form', async () => {
+            const details = {code: 'new', names: {ru: 'Видео', en: 'Video'}} satisfies components['schemas']['HardwareGroupDetailsDto'];
+            const fetchMock = stubApi(ADMIN, {
+                'POST /api/hardware-groups': json({code: 'new'}, 201),
+                'GET /api/hardware-groups/new': json(details),
+            });
             openAt('/management/hardware/groups/new');
 
             await expect(screen.findByRole('heading', {level: 1, name: 'Add group'})).resolves.toBeInTheDocument();
 
-            await userEvent.type(screen.getByRole('textbox', {name: 'Code'}), 'video');
+            await userEvent.type(screen.getByRole('textbox', {name: 'Code'}), 'new');
             await userEvent.type(screen.getByRole('textbox', {name: 'Name in Russian'}), 'Видео');
             await userEvent.type(screen.getByRole('textbox', {name: 'Name in English'}), 'Video');
             await userEvent.click(screen.getByRole('button', {name: 'Add group'}));
 
-            await backAtTheList();
+            await expect(screen.findByRole('heading', {level: 1, name: 'Edit group'})).resolves.toBeInTheDocument();
+            expect(window.location.pathname).toBe('/management/hardware/groups/new/edit');
+            await expect(screen.findByRole('textbox', {name: 'Name in English'})).resolves.toHaveValue('Video');
 
-            expect(bodyOf(fetchMock, 'POST', '/api/hardware-groups')).toStrictEqual({code: 'video', names: {ru: 'Видео', en: 'Video'}});
+            expect(bodyOf(fetchMock, 'POST', '/api/hardware-groups')).toStrictEqual({code: 'new', names: {ru: 'Видео', en: 'Video'}});
         });
 
         it('asks for a code of lower-case letters and digits and for the Russian name before sending', async () => {
@@ -249,13 +255,15 @@ describe('hardware routes', () => {
     });
 
     describe('hardware', () => {
-        it('adds hardware with its code, names, group and platforms and returns to the list', async () => {
-            const fetchMock = stubApi(ADMIN, {'POST /api/hardware': json({code: 'gpu'}, 201)});
+        it('adds hardware with its code, names, group and platforms and opens its editing form', async () => {
+            const details = {code: 'new', names: {ru: 'Видеоускоритель'}, group: 'storage', platforms: ['vector', 'bk']} satisfies components['schemas']['HardwareDetailsDto'];
+            const fetchMock = stubApi(ADMIN, {
+                'POST /api/hardware': json({code: 'new'}, 201),
+                'GET /api/hardware/new': json(details),
+            });
             openAt('/management/hardware/new');
 
-            await expect(screen.findByRole('heading', {level: 1, name: 'Add hardware'})).resolves.toBeInTheDocument();
-
-            await userEvent.type(screen.getByRole('textbox', {name: 'Code'}), 'gpu');
+            await userEvent.type(await screen.findByRole('textbox', {name: 'Code'}), 'new');
             await userEvent.type(screen.getByRole('textbox', {name: 'Name in Russian'}), 'Видеоускоритель');
             await userEvent.selectOptions(screen.getByRole('combobox', {name: 'Group'}), await screen.findByRole('option', {name: 'Storage'}));
             const platforms = within(screen.getByRole('group', {name: 'Platforms'}));
@@ -263,9 +271,11 @@ describe('hardware routes', () => {
             await userEvent.click(platforms.getByRole('checkbox', {name: 'BK'}));
             await userEvent.click(screen.getByRole('button', {name: 'Add hardware'}));
 
-            await backAtTheList();
+            await expect(screen.findByRole('heading', {level: 1, name: 'Edit hardware'})).resolves.toBeInTheDocument();
+            expect(window.location.pathname).toBe('/management/hardware/new/edit');
+            await expect(screen.findByRole('textbox', {name: 'Name in Russian'})).resolves.toHaveValue('Видеоускоритель');
 
-            expect(bodyOf(fetchMock, 'POST', '/api/hardware')).toStrictEqual({code: 'gpu', names: {ru: 'Видеоускоритель'}, group: 'storage', platforms: ['vector', 'bk']});
+            expect(bodyOf(fetchMock, 'POST', '/api/hardware')).toStrictEqual({code: 'new', names: {ru: 'Видеоускоритель'}, group: 'storage', platforms: ['vector', 'bk']});
         });
 
         it('offers the groups in their order and the platforms by name', async () => {

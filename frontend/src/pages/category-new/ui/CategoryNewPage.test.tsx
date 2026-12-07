@@ -13,12 +13,12 @@ describe('CategoryNewPage', () => {
         vi.unstubAllGlobals();
     });
 
-    it('adds a category and returns to the categories', async () => {
+    it('adds a category and opens its editing form', async () => {
         stubFetch(json([{id: '00000000-0000-0000-0006-000000000001', title: 'Games', children: []}]), json({id: ACTION}, 201));
         const queryClient = createQueryClient();
         const router = createMemoryRouter([
             {path: '/management/categories', element: <p>Categories list</p>},
-            {path: '/categories', element: <p>Old categories list</p>},
+            {path: `/management/categories/${ACTION}/edit`, element: <h1>Edit category</h1>},
             {path: '/management/categories/new', loader: preloadCategoryNewPage(queryClient), lazy: {Component: loadCategoryNewPage}, HydrateFallback: () => null},
         ], {initialEntries: ['/management/categories/new']});
         renderWithQueries(<RouterProvider router={router}/>, queryClient);
@@ -33,6 +33,6 @@ describe('CategoryNewPage', () => {
         await userEvent.type(screen.getByRole('textbox', {name: 'Title in Russian'}), 'Серии');
         await userEvent.click(screen.getByRole('button', {name: 'Add category'}));
 
-        await expect(screen.findByText('Categories list')).resolves.toBeInTheDocument();
+        await expect(screen.findByRole('heading', {level: 1, name: 'Edit category'})).resolves.toBeInTheDocument();
     });
 });

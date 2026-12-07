@@ -125,15 +125,16 @@ function Compos({event, canChange}: {readonly event: string; readonly canChange:
     const {t} = useTranslation();
     const query = useEventCompoResults();
     const skeleton = useSkeleton(query);
-    const loaded = !skeleton && query.isSuccess;
     const {hash} = useLocation();
+    const anchor = anchorFromHash(hash);
+    const target = skeleton ? undefined : query.data?.find(({id}) => compoAnchor(id) === anchor)?.id;
 
-    // The sections come after the page: a link to a compo is followed once its section is there.
+    // Cached results can appear before the new compo. Scroll once the linked section is present.
     useEffect(() => {
-        if (loaded && hash !== '') {
-            document.getElementById(decodeURIComponent(hash.slice(1)))?.scrollIntoView();
+        if (target !== undefined) {
+            document.getElementById(compoAnchor(target))?.scrollIntoView();
         }
-    }, [loaded, hash]);
+    }, [target]);
 
     if (skeleton || query.isPending) {
         return <ComposSkeleton/>;
@@ -149,6 +150,14 @@ function Compos({event, canChange}: {readonly event: string; readonly canChange:
             {query.data.map((compo) => <Compo key={compo.id} event={event} compo={compo} canChange={canChange}/>)}
         </Stack>
     );
+}
+
+function anchorFromHash(hash: string): string {
+    try {
+        return decodeURIComponent(hash.slice(1));
+    } catch {
+        return '';
+    }
 }
 
 function Compo({event, compo, canChange}: {readonly event: string; readonly compo: CompoResults; readonly canChange: boolean}) {

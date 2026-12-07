@@ -1,7 +1,7 @@
 import {afterEach, describe, expect, it, vi} from 'vitest';
 import {render, screen, within} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import {createQueryClient} from '@/shared/api';
+import {type components, createQueryClient} from '@/shared/api';
 import {json, noContent, stubGlobalFetch} from '@/shared/lib/test';
 import {App} from './App';
 import {type AppRouter, createAppRouter} from './router';
@@ -124,8 +124,12 @@ describe('geography routes', () => {
         await expect(screen.findByRole('heading', {level: 1, name: 'Not found'})).resolves.toBeInTheDocument();
     });
 
-    it('adds a country with its names and coordinates and returns to the tree', async () => {
-        const fetchMock = stubApi(ADMIN, {'POST /api/countries': json({id: NEW_ID}, 201)});
+    it('adds a country with its names and coordinates and opens its editing form', async () => {
+        const details = {id: NEW_ID, names: {ru: 'Норвегия', en: 'Norway'}, latitude: 60.5, longitude: 8.5} satisfies components['schemas']['CountryDetailsDto'];
+        const fetchMock = stubApi(ADMIN, {
+            'POST /api/countries': json({id: NEW_ID}, 201),
+            [`GET /api/countries/${NEW_ID}`]: json(details),
+        });
         openAt('/management/geography/countries/new');
 
         await userEvent.type(await screen.findByRole('textbox', {name: 'Name in Russian'}), 'Норвегия');
@@ -134,7 +138,9 @@ describe('geography routes', () => {
         await userEvent.type(screen.getByRole('textbox', {name: 'Longitude'}), '8.5');
         await userEvent.click(screen.getByRole('button', {name: 'Add country'}));
 
-        await backAtTheTree();
+        await expect(screen.findByRole('heading', {level: 1, name: 'Edit country'})).resolves.toBeInTheDocument();
+        expect(window.location.pathname).toBe(`/management/geography/countries/${NEW_ID}/edit`);
+        await expect(screen.findByRole('textbox', {name: 'Latitude'})).resolves.toHaveValue('60.5');
 
         expect(bodyOf(fetchMock, 'POST', '/api/countries')).toStrictEqual({names: {ru: 'Норвегия', en: 'Norway'}, latitude: 60.5, longitude: 8.5, countryId: null});
     });
@@ -191,15 +197,21 @@ describe('geography routes', () => {
         await expect(within(screen.getByRole('alertdialog')).findByText('The country has cities or places in it: it cannot be deleted.')).resolves.toBeInTheDocument();
     });
 
-    it('adds a city in the country chosen', async () => {
-        const fetchMock = stubApi(ADMIN, {'POST /api/cities': json({id: NEW_ID}, 201)});
+    it('adds a city and opens its editing form with the country chosen', async () => {
+        const details = {id: NEW_ID, names: {ru: 'Турку'}, countryId: FINLAND, latitude: null, longitude: null} satisfies components['schemas']['CityDetailsDto'];
+        const fetchMock = stubApi(ADMIN, {
+            'POST /api/cities': json({id: NEW_ID}, 201),
+            [`GET /api/cities/${NEW_ID}`]: json(details),
+        });
         openAt('/management/geography/cities/new');
 
         await userEvent.type(await screen.findByRole('textbox', {name: 'Name in Russian'}), 'Турку');
         await userEvent.selectOptions(screen.getByRole('combobox', {name: 'Country'}), await screen.findByRole('option', {name: 'Finland'}));
         await userEvent.click(screen.getByRole('button', {name: 'Add city'}));
 
-        await backAtTheTree();
+        await expect(screen.findByRole('heading', {level: 1, name: 'Edit city'})).resolves.toBeInTheDocument();
+        expect(window.location.pathname).toBe(`/management/geography/cities/${NEW_ID}/edit`);
+        await expect(screen.findByRole('combobox', {name: 'Country'})).resolves.toHaveValue(FINLAND);
 
         expect(bodyOf(fetchMock, 'POST', '/api/cities')).toStrictEqual({names: {ru: 'Турку'}, countryId: FINLAND, latitude: null, longitude: null});
     });

@@ -1,5 +1,5 @@
 import {useNavigate, useParams} from 'react-router';
-import {compoEditPath, requireEventId} from '@/entities/events';
+import {compoPath, requireEventId} from '@/entities/events';
 import {CompoCreator} from '@/widgets/event-editor';
 
 export function CompoNewPage() {
@@ -7,7 +7,7 @@ export function CompoNewPage() {
     const navigate = useNavigate();
     return (
         <CompoCreator event={event} onCreated={(id) => {
-            void navigate(compoEditPath(event, id));
+            void navigate(compoPath(event, id));
         }}/>
     );
 }

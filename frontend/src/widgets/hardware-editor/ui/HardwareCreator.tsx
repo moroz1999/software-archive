@@ -9,7 +9,7 @@ import {useHardwareChoices} from './hardware-choices';
 export interface HardwareCreatorProps {
     readonly kind: HardwareKind;
     /** Called once the group or the item is added. */
-    readonly onCreated: () => void;
+    readonly onCreated: (code: string) => void;
     /** Navigation shared by the management pages. */
     readonly navigation?: ReactNode;
 }

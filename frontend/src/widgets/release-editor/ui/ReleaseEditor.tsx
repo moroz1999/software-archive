@@ -16,16 +16,16 @@ import {Stack} from '@/shared/ui/stack';
 export interface ReleaseCreatorProps {
     readonly softwareId: string;
     /** Called once the release is added. */
-    readonly onDone: () => void;
+    readonly onCreated: (id: string) => void;
 }
 
 /** The page of adding a release to software: its form with the hardware of the software's platform. */
-export function ReleaseCreator({softwareId, onDone}: ReleaseCreatorProps) {
+export function ReleaseCreator({softwareId, onCreated}: ReleaseCreatorProps) {
     const {t} = useTranslation();
     return (
         <WithSoftwareAndHardware id={softwareId} title={t('release.add')} skeleton={<ReleaseFormSkeleton/>} titleOf={(software) => t('release.addTo', {title: software.title})}>
             {(software, hardware) => (
-                <CreateReleaseProvider software={software} hardware={hardware} onCreated={onDone}>
+                <CreateReleaseProvider software={software} hardware={hardware} onCreated={onCreated}>
                     <ReleaseForm
                         submitLabel={t('release.add')}
                         actions={<Button href={softwarePath(softwareId)} color="secondary">{t('actions.cancel')}</Button>}

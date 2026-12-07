@@ -7,7 +7,7 @@ Keeping the hardware reference book and its groups from the management ([domain/
 | Page | Path | Content |
 |---|---|---|
 | Hardware | `/management/hardware` | Management tabs, add actions and a table in group order. Hardware and group names link to editing. Empty groups have their own row. Each item shows its platforms and missing name translations. |
-| Add group, Add hardware | `/management/hardware/groups/new`, `/management/hardware/new` | Management tabs and an empty form; Cancel and the submit button both return to the list |
+| Add group, Add hardware | `/management/hardware/groups/new`, `/management/hardware/new` | Management tabs and an empty form. Cancel returns to the list. Successful submission opens the new group's or item's editing form. |
 | Edit group, Edit hardware | `/management/hardware/groups/{code}/edit`, `/management/hardware/{code}/edit` | Management tabs; "Delete" next to the title; the form with Cancel and "Save" back to the list; the list after deleting |
 
 ## Form

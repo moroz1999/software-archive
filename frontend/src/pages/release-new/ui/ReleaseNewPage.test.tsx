@@ -7,6 +7,7 @@ import {json, renderWithQueries, stubFetchRoutes} from '@/shared/lib/test';
 import {loadReleaseNewPage, preloadReleaseNewPage} from '../index';
 
 const ID = '00000000-0000-0000-0001-000000000001';
+const RELEASE = '00000000-0000-0000-0007-000000000002';
 const ELITE = {id: ID, title: 'Elite', description: null, releaseDate: null, platform: {code: 'vector', name: 'Vector'}, hardware: [], categories: [], credits: [], sources: [], links: [], preservation: 'unknown', instructions: null, lineage: {kind: null, reliability: null, rework: [], source: null}, compilationItems: [], compilations: [], origins: [], added: {by: 'Zed', at: '2026-01-01T00:00:00Z'}, canChange: true};
 const AY = {code: 'ay8910', name: 'AY-3-8910', group: 'sound', groupName: 'Sound'};
 
@@ -14,6 +15,7 @@ function renderRoute() {
     const queryClient = createQueryClient();
     const router = createMemoryRouter([
         {path: '/software/:id', element: <p>Software view</p>},
+        {path: `/software/${ID}/releases/${RELEASE}`, element: <h1>Elite release</h1>},
         {path: '/software/:id/releases/new', loader: preloadReleaseNewPage(queryClient), lazy: {Component: loadReleaseNewPage}, HydrateFallback: () => null},
     ], {initialEntries: [`/software/${ID}/releases/new`]});
     renderWithQueries(<RouterProvider router={router}/>, queryClient);
@@ -23,7 +25,7 @@ function answer() {
     return stubFetchRoutes(new Map([
         [`/api/software/${ID}`, json(ELITE)],
         ['/api/hardware?platform=vector', json([AY])],
-        [`/api/software/${ID}/releases`, json({id: '00000000-0000-0000-0007-000000000002'}, 201)],
+        [`/api/software/${ID}/releases`, json({id: RELEASE}, 201)],
     ]));
 }
 
@@ -42,13 +44,13 @@ describe('ReleaseNewPage', () => {
         expect(screen.queryByTestId('release-editor-skeleton')).not.toBeInTheDocument();
     });
 
-    it('returns to the software after adding', async () => {
+    it('opens the new release page after adding it to the software', async () => {
         answer();
         renderRoute();
 
         await userEvent.click(await screen.findByRole('button', {name: 'Add release'}));
 
-        await expect(screen.findByText('Software view')).resolves.toBeInTheDocument();
+        await expect(screen.findByRole('heading', {level: 1, name: 'Elite release'})).resolves.toBeInTheDocument();
     });
 
     it('adds one archive together with the release', async () => {
@@ -59,7 +61,9 @@ describe('ReleaseNewPage', () => {
         await userEvent.upload(await screen.findByLabelText('Add archive'), archive);
         await userEvent.click(screen.getByRole('button', {name: 'Add release'}));
 
-        await expect(screen.findByText('Software view')).resolves.toBeInTheDocument();
+        await vi.waitFor(() => {
+            expect(fetchMock.mock.calls.some(([, init]) => init?.method === 'POST')).toBe(true);
+        });
 
         const request = fetchMock.mock.calls.find(([, init]) => init?.method === 'POST');
         const body = request?.[1]?.body;

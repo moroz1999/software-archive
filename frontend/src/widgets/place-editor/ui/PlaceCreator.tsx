@@ -8,7 +8,7 @@ import {PageLayout} from '@/shared/ui/page-layout';
 export interface PlaceCreatorProps {
     readonly kind: PlaceKind;
     /** Called once the country or the city is added. */
-    readonly onCreated: () => void;
+    readonly onCreated: (id: string) => void;
     /** Navigation shared by the management pages. */
     readonly navigation?: ReactNode;
 }

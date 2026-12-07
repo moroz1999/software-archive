@@ -90,6 +90,7 @@ describe('event editing routes', () => {
         router?.dispose();
         router = undefined;
         window.history.replaceState(null, '', '/');
+        vi.restoreAllMocks();
         vi.unstubAllGlobals();
     });
 
@@ -281,19 +282,52 @@ describe('event editing routes', () => {
     });
 
     describe('compo form', () => {
-        it('adds a compo to the event and opens its editing, where its works are entered', async () => {
-            const fetchMock = stubApi(ADMIN, {[`POST ${EVENT_URL}/compos`]: created(TINY)});
-            openAt(`/events/${CC}/compos/new`);
-            await screen.findByRole('heading', {level: 1, name: 'Add compo'});
+        it('adds a compo to the event and opens its results section', async () => {
+            const results = [{id: TINY, title: 'Tiny Intro', type: 'intro256', entries: []}] satisfies components['schemas']['CompoResultsDto'][];
+            const scroll = vi.spyOn(Element.prototype, 'scrollIntoView');
+            let added = false;
+            let answer: (response: Response) => void = () => undefined;
+            const later = new Promise<Response>((resolve) => {
+                answer = resolve;
+            });
+            const fetchMock = stubApi(ADMIN, {
+                [`POST ${EVENT_URL}/compos`]: () => {
+                    added = true;
+                    return created(TINY)();
+                },
+                [`GET ${EVENT_URL}/results`]: () => added ? later : json([])(),
+            });
+            openAt(`/events/${CC}`);
 
-            await userEvent.type(screen.getByRole('textbox', {name: 'Title'}), 'Tiny Intro');
+            await screen.findByText('No compos are recorded yet.');
+            await userEvent.click(screen.getByRole('link', {name: 'Add compo'}));
+            await userEvent.type(await screen.findByRole('textbox', {name: 'Title'}), 'Tiny Intro');
             await userEvent.selectOptions(screen.getByRole('combobox', {name: 'Type'}), '256-byte intro');
             await userEvent.type(screen.getByRole('textbox', {name: 'Results source'}), 'https://cc.org/results.txt');
             await userEvent.click(screen.getByRole('button', {name: 'Add compo'}));
 
-            await expect(screen.findByRole('heading', {level: 1, name: 'Edit compo'})).resolves.toBeInTheDocument();
-            expect(window.location.pathname).toBe(`/events/${CC}/compos/${TINY}/edit`);
+            await vi.waitFor(() => {
+                expect(window.location.pathname + window.location.hash).toBe(`/events/${CC}#compo-${TINY}`);
+            });
+
+            await screen.findByText('No compos are recorded yet.');
+            answer(json(results)());
+            const compo = await screen.findByRole('region', {name: 'Tiny Intro'});
+
+            expect(scroll.mock.instances).toContain(compo);
+            expect(within(compo).getByRole('link', {name: 'Edit compo'})).toHaveAttribute('href', `/events/${CC}/compos/${TINY}/edit`);
             expect(bodyOf(fetchMock, 'POST', `${EVENT_URL}/compos`)).toStrictEqual({title: 'Tiny Intro', type: 'intro256', resultsUrl: 'https://cc.org/results.txt'});
+        });
+
+        it('keeps the compo form and its title when the archive refuses the addition', async () => {
+            stubApi(ADMIN, {[`POST ${EVENT_URL}/compos`]: json({status: 403, code: 'event.forbidden'}, 403)});
+            openAt(`/events/${CC}/compos/new`);
+
+            await userEvent.type(await screen.findByRole('textbox', {name: 'Title'}), 'Tiny Intro');
+            await userEvent.click(screen.getByRole('button', {name: 'Add compo'}));
+
+            await expect(screen.findByText('Only an administrator may change events.')).resolves.toBeInTheDocument();
+            expect(screen.getByRole('textbox', {name: 'Title'})).toHaveValue('Tiny Intro');
         });
 
         it('offers every type of compo and none', async () => {
