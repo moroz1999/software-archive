@@ -223,9 +223,9 @@
                 tell('failed');
             },
         });
-        const machine = MACHINES[query.get('platform')][isLarge(extension, disk) ? 'large' : 'small'];
-        if (emulator.ccall('wasm_load_machine', 'number', ['string'], [`/computers/agat/${machine.config}`]) !== 0
-            || emulator.ccall('wasm_load_file', 'number', ['string', 'string'], [machine.drive, `/release/disk.${extension}`]) !== 0) {
+        const configuration = MACHINES[query.get('platform')][isLarge(extension, disk) ? 'large' : 'small'];
+        if (emulator.ccall('wasm_load_machine', 'number', ['string'], [`/computers/agat/${configuration.config}`]) !== 0
+            || emulator.ccall('wasm_load_file', 'number', ['string', 'string'], [configuration.drive, `/release/disk.${extension}`]) !== 0) {
             throw new Error('The machine does not take the disk');
         }
         emulator.ccall('wasm_reset', null, ['number'], [1]);
