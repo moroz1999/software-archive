@@ -59,14 +59,14 @@
     });
 
     // Keys of the debugger, the cheats and the full screen of the author's page stay with the browser; F11 takes a native
-    // screenshot instead (below).
+    // screenshot instead (below), whose listener stops the press of F11 itself: stopped here, it would never reach it.
     for (const type of ['keydown', 'keyup', 'keypress']) {
         window.addEventListener(type, (event) => {
             const chord = (event.ctrlKey && ['KeyL', 'Enter'].includes(event.code)) || (event.altKey && ['KeyD', 'Enter'].includes(event.code));
             if (event.code === 'F11') {
                 event.preventDefault();
             }
-            if (event.code === 'F11' || chord) {
+            if ((event.code === 'F11' && type !== 'keydown') || chord) {
                 event.stopImmediatePropagation();
             }
         }, true);
@@ -236,8 +236,11 @@
     }
 
     window.addEventListener('keydown', (event) => {
-        if (event.code === 'F11' && !event.repeat) {
-            takeScreenshot();
+        if (event.code === 'F11') {
+            event.stopImmediatePropagation();
+            if (!event.repeat) {
+                takeScreenshot();
+            }
         }
     }, true);
 
