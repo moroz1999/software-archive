@@ -16901,6 +16901,10 @@
         },
         "required" : [ "page", "sets" ]
       },
+      "Gallery" : {
+        "type" : "string",
+        "enum" : [ "screenshots", "maps", "covers", "adverts" ]
+      },
       "GeoDuplicatesDto" : {
         "type" : "object",
         "properties" : {

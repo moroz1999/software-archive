@@ -22,7 +22,7 @@ JUnit 5 with `spring-boot-starter-test`.
   - Each test JVM has one throwaway PostgreSQL and one Typesense (Testcontainers), started once and shared by all its contexts. The profile `fixtures` uses a database and a Typesense of its own, so the fixture data set never reaches the other tests.
   - A test either rolls back (`@Transactional`) or commits; after a class that commits, its database is reset to what the migrations make of it (`ResetDatabaseAfterCommittingTests`), so no class depends on what another left behind.
   - Test classes run in 4 parallel JVMs (`-Dit.forks=N` changes that; `-Dit.forks=1` runs them one by one, which also shows a test that depends on another).
-  - `OpenApiContractIT` checks that the OpenAPI document the frontend is typed from is the current one ([backend.md](backend.md#the-rest-contract-openapi)).
+  - `OpenApiContractIT` checks that the OpenAPI document the frontend is typed from is the current one ([backend.md](backend.md#the-rest-contract-openapi)); `PublicApiContractIT` does the same for the kept document of the public API ([features/public-api.md](features/public-api.md)).
   - Test settings are in `src/test/resources/config/application.properties`: the search worker is off its schedule there, so a test drives it; Typesense fails a call at once instead of retrying.
 
 | Layer | Test |

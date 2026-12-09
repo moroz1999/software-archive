@@ -1,0 +1,2589 @@
+{
+  "openapi" : "3.1.0",
+  "info" : {
+    "description" : "Read-only access to everything the archive keeps about software, its releases, people, groups, labels, categories and events. No signing in. Lists are pages in the order of ids, at most 100 entries each. Addresses of pictures and files are from the root of the site.",
+    "title" : "Software archive: public API",
+    "version" : "1"
+  },
+  "servers" : [ {
+    "url" : "/"
+  } ],
+  "paths" : {
+    "/api/public/v1/categories" : {
+      "get" : {
+        "operationId" : "getTree",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/CategoryNode"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Bad Request"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Not Found"
+          },
+          "409" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Conflict"
+          },
+          "422" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Unprocessable Entity"
+          },
+          "500" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Internal Server Error"
+          }
+        },
+        "summary" : "The whole tree of categories, in its order",
+        "tags" : [ "public-category-controller" ]
+      }
+    },
+    "/api/public/v1/categories/{id}" : {
+      "get" : {
+        "operationId" : "getCategory",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Category"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Bad Request"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Not Found"
+          },
+          "409" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Conflict"
+          },
+          "422" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Unprocessable Entity"
+          },
+          "500" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Internal Server Error"
+          }
+        },
+        "summary" : "One category",
+        "tags" : [ "public-category-controller" ]
+      }
+    },
+    "/api/public/v1/events" : {
+      "get" : {
+        "operationId" : "listEvents",
+        "parameters" : [ {
+          "description" : "The number of the page, from 0",
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32",
+            "default" : 0
+          }
+        }, {
+          "description" : "Entries on a page, at most 100",
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32",
+            "default" : 50
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PagedModelEventItem"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Bad Request"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Not Found"
+          },
+          "409" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Conflict"
+          },
+          "422" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Unprocessable Entity"
+          },
+          "500" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Internal Server Error"
+          }
+        },
+        "summary" : "All events, in the order of ids",
+        "tags" : [ "public-event-controller" ]
+      }
+    },
+    "/api/public/v1/events/{id}" : {
+      "get" : {
+        "operationId" : "getEvent",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Event"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Bad Request"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Not Found"
+          },
+          "409" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Conflict"
+          },
+          "422" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Unprocessable Entity"
+          },
+          "500" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Internal Server Error"
+          }
+        },
+        "summary" : "One event, with its compos and their results",
+        "tags" : [ "public-event-controller" ]
+      }
+    },
+    "/api/public/v1/groups" : {
+      "get" : {
+        "operationId" : "listGroups",
+        "parameters" : [ {
+          "description" : "The number of the page, from 0",
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32",
+            "default" : 0
+          }
+        }, {
+          "description" : "Entries on a page, at most 100",
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32",
+            "default" : 50
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PagedModelAuthorItem"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Bad Request"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Not Found"
+          },
+          "409" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Conflict"
+          },
+          "422" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Unprocessable Entity"
+          },
+          "500" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Internal Server Error"
+          }
+        },
+        "summary" : "All groups, in the order of ids",
+        "tags" : [ "public-author-controller" ]
+      }
+    },
+    "/api/public/v1/groups/{id}" : {
+      "get" : {
+        "operationId" : "getGroup",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Group"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Bad Request"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Not Found"
+          },
+          "409" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Conflict"
+          },
+          "422" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Unprocessable Entity"
+          },
+          "500" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Internal Server Error"
+          }
+        },
+        "summary" : "One group",
+        "tags" : [ "public-author-controller" ]
+      }
+    },
+    "/api/public/v1/labels" : {
+      "get" : {
+        "operationId" : "listLabels",
+        "parameters" : [ {
+          "description" : "The number of the page, from 0",
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32",
+            "default" : 0
+          }
+        }, {
+          "description" : "Entries on a page, at most 100",
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32",
+            "default" : 50
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PagedModelAuthorItem"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Bad Request"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Not Found"
+          },
+          "409" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Conflict"
+          },
+          "422" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Unprocessable Entity"
+          },
+          "500" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Internal Server Error"
+          }
+        },
+        "summary" : "All labels, in the order of ids",
+        "tags" : [ "public-author-controller" ]
+      }
+    },
+    "/api/public/v1/labels/{id}" : {
+      "get" : {
+        "operationId" : "getLabel",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Label"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Bad Request"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Not Found"
+          },
+          "409" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Conflict"
+          },
+          "422" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Unprocessable Entity"
+          },
+          "500" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Internal Server Error"
+          }
+        },
+        "summary" : "One label",
+        "tags" : [ "public-author-controller" ]
+      }
+    },
+    "/api/public/v1/people" : {
+      "get" : {
+        "operationId" : "listPeople",
+        "parameters" : [ {
+          "description" : "The number of the page, from 0",
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32",
+            "default" : 0
+          }
+        }, {
+          "description" : "Entries on a page, at most 100",
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32",
+            "default" : 50
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PagedModelAuthorItem"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Bad Request"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Not Found"
+          },
+          "409" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Conflict"
+          },
+          "422" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Unprocessable Entity"
+          },
+          "500" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Internal Server Error"
+          }
+        },
+        "summary" : "All people, in the order of ids, under their main names",
+        "tags" : [ "public-author-controller" ]
+      }
+    },
+    "/api/public/v1/people/{id}" : {
+      "get" : {
+        "operationId" : "getPerson",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Person"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Bad Request"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Not Found"
+          },
+          "409" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Conflict"
+          },
+          "422" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Unprocessable Entity"
+          },
+          "500" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Internal Server Error"
+          }
+        },
+        "summary" : "One person",
+        "tags" : [ "public-author-controller" ]
+      }
+    },
+    "/api/public/v1/releases" : {
+      "get" : {
+        "operationId" : "listReleases",
+        "parameters" : [ {
+          "description" : "The id of a software",
+          "in" : "query",
+          "name" : "software",
+          "required" : false,
+          "schema" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          }
+        }, {
+          "description" : "The code of a platform",
+          "in" : "query",
+          "name" : "platform",
+          "required" : false,
+          "schema" : {
+            "type" : [ "string", "null" ]
+          }
+        }, {
+          "description" : "The number of the page, from 0",
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32",
+            "default" : 0
+          }
+        }, {
+          "description" : "Entries on a page, at most 100",
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32",
+            "default" : 50
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PagedModelReleaseItem"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Bad Request"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Not Found"
+          },
+          "409" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Conflict"
+          },
+          "422" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Unprocessable Entity"
+          },
+          "500" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Internal Server Error"
+          }
+        },
+        "summary" : "All releases, in the order of ids, only of a software or of a platform when one is given",
+        "tags" : [ "public-software-controller" ]
+      }
+    },
+    "/api/public/v1/releases/{id}" : {
+      "get" : {
+        "operationId" : "getRelease",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Release"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Bad Request"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Not Found"
+          },
+          "409" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Conflict"
+          },
+          "422" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Unprocessable Entity"
+          },
+          "500" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Internal Server Error"
+          }
+        },
+        "summary" : "One release, with the files of its archive",
+        "tags" : [ "public-software-controller" ]
+      }
+    },
+    "/api/public/v1/software" : {
+      "get" : {
+        "operationId" : "listSoftware",
+        "parameters" : [ {
+          "description" : "The code of a platform",
+          "in" : "query",
+          "name" : "platform",
+          "required" : false,
+          "schema" : {
+            "type" : [ "string", "null" ]
+          }
+        }, {
+          "description" : "The number of the page, from 0",
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32",
+            "default" : 0
+          }
+        }, {
+          "description" : "Entries on a page, at most 100",
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32",
+            "default" : 50
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PagedModelSoftwareItem"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Bad Request"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Not Found"
+          },
+          "409" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Conflict"
+          },
+          "422" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Unprocessable Entity"
+          },
+          "500" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Internal Server Error"
+          }
+        },
+        "summary" : "All software, in the order of ids, only of a platform when one is given",
+        "tags" : [ "public-software-controller" ]
+      }
+    },
+    "/api/public/v1/software/{id}" : {
+      "get" : {
+        "operationId" : "getSoftware",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Software"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Bad Request"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Not Found"
+          },
+          "409" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Conflict"
+          },
+          "422" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Unprocessable Entity"
+          },
+          "500" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Internal Server Error"
+          }
+        },
+        "summary" : "One software",
+        "tags" : [ "public-software-controller" ]
+      }
+    }
+  },
+  "components" : {
+    "schemas" : {
+      "AlternativeTitle" : {
+        "type" : "object",
+        "properties" : {
+          "language" : {
+            "type" : [ "string", "null" ]
+          },
+          "title" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "language", "title" ]
+      },
+      "Archive" : {
+        "type" : "object",
+        "properties" : {
+          "fileName" : {
+            "type" : "string"
+          },
+          "size" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "url" : {
+            "type" : "string",
+            "description" : "Where to download it, from the root of the site"
+          }
+        },
+        "required" : [ "fileName", "size", "url" ]
+      },
+      "AuthorItem" : {
+        "type" : "object",
+        "properties" : {
+          "addedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "addedAt", "id", "name" ]
+      },
+      "Category" : {
+        "type" : "object",
+        "properties" : {
+          "children" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CategoryReference"
+            }
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "names" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            },
+            "description" : "The name in every language it has, by the codes of the languages"
+          },
+          "parentId" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "children", "id", "names", "parentId" ]
+      },
+      "CategoryNode" : {
+        "type" : "object",
+        "properties" : {
+          "children" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CategoryNode"
+            }
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "names" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            },
+            "description" : "The name in every language it has, by the codes of the languages"
+          }
+        },
+        "required" : [ "children", "id", "names" ]
+      },
+      "CategoryReference" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "names" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            },
+            "description" : "The name in every language it has, by the codes of the languages"
+          }
+        },
+        "required" : [ "id", "names" ]
+      },
+      "City" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "names" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            },
+            "description" : "The name in every language it has, by the codes of the languages"
+          }
+        },
+        "required" : [ "id", "names" ]
+      },
+      "Compo" : {
+        "type" : "object",
+        "properties" : {
+          "entries" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CompoEntry"
+            }
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "resultsUrl" : {
+            "type" : [ "string", "null" ]
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "type" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/CompoType"
+            }, {
+              "type" : "null"
+            } ]
+          }
+        },
+        "required" : [ "entries", "id", "resultsUrl", "title", "type" ]
+      },
+      "CompoEntry" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "notes" : {
+            "type" : [ "string", "null" ]
+          },
+          "place" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32"
+          },
+          "software" : {
+            "$ref" : "#/components/schemas/SoftwareReference"
+          }
+        },
+        "required" : [ "id", "notes", "place", "software" ]
+      },
+      "CompoType" : {
+        "type" : "string",
+        "enum" : [ "general", "2d_demo", "basic", "demo", "enhanced", "intro", "intro8", "intro16", "intro32", "intro64", "intro128", "intro256", "intro512", "intro1k", "intro4k", "invitation", "procedural256", "procedural512", "procedural1k", "procedural4k", "realtime_coding", "game", "basic_game", "wild", "related", "graphics", "out", "gravedigger", "musicdisk", "utility", "onescene", "amigademo" ]
+      },
+      "Country" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : [ "string", "null" ]
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "names" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            },
+            "description" : "The name in every language it has, by the codes of the languages"
+          }
+        },
+        "required" : [ "code", "id", "names" ]
+      },
+      "Credit" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "roles" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CreditRole"
+            }
+          },
+          "type" : {
+            "type" : "string",
+            "enum" : [ "person", "group", "label" ]
+          }
+        },
+        "required" : [ "id", "name", "roles", "type" ]
+      },
+      "CreditRole" : {
+        "type" : "string",
+        "enum" : [ "unknown", "developer", "publisher", "original_author", "code", "release", "adaptation", "restoring", "music", "sfx", "support", "testing", "graphics", "loading_screen", "intro_code", "intro_graphics", "intro_music", "organizing", "direction", "3dmodels", "design", "logo", "font", "ascii", "illustrating", "tools", "localization", "concept", "gamedesign", "leveldesign", "story", "text", "editing", "translation", "video", "guest" ]
+      },
+      "Event" : {
+        "type" : "object",
+        "properties" : {
+          "compos" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Compo"
+            }
+          },
+          "description" : {
+            "type" : [ "string", "null" ]
+          },
+          "endDate" : {
+            "type" : [ "string", "null" ],
+            "format" : "date"
+          },
+          "format" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/EventFormat"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "kind" : {
+            "type" : "string",
+            "$ref" : "#/components/schemas/EventKind"
+          },
+          "locations" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Location"
+            }
+          },
+          "startDate" : {
+            "type" : [ "string", "null" ],
+            "format" : "date"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "website" : {
+            "type" : [ "string", "null" ]
+          },
+          "year" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32",
+            "description" : "The year of an event whose days are not known"
+          }
+        },
+        "required" : [ "compos", "description", "endDate", "format", "id", "kind", "locations", "startDate", "title", "website", "year" ]
+      },
+      "EventFormat" : {
+        "type" : "string",
+        "enum" : [ "physical", "online" ]
+      },
+      "EventItem" : {
+        "type" : "object",
+        "properties" : {
+          "endDate" : {
+            "type" : [ "string", "null" ],
+            "format" : "date"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "kind" : {
+            "type" : "string",
+            "$ref" : "#/components/schemas/EventKind"
+          },
+          "startDate" : {
+            "type" : [ "string", "null" ],
+            "format" : "date"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "year" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32",
+            "description" : "The year of an event whose days are not known"
+          }
+        },
+        "required" : [ "endDate", "id", "kind", "startDate", "title", "year" ]
+      },
+      "EventKind" : {
+        "type" : "string",
+        "enum" : [ "demoparty", "competition" ]
+      },
+      "Gallery" : {
+        "type" : "string",
+        "enum" : [ "screenshots", "maps", "covers", "adverts" ]
+      },
+      "Group" : {
+        "type" : "object",
+        "properties" : {
+          "addedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "groups" : {
+            "type" : "array",
+            "description" : "The groups it is a member of",
+            "items" : {
+              "$ref" : "#/components/schemas/Reference"
+            }
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "labels" : {
+            "type" : "array",
+            "description" : "Its alternative names",
+            "items" : {
+              "$ref" : "#/components/schemas/Reference"
+            }
+          },
+          "locations" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Location"
+            }
+          },
+          "memberGroups" : {
+            "type" : "array",
+            "description" : "The groups that are members of it",
+            "items" : {
+              "$ref" : "#/components/schemas/Reference"
+            }
+          },
+          "members" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/GroupMember"
+            }
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "notes" : {
+            "type" : [ "string", "null" ]
+          },
+          "origins" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Origin"
+            }
+          },
+          "types" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        },
+        "required" : [ "addedAt", "groups", "id", "labels", "locations", "memberGroups", "members", "name", "notes", "origins", "types" ]
+      },
+      "GroupMember" : {
+        "type" : "object",
+        "properties" : {
+          "label" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/Reference"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "person" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/Reference"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "roles" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/GroupMemberRole"
+            }
+          }
+        },
+        "required" : [ "label", "person", "roles" ]
+      },
+      "GroupMemberRole" : {
+        "type" : "string",
+        "enum" : [ "coder", "cracker", "graphician", "hardware", "musician", "organizer", "support", "tester", "gamedesigner", "unknown" ]
+      },
+      "Label" : {
+        "type" : "object",
+        "properties" : {
+          "addedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "displayName" : {
+            "type" : "boolean",
+            "description" : "Whether its person is shown by it"
+          },
+          "groups" : {
+            "type" : "array",
+            "description" : "The groups it was a member of",
+            "items" : {
+              "$ref" : "#/components/schemas/Reference"
+            }
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "locations" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Location"
+            }
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "origins" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Origin"
+            }
+          },
+          "owner" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/LabelOwner"
+            }, {
+              "type" : "null"
+            } ]
+          }
+        },
+        "required" : [ "addedAt", "displayName", "groups", "id", "locations", "name", "origins", "owner" ]
+      },
+      "LabelOwner" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "type" : {
+            "type" : "string",
+            "enum" : [ "person", "group" ]
+          }
+        },
+        "required" : [ "id", "name", "type" ]
+      },
+      "Lineage" : {
+        "type" : "object",
+        "properties" : {
+          "kind" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/LineageKind"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "reliability" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/LineageReliability"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "rework" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/LineageRework"
+            }
+          },
+          "source" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "kind", "reliability", "rework", "source" ]
+      },
+      "LineageKind" : {
+        "type" : "string",
+        "enum" : [ "original", "port", "port-with-changes", "based-on", "clone", "remake", "remaster", "modification", "new-levels", "sequel", "demo" ]
+      },
+      "LineageReliability" : {
+        "type" : "string",
+        "enum" : [ "reliable", "assumption" ]
+      },
+      "LineageRework" : {
+        "type" : "string",
+        "enum" : [ "no-substantial-changes", "original-material-used", "new-levels-added", "graphics-and-sound-changed", "new-implementation" ]
+      },
+      "Link" : {
+        "type" : "object",
+        "properties" : {
+          "type" : {
+            "type" : "string",
+            "$ref" : "#/components/schemas/SoftwareLinkType"
+          },
+          "url" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "type", "url" ]
+      },
+      "Location" : {
+        "type" : "object",
+        "properties" : {
+          "city" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/City"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "country" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/Country"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "primary" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "city", "country", "primary" ]
+      },
+      "NamedCode" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "names" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            },
+            "description" : "The name in every language it has, by the codes of the languages"
+          }
+        },
+        "required" : [ "code", "names" ]
+      },
+      "Origin" : {
+        "type" : "object",
+        "properties" : {
+          "externalId" : {
+            "type" : "string"
+          },
+          "origin" : {
+            "type" : "string"
+          },
+          "url" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "externalId", "origin", "url" ]
+      },
+      "PagedModel.PageMetadata" : {
+        "type" : "object",
+        "properties" : {
+          "number" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "size" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalElements" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "number", "size", "totalElements", "totalPages" ]
+      },
+      "PagedModelAuthorItem" : {
+        "type" : "object",
+        "properties" : {
+          "content" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/AuthorItem"
+            }
+          },
+          "page" : {
+            "$ref" : "#/components/schemas/PagedModel.PageMetadata"
+          }
+        },
+        "required" : [ "content", "page" ]
+      },
+      "PagedModelEventItem" : {
+        "type" : "object",
+        "properties" : {
+          "content" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/EventItem"
+            }
+          },
+          "page" : {
+            "$ref" : "#/components/schemas/PagedModel.PageMetadata"
+          }
+        },
+        "required" : [ "content", "page" ]
+      },
+      "PagedModelReleaseItem" : {
+        "type" : "object",
+        "properties" : {
+          "content" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ReleaseItem"
+            }
+          },
+          "page" : {
+            "$ref" : "#/components/schemas/PagedModel.PageMetadata"
+          }
+        },
+        "required" : [ "content", "page" ]
+      },
+      "PagedModelSoftwareItem" : {
+        "type" : "object",
+        "properties" : {
+          "content" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SoftwareItem"
+            }
+          },
+          "page" : {
+            "$ref" : "#/components/schemas/PagedModel.PageMetadata"
+          }
+        },
+        "required" : [ "content", "page" ]
+      },
+      "Person" : {
+        "type" : "object",
+        "properties" : {
+          "addedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "groups" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Reference"
+            }
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "labels" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PersonLabel"
+            }
+          },
+          "locations" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Location"
+            }
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "notes" : {
+            "type" : [ "string", "null" ]
+          },
+          "origins" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Origin"
+            }
+          },
+          "realName" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "addedAt", "groups", "id", "labels", "locations", "name", "notes", "origins", "realName" ]
+      },
+      "PersonLabel" : {
+        "type" : "object",
+        "properties" : {
+          "displayName" : {
+            "type" : "boolean"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "displayName", "id", "name" ]
+      },
+      "Picture" : {
+        "type" : "object",
+        "properties" : {
+          "fileName" : {
+            "type" : "string"
+          },
+          "format" : {
+            "type" : "string",
+            "$ref" : "#/components/schemas/ScreenshotFormat"
+          },
+          "gallery" : {
+            "type" : "string",
+            "$ref" : "#/components/schemas/Gallery"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "originalUrl" : {
+            "type" : "string",
+            "description" : "The address of the file as it was uploaded, from the root of the site"
+          },
+          "size" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "url" : {
+            "type" : "string",
+            "description" : "The address of the picture as shown, from the root of the site"
+          }
+        },
+        "required" : [ "fileName", "format", "gallery", "id", "originalUrl", "size", "url" ]
+      },
+      "PreservationStatus" : {
+        "type" : "string",
+        "enum" : [ "unknown", "missing-in-action", "donationware", "in-sales" ]
+      },
+      "ProblemDetail" : {
+        "type" : "object",
+        "properties" : {
+          "detail" : {
+            "type" : "string"
+          },
+          "instance" : {
+            "type" : "string",
+            "format" : "uri"
+          },
+          "properties" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "object"
+            }
+          },
+          "status" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "type" : {
+            "type" : "string",
+            "format" : "uri"
+          }
+        }
+      },
+      "Reference" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "id", "name" ]
+      },
+      "Release" : {
+        "type" : "object",
+        "properties" : {
+          "addedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "archive" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/Archive"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "credits" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Credit"
+            }
+          },
+          "description" : {
+            "type" : [ "string", "null" ]
+          },
+          "files" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/ReleaseFile"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "hardware" : {
+            "type" : "array",
+            "description" : "Its own hardware, beside the hardware of its software",
+            "items" : {
+              "$ref" : "#/components/schemas/NamedCode"
+            }
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "pictures" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Picture"
+            }
+          },
+          "releaseDate" : {
+            "type" : [ "string", "null" ],
+            "description" : "As written: a year (1987) or a day (1987-05-03)"
+          },
+          "software" : {
+            "$ref" : "#/components/schemas/SoftwareReference"
+          },
+          "title" : {
+            "type" : [ "string", "null" ],
+            "description" : "Its own title; none when it goes under the title of its software"
+          },
+          "type" : {
+            "type" : "string",
+            "$ref" : "#/components/schemas/ReleaseType"
+          },
+          "version" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "addedAt", "archive", "credits", "description", "files", "hardware", "id", "pictures", "releaseDate", "software", "title", "type", "version" ]
+      },
+      "ReleaseFile" : {
+        "type" : "object",
+        "properties" : {
+          "children" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ReleaseFile"
+            }
+          },
+          "contentUrl" : {
+            "type" : [ "string", "null" ],
+            "description" : "Where to download the file, unpacked, from the root of the site"
+          },
+          "directory" : {
+            "type" : "boolean"
+          },
+          "executable" : {
+            "type" : "boolean"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "md5" : {
+            "type" : [ "string", "null" ]
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "unreadable" : {
+            "type" : "boolean",
+            "description" : "An archive that could not be read: it has no children"
+          }
+        },
+        "required" : [ "children", "contentUrl", "directory", "executable", "id", "md5", "name", "unreadable" ]
+      },
+      "ReleaseItem" : {
+        "type" : "object",
+        "properties" : {
+          "addedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "releaseDate" : {
+            "type" : [ "string", "null" ],
+            "description" : "As written: a year (1987) or a day (1987-05-03)"
+          },
+          "softwareId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "title" : {
+            "type" : [ "string", "null" ],
+            "description" : "Its own title; none when it goes under the title of its software"
+          },
+          "type" : {
+            "type" : "string",
+            "$ref" : "#/components/schemas/ReleaseType"
+          },
+          "version" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "addedAt", "id", "releaseDate", "softwareId", "title", "type", "version" ]
+      },
+      "ReleaseType" : {
+        "type" : "string",
+        "enum" : [ "original", "rerelease", "adaptation", "localization", "bugfix", "mod", "crack", "mia", "corrupted", "compilation", "incomplete", "demoversion", "unknown" ]
+      },
+      "ScreenshotFormat" : {
+        "type" : "string",
+        "enum" : [ "png", "jpeg", "gif", "webp", "bmp", "v6c", "v6h", "bkm", "bkc", "bk11", "a7l", "a7m", "a7h", "a7t", "a7w", "a9c", "a9m", "a9h", "a9d", "a9t", "a9w", "a2t", "a2h", "a2x" ]
+      },
+      "Software" : {
+        "type" : "object",
+        "properties" : {
+          "addedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "alternativeTitles" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/AlternativeTitle"
+            }
+          },
+          "categories" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CategoryReference"
+            }
+          },
+          "compilationItems" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SoftwareReference"
+            }
+          },
+          "compilations" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SoftwareReference"
+            }
+          },
+          "credits" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Credit"
+            }
+          },
+          "description" : {
+            "type" : [ "string", "null" ]
+          },
+          "hardware" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/NamedCode"
+            }
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "instructions" : {
+            "type" : [ "string", "null" ]
+          },
+          "languages" : {
+            "type" : "array",
+            "description" : "The codes of the languages of the software",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "lineage" : {
+            "$ref" : "#/components/schemas/Lineage"
+          },
+          "links" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Link"
+            }
+          },
+          "origins" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Origin"
+            }
+          },
+          "pictures" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Picture"
+            }
+          },
+          "platform" : {
+            "$ref" : "#/components/schemas/NamedCode"
+          },
+          "preservation" : {
+            "type" : "string",
+            "$ref" : "#/components/schemas/PreservationStatus"
+          },
+          "releaseDate" : {
+            "type" : [ "string", "null" ],
+            "description" : "As written: a year (1987) or a day (1987-05-03)"
+          },
+          "releases" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ReleaseItem"
+            }
+          },
+          "title" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "addedAt", "alternativeTitles", "categories", "compilationItems", "compilations", "credits", "description", "hardware", "id", "instructions", "languages", "lineage", "links", "origins", "pictures", "platform", "preservation", "releaseDate", "releases", "title" ]
+      },
+      "SoftwareItem" : {
+        "type" : "object",
+        "properties" : {
+          "addedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "platform" : {
+            "type" : "string",
+            "description" : "The code of its platform"
+          },
+          "releaseDate" : {
+            "type" : [ "string", "null" ],
+            "description" : "As written: a year (1987) or a day (1987-05-03)"
+          },
+          "title" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "addedAt", "id", "platform", "releaseDate", "title" ]
+      },
+      "SoftwareLinkType" : {
+        "type" : "string",
+        "enum" : [ "general", "homepage", "store", "youtube" ]
+      },
+      "SoftwareReference" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "title" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "id", "title" ]
+      }
+    }
+  }
+}

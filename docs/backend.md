@@ -60,7 +60,7 @@ Use cases and the domain signal failures by throwing business exceptions; one `@
 
 ### The REST contract (OpenAPI)
 
-The backend serves its OpenAPI document at `/v3/api-docs` (springdoc); the frontend is typed from it ([frontend.md](frontend.md#data-loading)). The document must say exactly what the code sends, so:
+The backend serves the OpenAPI document of the site at `/v3/api-docs/site` (springdoc); the frontend is typed from it ([frontend.md](frontend.md#data-loading)). The document must say exactly what the code sends, so:
 
 - Every component of a DTO record is required — Jackson always writes it. A component marked `@Nullable` may be `null`; no other one ever is (`ContractModelConverter`).
 - A nested record is named after its enclosing DTO (`SoftwareDetailsDto.AddedDto`), so records of one simple name stay apart.
@@ -68,6 +68,7 @@ The backend serves its OpenAPI document at `/v3/api-docs` (springdoc); the front
 - A method answering other than `200` says so: `@ResponseStatus` (`201` for `ResponseEntity.created`, `204`, `202`), `@ApiResponse` for a file or for answers of several statuses. The error answers come from the `@ResponseStatus` of the `ApiExceptionHandler` methods.
 - `Actor` and `Language` are resolved from the request and are no parameters of the contract; a `Pageable` is its query parameters.
 - `OpenApiContractIT` fails while the document kept in the frontend differs from the served one; `make api-types` writes it and generates the frontend types.
+- The public API has a document of its own, apart from this one ([features/public-api.md](features/public-api.md#openapi-document)).
 
 ## Shared building blocks
 

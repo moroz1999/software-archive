@@ -35,6 +35,8 @@ springdoc:
   writer-with-order-by-keys: true
   # A Pageable is its query parameters (page, size, sort), not one object.
   default-flat-param-object: true
+  # Two documents apart, the site's and the public API's (OpenApiConfig); none of everything together.
+  enable-default-api-docs: false
 
 screenshots:
   # Business data like the database: kept outside the build, backed up with it.

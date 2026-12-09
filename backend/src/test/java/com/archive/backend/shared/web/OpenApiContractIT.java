@@ -81,7 +81,7 @@ class OpenApiContractIT {
     }
 
     private JsonNode document() throws Exception {
-        String body = mvc.perform(get("/v3/api-docs"))
+        String body = mvc.perform(get("/v3/api-docs/site"))
                 .andExpect(status().isOk())
                 .andReturn()
                 .getResponse()

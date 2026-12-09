@@ -27,6 +27,7 @@ import com.archive.backend.search.domain.CatalogOrder;
 import com.archive.backend.search.domain.FoundKind;
 import com.archive.backend.shared.domain.Language;
 import com.archive.backend.software.domain.EmulatorMachine;
+import com.archive.backend.software.domain.Gallery;
 import com.archive.backend.software.domain.LineageKind;
 import com.archive.backend.software.domain.LineageReliability;
 import com.archive.backend.software.domain.LineageRework;
@@ -41,25 +42,33 @@ import com.archive.backend.user.domain.Ability;
 import com.archive.backend.user.domain.Actor;
 import com.archive.backend.user.domain.UserGroup;
 import io.swagger.v3.core.converter.ModelConverter;
+import io.swagger.v3.oas.models.OpenAPI;
+import io.swagger.v3.oas.models.info.Info;
 import io.swagger.v3.oas.models.media.JsonSchema;
 import io.swagger.v3.oas.models.media.Schema;
+import io.swagger.v3.oas.models.servers.Server;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.SortedMap;
 import java.util.TreeMap;
 import java.util.function.Function;
-import org.springdoc.core.customizers.OpenApiCustomizer;
 import org.springdoc.core.customizers.ParameterCustomizer;
+import org.springdoc.core.models.GroupedOpenApi;
 import org.springdoc.core.providers.ObjectMapperProvider;
 import org.springdoc.core.utils.SpringDocUtils;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-/** The OpenAPI document of the REST API (/v3/api-docs), from which the frontend is typed (docs/backend.md). */
+/**
+ * The two OpenAPI documents, apart: of the site ({@code /v3/api-docs/site}), from which the frontend is typed
+ * (docs/backend.md), and of the public API (docs/features/public-api.md).
+ */
 @Configuration
 @ConditionalOnWebApplication
 class OpenApiConfig {
@@ -69,7 +78,10 @@ class OpenApiConfig {
         SpringDocUtils.getConfig().addRequestWrapperToIgnore(Actor.class, Language.class);
     }
 
-    /** A parameter the call may leave out may be given as null too: the client leaves it out then. */
+    /**
+     * A parameter the call may leave out may be given as null too: the client leaves it out then. In both documents:
+     * springdoc applies a parameter customizer to every group.
+     */
     @Bean
     ParameterCustomizer optionalParametersMayBeNull() {
         return (parameter, methodParameter) -> {
@@ -100,6 +112,7 @@ class OpenApiConfig {
             entry("SoftwareReferenceType", codes(SoftwareReferenceType.values(), SoftwareReferenceType::code)),
             entry("SoftwareLinkType", codes(SoftwareLinkType.values(), SoftwareLinkType::code)),
             entry("ScreenshotFormat", codes(ScreenshotFormat.values(), ScreenshotFormat::code)),
+            entry("Gallery", codes(Gallery.values(), Gallery::code)),
             entry("CreditRole", SoftwareCreditDraft.ALLOWED_ROLES),
             entry("GroupMemberRole", GroupMemberDraft.ALLOWED_ROLES),
             entry("PersonReferenceType", codes(PersonReferenceType.values(), PersonReferenceType::code)),
@@ -134,14 +147,69 @@ class OpenApiConfig {
         return Arrays.stream(values).map(code).toList();
     }
 
+    /** The document of the site, from which the frontend is typed: every set of values, since the frontend takes them all. */
     @Bean
-    OpenApiCustomizer valueSets() {
-        return openApi -> VALUE_SETS.forEach((name, values) -> {
-            JsonSchema set = new JsonSchema();
-            set.setTypes(Set.of("string"));
-            set.setEnum(new ArrayList<Object>(values));
-            openApi.getComponents().addSchemas(name, set);
-        });
+    GroupedOpenApi siteApi() {
+        return GroupedOpenApi.builder()
+                .group(SITE_GROUP)
+                .pathsToMatch("/api/**")
+                .pathsToExclude(PUBLIC_PATHS)
+                .addOpenApiCustomizer(openApi -> addValueSets(openApi, VALUE_SETS.keySet()))
+                .build();
+    }
+
+    /**
+     * The document of the public API (docs/features/public-api.md), served for download by the public API itself, with
+     * the sets of values its DTOs refer to, and addresses from the root of the site that serves it.
+     */
+    @Bean
+    GroupedOpenApi publicApi() {
+        return GroupedOpenApi.builder()
+                .group(PUBLIC_GROUP)
+                .pathsToMatch(PUBLIC_PATHS)
+                .addOpenApiCustomizer(openApi -> {
+                    openApi.info(
+                                    new Info()
+                                            .title("Software archive: public API")
+                                            .version("1")
+                                            .description(
+                                                    "Read-only access to everything the archive keeps about software, its releases, people, groups, labels, categories and events. No signing in. Lists are pages in the order of ids, at most 100 entries each. Addresses of pictures and files are from the root of the site."))
+                            .servers(List.of(new Server().url("/")));
+                    addValueSets(openApi, PUBLIC_VALUE_SETS);
+                })
+                .build();
+    }
+
+    static final String SITE_GROUP = "site";
+    static final String PUBLIC_GROUP = "public";
+    static final String PUBLIC_PATHS = "/api/public/**";
+
+    /** The sets of values the DTOs of the public API refer to. */
+    static final List<String> PUBLIC_VALUE_SETS = List.of(
+            "CompoType",
+            "CreditRole",
+            "EventFormat",
+            "EventKind",
+            "Gallery",
+            "GroupMemberRole",
+            "LineageKind",
+            "LineageReliability",
+            "LineageRework",
+            "PreservationStatus",
+            "ReleaseType",
+            "ScreenshotFormat",
+            "SoftwareLinkType");
+
+    private static void addValueSets(OpenAPI openApi, Collection<String> names) {
+        names.forEach(name ->
+                openApi.getComponents().addSchemas(name, valueSet(Objects.requireNonNull(VALUE_SETS.get(name), name))));
+    }
+
+    private static JsonSchema valueSet(List<String> values) {
+        JsonSchema set = new JsonSchema();
+        set.setTypes(Set.of("string"));
+        set.setEnum(new ArrayList<Object>(values));
+        return set;
     }
 
     @Bean

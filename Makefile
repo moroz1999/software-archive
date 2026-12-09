@@ -49,8 +49,8 @@ test: ## Backend unit tests
 verify: ## Backend unit and integration tests (Testcontainers)
 	$(MVNW) verify
 
-api-types: ## Write the backend's OpenAPI document into the frontend and generate its TypeScript types from it
-	$(MVNW) -q test-compile failsafe:integration-test failsafe:verify -Dit.test=OpenApiContractIT -Dopenapi.write=true
+api-types: ## Write the OpenAPI documents (into the frontend, and of the public API into backend/public-api) and generate the frontend types
+	$(MVNW) -q test-compile failsafe:integration-test failsafe:verify -Dit.test=OpenApiContractIT,PublicApiContractIT -Dopenapi.write=true
 	$(FRONTEND) api:types
 
 # Frontend
