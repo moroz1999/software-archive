@@ -11,7 +11,7 @@ import {fetchCompilationOptions} from '../api/software-api';
 import {PLATFORM_REQUIRED_KEY, RELEASE_DATE_HINT_KEY, RELEASE_DATE_INVALID_KEY, TITLE_PROBLEM_KEYS} from '../config/messages';
 import {usePlatformHardware} from '../model/platform-hardware-context';
 import {PlatformHardwareProvider} from '../model/PlatformHardwareProvider';
-import {preservationStatusValues} from '@/shared/api';
+import {platformValues, preservationStatusValues} from '@/shared/api';
 import {useSoftwareForm} from '../model/software-form-context';
 import {CreditsEditor} from './CreditsEditor';
 import {HardwarePicker} from './HardwarePicker';
@@ -31,6 +31,7 @@ export interface SoftwareFormProps {
 export function SoftwareForm({submitLabel, actions, categories, sources}: SoftwareFormProps) {
     const {t} = useTranslation();
     const {values, errors, refusals, change, changeCredits, changeCompilationItems, submit, platforms, busy, error} = useSoftwareForm();
+    const platform = platformValues.find((code) => code === values.platform);
     // Hardware belongs to its platform: the platform stays while hardware is chosen (docs/domain/hardware.md).
     const platformLocked = values.hardware.length > 0;
 
@@ -84,8 +85,8 @@ export function SoftwareForm({submitLabel, actions, categories, sources}: Softwa
                 </FormField>
             </FormSection>
             <FormSection title={t('formSections.classification')} columns={1}>
-                {values.platform !== '' && (
-                    <PlatformHardwareProvider platform={values.platform}>
+                {platform !== undefined && (
+                    <PlatformHardwareProvider platform={platform}>
                         <SoftwareHardware/>
                     </PlatformHardwareProvider>
                 )}

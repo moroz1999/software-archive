@@ -1,11 +1,12 @@
 import {createRequiredContext} from '@/shared/lib/context';
+import type {components} from '@/shared/api';
 import type {UiLanguage} from '@/shared/lib/i18n';
 import type {HardwareGroupItem, HardwareKind} from './hardware';
 import type {HardwareFormErrors, HardwareFormValues} from './hardware-form';
 
 /** A platform an item of hardware can belong to. */
 export interface HardwarePlatformChoice {
-    readonly code: string;
+    readonly code: components['schemas']['Platform'];
     readonly name: string;
 }
 
@@ -32,7 +33,7 @@ export interface HardwareFormState {
     readonly changeCode: (value: string) => void;
     readonly changeName: (language: UiLanguage) => (value: string) => void;
     readonly changeGroup: (value: string) => void;
-    readonly changePlatform: (code: string, checked: boolean) => void;
+    readonly changePlatform: (code: components['schemas']['Platform'], checked: boolean) => void;
     /** Checks the format rules and hands the draft on only when they pass. */
     readonly submit: () => void;
     /** Saving runs: the form is locked. */

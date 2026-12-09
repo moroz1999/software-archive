@@ -2,7 +2,7 @@ package com.archive.backend.search.app;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.archive.backend.hardware.domain.PlatformCode;
+import com.archive.backend.hardware.domain.Platform;
 import com.archive.backend.search.domain.CatalogKeyword;
 import com.archive.backend.search.domain.FoundKind;
 import com.archive.backend.search.read.FoundAuthor;
@@ -42,7 +42,7 @@ class FullSearchHandlerTest {
     void asksForAPageOfFiftyOfTheChosenKindsOfThePlatform() {
         FullSearchResult result = handler.handle(new FullSearchQuery(
                 new CatalogKeyword("zed"),
-                new PlatformCode("vector"),
+                Platform.VECTOR,
                 Set.of(FoundKind.GROUP, FoundKind.AUTHOR),
                 PageRequest.of(1, 20)));
 

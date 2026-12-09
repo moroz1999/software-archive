@@ -15,9 +15,9 @@ Read-only access for outside readers ([domain/public-api.md](../domain/public-ap
 
 | Call | Answer | Errors |
 |---|---|---|
-| `GET /software?platform=&page=&size=` | page of software | `400` for a bad page |
+| `GET /software?platform=&page=&size=` | page of software | `400` for a bad page, `400 platform.unknown` |
 | `GET /software/{id}` | the software with its releases, credits, pictures, links, lineage, origins | `404 software.not-found`, `400` for a malformed id |
-| `GET /releases?software=&platform=&page=&size=` | page of releases | `400` for a bad page |
+| `GET /releases?software=&platform=&page=&size=` | page of releases | `400` for a bad page, `400 platform.unknown` |
 | `GET /releases/{id}` | the release with its credits, pictures, archive and tree of files | `404 release.not-found`, `400` |
 | `GET /people`, `/groups`, `/labels` (`page`, `size`) | pages under main names | `400` for a bad page |
 | `GET /people/{id}`, `/groups/{id}`, `/labels/{id}` | the entry with labels, members, groups, locations, origins | `404 author.not-found` / `group.not-found` / `label.not-found`, `400` |

@@ -64,7 +64,7 @@ class BasisSourceProgramsTest {
         assertThat(program.description()).isNotNull();
         assertThat(program.softwareDate()).isEqualTo(ReleaseDate.ofYear(Year.of(1991)));
         assertThat(program.releases().getFirst().date()).isNull();
-        assertThat(program.platform().value()).isEqualTo("vector");
+        assertThat(program.platform().code()).isEqualTo("vector");
     }
 
     @Test

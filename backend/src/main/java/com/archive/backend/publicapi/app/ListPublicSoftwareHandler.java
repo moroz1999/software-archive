@@ -1,6 +1,6 @@
 package com.archive.backend.publicapi.app;
 
-import com.archive.backend.hardware.domain.PlatformCode;
+import com.archive.backend.hardware.domain.Platform;
 import com.archive.backend.publicapi.read.PublicSoftwareReadRepository;
 import com.archive.backend.publicapi.read.SoftwareItem;
 import lombok.RequiredArgsConstructor;
@@ -16,9 +16,9 @@ public class ListPublicSoftwareHandler {
 
     @Transactional(readOnly = true)
     public Page<SoftwareItem> handle(ListPublicSoftwareQuery q) {
-        PlatformCode platform = q.platform();
+        Platform platform = q.platform();
         return reads.findSoftware(
-                platform == null ? null : platform.value(),
+                platform == null ? null : platform.code(),
                 q.page().number(),
                 q.page().size());
     }

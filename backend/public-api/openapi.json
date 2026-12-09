@@ -1049,7 +1049,7 @@
           "name" : "platform",
           "required" : false,
           "schema" : {
-            "type" : [ "string", "null" ]
+            "$ref" : "#/components/schemas/Platform"
           }
         }, {
           "description" : "The number of the page, from 0",
@@ -1265,7 +1265,7 @@
           "name" : "platform",
           "required" : false,
           "schema" : {
-            "type" : [ "string", "null" ]
+            "$ref" : "#/components/schemas/Platform"
           }
         }, {
           "description" : "The number of the page, from 0",
@@ -2247,6 +2247,27 @@
         },
         "required" : [ "fileName", "format", "gallery", "id", "originalUrl", "size", "url" ]
       },
+      "Platform" : {
+        "type" : "string",
+        "enum" : [ "vector", "bk", "agat", "msx", "specialist", "rk", "orion", "pk8000", "korvet", "lviv", "okean", "bashkiria", "xt" ]
+      },
+      "PlatformOfSoftware" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string",
+            "$ref" : "#/components/schemas/Platform"
+          },
+          "names" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            },
+            "description" : "The name in every language it has, by the codes of the languages"
+          }
+        },
+        "required" : [ "code", "names" ]
+      },
       "PreservationStatus" : {
         "type" : "string",
         "enum" : [ "unknown", "missing-in-action", "donationware", "in-sales" ]
@@ -2520,7 +2541,7 @@
             }
           },
           "platform" : {
-            "$ref" : "#/components/schemas/NamedCode"
+            "$ref" : "#/components/schemas/PlatformOfSoftware"
           },
           "preservation" : {
             "type" : "string",
@@ -2555,7 +2576,7 @@
           },
           "platform" : {
             "type" : "string",
-            "description" : "The code of its platform"
+            "$ref" : "#/components/schemas/Platform"
           },
           "releaseDate" : {
             "type" : [ "string", "null" ],

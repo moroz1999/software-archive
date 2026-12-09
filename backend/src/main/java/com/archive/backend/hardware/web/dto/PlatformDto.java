@@ -1,3 +1,5 @@
 package com.archive.backend.hardware.web.dto;
 
-public record PlatformDto(String code, String name) {}
+import io.swagger.v3.oas.annotations.media.Schema;
+
+public record PlatformDto(@Schema(ref = "Platform") String code, String name) {}

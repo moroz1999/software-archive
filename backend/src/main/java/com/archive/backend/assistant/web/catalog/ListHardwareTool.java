@@ -4,7 +4,7 @@ import com.archive.backend.assistant.web.tool.ReadTool;
 import com.archive.backend.assistant.web.tool.ToolContext;
 import com.archive.backend.hardware.app.ListHardwareHandler;
 import com.archive.backend.hardware.app.ListHardwareQuery;
-import com.archive.backend.hardware.domain.PlatformCode;
+import com.archive.backend.hardware.domain.Platform;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
@@ -45,6 +45,6 @@ public class ListHardwareTool implements ReadTool<ListHardwareArguments> {
 
     @Override
     public Object read(ToolContext context, ListHardwareArguments arguments) {
-        return handler.handle(new ListHardwareQuery(new PlatformCode(arguments.platform()), context.language()));
+        return handler.handle(new ListHardwareQuery(Platform.fromCode(arguments.platform()), context.language()));
     }
 }

@@ -7,7 +7,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import com.archive.backend.IntegrationTest;
 import com.archive.backend.category.domain.CategorySet;
 import com.archive.backend.hardware.domain.HardwareSet;
-import com.archive.backend.hardware.domain.PlatformCode;
+import com.archive.backend.hardware.domain.Platform;
 import com.archive.backend.software.domain.Software;
 import com.archive.backend.software.domain.SoftwareCredits;
 import com.archive.backend.software.domain.SoftwareId;
@@ -63,7 +63,7 @@ class JpaSoftwareRepositoryLockIT {
                 new SoftwareTitle("Elite"),
                 null,
                 null,
-                HardwareSet.restore(new PlatformCode("vector"), Set.of()),
+                HardwareSet.restore(Platform.VECTOR, Set.of()),
                 CategorySet.EMPTY,
                 SoftwareCredits.EMPTY,
                 BY_OTHER)));

@@ -5,7 +5,7 @@ import com.archive.backend.assistant.web.tool.ToolContext;
 import com.archive.backend.assistant.web.tool.ToolPage;
 import com.archive.backend.assistant.web.tool.ToolPages;
 import com.archive.backend.hardware.domain.HardwareCode;
-import com.archive.backend.hardware.domain.PlatformCode;
+import com.archive.backend.hardware.domain.Platform;
 import com.archive.backend.search.app.SearchReleasesHandler;
 import com.archive.backend.search.app.SearchReleasesQuery;
 import com.archive.backend.search.domain.CatalogKeyword;
@@ -97,7 +97,7 @@ public class SearchReleasesTool implements ReadTool<SearchReleasesArguments> {
                 set(a.types(), ReleaseType::fromCode),
                 a.yearFrom() == null ? null : new ReleaseYear(a.yearFrom()),
                 a.yearTo() == null ? null : new ReleaseYear(a.yearTo()),
-                a.platform() == null ? null : new PlatformCode(a.platform()),
+                a.platform() == null ? null : Platform.fromCode(a.platform()),
                 set(a.hardware(), HardwareCode::new),
                 set(a.creditedIds(), SoftwareReferenceId::new),
                 set(a.roles(), Function.identity()),

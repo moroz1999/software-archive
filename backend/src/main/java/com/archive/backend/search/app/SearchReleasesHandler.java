@@ -32,7 +32,7 @@ public class SearchReleasesHandler {
                         q.types().stream().map(ReleaseType::code).collect(Collectors.toSet()),
                         year(q.yearFrom()),
                         year(q.yearTo()),
-                        q.platform() == null ? null : q.platform().value(),
+                        q.platform() == null ? null : q.platform().code(),
                         q.hardware().stream().map(HardwareCode::value).collect(Collectors.toSet()),
                         q.credited().stream().map(SoftwareReferenceId::value).collect(Collectors.toSet()),
                         q.roles(),

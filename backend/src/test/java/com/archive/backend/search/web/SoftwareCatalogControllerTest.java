@@ -12,7 +12,7 @@ import com.archive.backend.category.domain.CategoryId;
 import com.archive.backend.geo.domain.CityId;
 import com.archive.backend.geo.domain.CountryId;
 import com.archive.backend.hardware.domain.HardwareCode;
-import com.archive.backend.hardware.domain.PlatformCode;
+import com.archive.backend.hardware.domain.Platform;
 import com.archive.backend.search.app.ListSoftwareCatalogHandler;
 import com.archive.backend.search.app.ListSoftwareCatalogQuery;
 import com.archive.backend.search.domain.CatalogKeyword;
@@ -144,7 +144,7 @@ class SoftwareCatalogControllerTest {
         assertThat(asked())
                 .isEqualTo(new ListSoftwareCatalogQuery(
                         new CatalogKeyword("elite"),
-                        new PlatformCode("vector"),
+                        Platform.VECTOR,
                         new ReleaseYear(1987),
                         new CategoryId(GAMES),
                         new CountryId(FINLAND),
@@ -184,7 +184,7 @@ class SoftwareCatalogControllerTest {
                         null,
                         new CountryId(FINLAND),
                         new CityId(HELSINKI),
-                        List.of(new PlatformCode("bk"), new PlatformCode("vector")),
+                        List.of(Platform.BK, Platform.VECTOR),
                         List.of(new HardwareCode("ay8910"), new HardwareCode("z80")),
                         Language.EN,
                         PageRequest.of(0, ListSoftwareCatalogQuery.PAGE_SIZE)));
@@ -200,9 +200,9 @@ class SoftwareCatalogControllerTest {
     @Test
     void answers400ForAMalformedCityPlatformsOrHardware() throws Exception {
         mvc.perform(get("/api/software").param("city", "not-a-uuid")).andExpect(status().isBadRequest());
-        mvc.perform(get("/api/software").param("platforms", "bk,BK!"))
+        mvc.perform(get("/api/software").param("platforms", "bk,zx"))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.code").value("platform.code-invalid"));
+                .andExpect(jsonPath("$.code").value("platform.unknown"));
         mvc.perform(get("/api/software").param("hardware", "AY 8910"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("hardware.code-invalid"));
@@ -216,10 +216,10 @@ class SoftwareCatalogControllerTest {
     }
 
     @Test
-    void answers400ForAnInvalidPlatform() throws Exception {
-        mvc.perform(get("/api/software").param("platform", "BK!"))
+    void answers400ForAPlatformTheArchiveDoesNotHave() throws Exception {
+        mvc.perform(get("/api/software").param("platform", "zx"))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.code").value("platform.code-invalid"));
+                .andExpect(jsonPath("$.code").value("platform.unknown"));
     }
 
     @Test

@@ -3,7 +3,7 @@ package com.archive.backend.importer.domain.bkcatalog;
 import com.archive.backend.event.domain.EventTitle;
 import com.archive.backend.event.domain.compo.CompoTitle;
 import com.archive.backend.event.domain.compo.Placement;
-import com.archive.backend.hardware.domain.PlatformCode;
+import com.archive.backend.hardware.domain.Platform;
 import com.archive.backend.importer.domain.ExternalPage;
 import com.archive.backend.importer.domain.source.SourceAuthor;
 import com.archive.backend.importer.domain.source.SourceCompoEntry;
@@ -49,7 +49,7 @@ import org.jspecify.annotations.Nullable;
  */
 public final class BkCatalogSourcePrograms {
 
-    private static final PlatformCode BK = new PlatformCode("bk");
+    private static final Platform BK = Platform.BK;
     private static final int FILES = 5;
     private static final int SCREENSHOTS = 12;
     private static final Pattern COMMA = Pattern.compile("\\s*,\\s*");

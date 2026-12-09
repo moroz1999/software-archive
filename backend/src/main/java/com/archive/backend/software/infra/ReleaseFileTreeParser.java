@@ -1,6 +1,6 @@
 package com.archive.backend.software.infra;
 
-import com.archive.backend.hardware.domain.PlatformCode;
+import com.archive.backend.hardware.domain.Platform;
 import com.archive.backend.software.domain.ExecutableFiles;
 import com.archive.backend.software.domain.ReleaseArchiveContent;
 import com.archive.backend.software.domain.ReleaseArchiveUpload;
@@ -41,7 +41,7 @@ public class ReleaseFileTreeParser implements ReleaseFileStructureParser {
     }
 
     @Override
-    public ReleaseFile parse(PlatformCode platform, ReleaseArchiveUpload upload) {
+    public ReleaseFile parse(Platform platform, ReleaseArchiveUpload upload) {
         ReleaseFileName name = new ReleaseFileName(upload.fileName());
         try (InputStream input = new BufferedInputStream(upload.content().open())) {
             return parseFile(platform, name, input, 0, new ExpandedBytes(properties.maxExpandedBytes()));
@@ -51,7 +51,7 @@ public class ReleaseFileTreeParser implements ReleaseFileStructureParser {
     }
 
     private ReleaseFile parseFile(
-            PlatformCode platform, ReleaseFileName name, InputStream input, int depth, ExpandedBytes expanded)
+            Platform platform, ReleaseFileName name, InputStream input, int depth, ExpandedBytes expanded)
             throws IOException {
         boolean executable = ExecutableFiles.isExecutable(platform, name);
         ReleaseArchiveReader reader = executable ? null : ReleaseArchiveReader.of(readers, input);
@@ -75,7 +75,7 @@ public class ReleaseFileTreeParser implements ReleaseFileStructureParser {
     }
 
     private List<ReleaseFile> parseChildren(
-            PlatformCode platform, byte[] bytes, ReleaseArchiveReader reader, int depth, ExpandedBytes expanded)
+            Platform platform, byte[] bytes, ReleaseArchiveReader reader, int depth, ExpandedBytes expanded)
             throws IOException {
         Map<String, ParsedNode> roots = new LinkedHashMap<>();
         reader.withEntries(bytes, entries -> {

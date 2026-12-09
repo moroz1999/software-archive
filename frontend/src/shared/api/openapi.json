@@ -1443,7 +1443,7 @@
           "name" : "platform",
           "required" : false,
           "schema" : {
-            "type" : [ "string", "null" ]
+            "$ref" : "#/components/schemas/Platform"
           }
         }, {
           "description" : "Zero-based page index (0..N)",
@@ -6671,7 +6671,7 @@
           "name" : "platform",
           "required" : false,
           "schema" : {
-            "type" : [ "string", "null" ]
+            "$ref" : "#/components/schemas/Platform"
           }
         }, {
           "description" : "Zero-based page index (0..N)",
@@ -7582,7 +7582,7 @@
           "name" : "platform",
           "required" : false,
           "schema" : {
-            "type" : [ "string", "null" ]
+            "$ref" : "#/components/schemas/Platform"
           }
         } ],
         "responses" : {
@@ -11169,7 +11169,7 @@
           "name" : "platform",
           "required" : false,
           "schema" : {
-            "type" : [ "string", "null" ]
+            "$ref" : "#/components/schemas/Platform"
           }
         }, {
           "in" : "query",
@@ -11313,7 +11313,7 @@
           "name" : "platform",
           "required" : false,
           "schema" : {
-            "type" : [ "string", "null" ]
+            "$ref" : "#/components/schemas/Platform"
           }
         } ],
         "responses" : {
@@ -11416,7 +11416,7 @@
           "name" : "platform",
           "required" : false,
           "schema" : {
-            "type" : [ "string", "null" ]
+            "$ref" : "#/components/schemas/Platform"
           }
         }, {
           "in" : "query",
@@ -11698,7 +11698,7 @@
           "name" : "platform",
           "required" : false,
           "schema" : {
-            "type" : [ "string", "null" ]
+            "$ref" : "#/components/schemas/Platform"
           }
         }, {
           "description" : "Zero-based page index (0..N)",
@@ -17325,7 +17325,7 @@
           "platforms" : {
             "type" : "array",
             "items" : {
-              "type" : "string"
+              "$ref" : "#/components/schemas/Platform"
             }
           }
         },
@@ -17461,7 +17461,7 @@
           "platforms" : {
             "type" : [ "array", "null" ],
             "items" : {
-              "type" : "string"
+              "$ref" : "#/components/schemas/Platform"
             }
           }
         },
@@ -18653,11 +18653,16 @@
         "type" : "string",
         "enum" : [ "proposed", "executing", "done", "failed", "stopped", "superseded", "cancelled" ]
       },
+      "Platform" : {
+        "type" : "string",
+        "enum" : [ "vector", "bk", "agat", "msx", "specialist", "rk", "orion", "pk8000", "korvet", "lviv", "okean", "bashkiria", "xt" ]
+      },
       "PlatformDto" : {
         "type" : "object",
         "properties" : {
           "code" : {
-            "type" : "string"
+            "type" : "string",
+            "$ref" : "#/components/schemas/Platform"
           },
           "name" : {
             "type" : "string"
@@ -19569,7 +19574,8 @@
         "type" : "object",
         "properties" : {
           "code" : {
-            "type" : "string"
+            "type" : "string",
+            "$ref" : "#/components/schemas/Platform"
           },
           "name" : {
             "type" : "string"
@@ -19752,7 +19758,11 @@
             } ]
           },
           "platform" : {
-            "type" : [ "string", "null" ]
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/Platform"
+            }, {
+              "type" : "null"
+            } ]
           },
           "preservation" : {
             "anyOf" : [ {

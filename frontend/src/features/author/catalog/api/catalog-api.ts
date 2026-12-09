@@ -1,3 +1,4 @@
+import type {PlatformCode} from '@/entities/platforms';
 import {api, apiError, type components} from '@/shared/api';
 import type {AuthorCatalogEntry, AuthorCatalogPage} from '../model/catalog';
 import type {AuthorCatalogFilter} from '../model/catalog-filter';
@@ -16,11 +17,11 @@ function toEntry({personId, labelId, name, note}: components['schemas']['AuthorC
 /** A page of the catalog: `GET /api/authors`, with the filters that are set, of the platform when one is chosen. */
 export async function fetchAuthorCatalogPage(
     filter: AuthorCatalogFilter,
-    platform: string | null,
+    platform: PlatformCode | null,
     signal: AbortSignal,
 ): Promise<AuthorCatalogPage> {
     const {data, error, response} = await api.GET('/api/authors', {
-        params: {query: {page: filter.page, letter: filter.letter, country: filter.country, city: filter.city, platform}},
+        params: {query: {page: filter.page, letter: filter.letter, country: filter.country, city: filter.city, ...(platform === null ? {} : {platform})}},
         signal,
     });
     if (error !== undefined) {

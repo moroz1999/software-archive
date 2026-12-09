@@ -3,7 +3,7 @@ package com.archive.backend.software.domain;
 import com.archive.backend.category.domain.CategorySet;
 import com.archive.backend.hardware.domain.HardwareSet;
 import com.archive.backend.hardware.domain.HardwareUnknownException;
-import com.archive.backend.hardware.domain.PlatformCode;
+import com.archive.backend.hardware.domain.Platform;
 import com.archive.backend.shared.domain.ddd.AggregateRoot;
 import com.archive.backend.shared.domain.ddd.DomainEvent;
 import com.archive.backend.user.domain.Actor;
@@ -211,7 +211,7 @@ public final class Software {
         return software;
     }
 
-    public PlatformCode getPlatform() {
+    public Platform getPlatform() {
         return hardware.platform();
     }
 

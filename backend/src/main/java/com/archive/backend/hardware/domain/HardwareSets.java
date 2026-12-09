@@ -3,7 +3,7 @@ package com.archive.backend.hardware.domain;
 import java.util.Set;
 
 /**
- * Builds hardware sets, checking the platform and every item against the reference book.
+ * Builds hardware sets, checking every item against the reference book: it must belong to the platform.
  */
 public class HardwareSets {
 
@@ -13,10 +13,7 @@ public class HardwareSets {
         this.catalog = catalog;
     }
 
-    public HardwareSet of(PlatformCode platform, Set<HardwareCode> codes) {
-        if (!catalog.platformExists(platform)) {
-            throw new PlatformUnknownException();
-        }
+    public HardwareSet of(Platform platform, Set<HardwareCode> codes) {
         if (!catalog.allOnPlatform(codes, platform)) {
             throw new HardwareUnknownException();
         }

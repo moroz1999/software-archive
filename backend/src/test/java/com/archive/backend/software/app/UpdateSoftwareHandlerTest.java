@@ -22,8 +22,6 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.archive.backend.category.domain.CategorySet;
 import com.archive.backend.hardware.domain.HardwareSet;
-import com.archive.backend.hardware.domain.PlatformCode;
-import com.archive.backend.shared.domain.error.InvalidValueException;
 import com.archive.backend.shared.domain.error.NotFoundException;
 import com.archive.backend.shared.domain.error.RuleViolationException;
 import com.archive.backend.software.domain.KnownReferences;
@@ -146,26 +144,6 @@ class UpdateSoftwareHandlerTest {
                         ADMIN, ELITE, new SoftwareTitle("Elite"), null, null, VECTOR, Set.of(), Set.of())))
                 .isInstanceOfSatisfying(
                         NotFoundException.class, e -> assertThat(e.code()).isEqualTo("software.not-found"));
-    }
-
-    @Test
-    void refusesAnUnknownPlatformAndKeepsTheSoftware() {
-        repository.save(elite());
-
-        assertThatThrownBy(() -> handler.handle(new UpdateSoftwareCommand(
-                        ADMIN,
-                        ELITE,
-                        new SoftwareTitle("Elite Plus"),
-                        null,
-                        null,
-                        new PlatformCode("zx"),
-                        Set.of(),
-                        Set.of())))
-                .isInstanceOfSatisfying(
-                        InvalidValueException.class, e -> assertThat(e.code()).isEqualTo("software.platform-unknown"));
-        assertThat(repository.findById(ELITE))
-                .hasValueSatisfying(
-                        software -> assertThat(software.getPlatform()).isEqualTo(VECTOR));
     }
 
     @Test

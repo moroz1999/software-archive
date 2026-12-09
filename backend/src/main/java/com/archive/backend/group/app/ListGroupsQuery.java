@@ -2,7 +2,7 @@ package com.archive.backend.group.app;
 
 import com.archive.backend.geo.domain.CityId;
 import com.archive.backend.geo.domain.CountryId;
-import com.archive.backend.hardware.domain.PlatformCode;
+import com.archive.backend.hardware.domain.Platform;
 import com.archive.backend.label.domain.LabelLetter;
 import org.jspecify.annotations.Nullable;
 import org.springframework.data.domain.Pageable;
@@ -11,7 +11,7 @@ public record ListGroupsQuery(
         @Nullable LabelLetter letter,
         @Nullable CountryId country,
         @Nullable CityId city,
-        @Nullable PlatformCode platform,
+        @Nullable Platform platform,
         Pageable pageable) {
 
     /** The entries of a page of the group catalog, on the site and to the assistant alike. */

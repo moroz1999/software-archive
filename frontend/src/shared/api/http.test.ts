@@ -111,10 +111,10 @@ describe('the API client', () => {
     it('sends the query parameters given and leaves out the ones given as nothing', async () => {
         const fetchMock = respond(200, {content: [], page: {size: 20, number: 0, totalElements: 0, totalPages: 0}}, 'application/json');
 
-        await api.GET('/api/software/latest', {params: {query: {platform: 'zx spectrum'}}});
-        await api.GET('/api/software/latest', {params: {query: {platform: null}}});
+        await api.GET('/api/software', {params: {query: {q: 'zx spectrum'}}});
+        await api.GET('/api/software', {params: {query: {q: null}}});
 
-        expect([sentUrl(fetchMock, 0), sentUrl(fetchMock, 1)]).toStrictEqual(['/api/software/latest?platform=zx%20spectrum', '/api/software/latest']);
+        expect([sentUrl(fetchMock, 0), sentUrl(fetchMock, 1)]).toStrictEqual(['/api/software?q=zx%20spectrum', '/api/software']);
     });
 
     it('fails on a successful body it cannot read, which the query client takes for a broken answer', async () => {

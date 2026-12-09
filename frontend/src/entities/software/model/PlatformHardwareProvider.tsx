@@ -1,10 +1,11 @@
 import type {ReactNode} from 'react';
 import {useQuery} from '@tanstack/react-query';
+import type {components} from '@/shared/api';
 import {platformHardwareQuery} from '../api/software-queries';
 import {PlatformHardwareContext} from './platform-hardware-context';
 
 export interface PlatformHardwareProviderProps {
-    readonly platform: string;
+    readonly platform: components['schemas']['Platform'];
     readonly children: ReactNode;
 }
 

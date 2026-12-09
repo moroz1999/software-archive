@@ -12,7 +12,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.archive.backend.TestcontainersConfiguration;
 import com.archive.backend.TypesenseTestConfiguration;
-import com.archive.backend.hardware.domain.PlatformCode;
+import com.archive.backend.hardware.domain.Platform;
 import com.archive.backend.software.app.CreateReleaseCommand;
 import com.archive.backend.software.app.CreateReleaseHandler;
 import com.archive.backend.software.app.ReparseReleaseFileOnRequestCommand;
@@ -320,7 +320,7 @@ class ReleaseFileStructureIT {
         ReleaseId release = create("elite.zip", zip(Map.of("ELITE.ROM", ROM)));
 
         updateSoftware.handle(new UpdateSoftwareCommand(
-                ADMIN, SOFTWARE, new SoftwareTitle("Elite"), null, null, new PlatformCode("bk"), Set.of(), Set.of()));
+                ADMIN, SOFTWARE, new SoftwareTitle("Elite"), null, null, Platform.BK, Set.of(), Set.of()));
 
         assertThat(jdbc.queryForObject(
                         "SELECT executable FROM release_file WHERE release_id = ? AND file_name = 'ELITE.ROM'",

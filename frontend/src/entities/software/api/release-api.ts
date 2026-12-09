@@ -94,7 +94,7 @@ export async function deleteRelease(softwareId: string, releaseId: string): Prom
 }
 
 /** The hardware of a platform, to choose from: `GET /api/hardware?platform={code}`. */
-export async function fetchPlatformHardware(platform: string, signal: AbortSignal): Promise<readonly Hardware[]> {
+export async function fetchPlatformHardware(platform: components['schemas']['Platform'], signal: AbortSignal): Promise<readonly Hardware[]> {
     const {data, error, response} = await api.GET('/api/hardware', {params: {query: {platform}}, signal});
     if (error !== undefined) {
         throw apiError(response, error);

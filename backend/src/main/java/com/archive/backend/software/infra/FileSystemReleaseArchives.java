@@ -1,6 +1,6 @@
 package com.archive.backend.software.infra;
 
-import com.archive.backend.hardware.domain.PlatformCode;
+import com.archive.backend.hardware.domain.Platform;
 import com.archive.backend.software.domain.ReleaseArchiveForParsing;
 import com.archive.backend.software.domain.ReleaseArchiveId;
 import com.archive.backend.software.domain.ReleaseArchiveRepository;
@@ -115,7 +115,7 @@ public class FileSystemReleaseArchives
                 .query((rs, row) -> {
                     Path path = file(rs.getObject("archive_id", UUID.class));
                     return new ReleaseArchiveForParsing(
-                            new PlatformCode(rs.getString("platform_code")),
+                            Platform.fromCode(rs.getString("platform_code")),
                             new ReleaseArchiveUpload(
                                     rs.getString("archive_file_name"),
                                     rs.getLong("archive_size"),

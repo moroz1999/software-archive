@@ -3,7 +3,7 @@ package com.archive.backend.assistant.web.search;
 import com.archive.backend.assistant.web.tool.ReadTool;
 import com.archive.backend.assistant.web.tool.ToolContext;
 import com.archive.backend.assistant.web.tool.ToolPages;
-import com.archive.backend.hardware.domain.PlatformCode;
+import com.archive.backend.hardware.domain.Platform;
 import com.archive.backend.search.app.FullSearchHandler;
 import com.archive.backend.search.app.FullSearchQuery;
 import com.archive.backend.search.domain.CatalogKeyword;
@@ -64,7 +64,7 @@ public class SearchTool implements ReadTool<SearchArguments> {
     public Object read(ToolContext context, SearchArguments arguments) {
         return handler.handle(new FullSearchQuery(
                 CatalogKeyword.of(arguments.phrase()),
-                arguments.platform() == null ? null : new PlatformCode(arguments.platform()),
+                arguments.platform() == null ? null : Platform.fromCode(arguments.platform()),
                 kinds(arguments.kinds()),
                 ToolPages.of(arguments.page(), ToolPages.DEFAULT_SIZE)));
     }

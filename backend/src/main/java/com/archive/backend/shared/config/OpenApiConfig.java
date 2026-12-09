@@ -15,6 +15,7 @@ import com.archive.backend.event.domain.EventKind;
 import com.archive.backend.event.domain.EventOrder;
 import com.archive.backend.event.domain.compo.CompoType;
 import com.archive.backend.group.domain.GroupMemberDraft;
+import com.archive.backend.hardware.domain.Platform;
 import com.archive.backend.importer.domain.ExternalKind;
 import com.archive.backend.importer.domain.bkcatalog.BkCatalogSection;
 import com.archive.backend.importer.domain.run.AddedPlace;
@@ -113,6 +114,7 @@ class OpenApiConfig {
             entry("SoftwareLinkType", codes(SoftwareLinkType.values(), SoftwareLinkType::code)),
             entry("ScreenshotFormat", codes(ScreenshotFormat.values(), ScreenshotFormat::code)),
             entry("Gallery", codes(Gallery.values(), Gallery::code)),
+            entry("Platform", codes(Platform.values(), Platform::code)),
             entry("CreditRole", SoftwareCreditDraft.ALLOWED_ROLES),
             entry("GroupMemberRole", GroupMemberDraft.ALLOWED_ROLES),
             entry("PersonReferenceType", codes(PersonReferenceType.values(), PersonReferenceType::code)),
@@ -195,6 +197,7 @@ class OpenApiConfig {
             "LineageKind",
             "LineageReliability",
             "LineageRework",
+            "Platform",
             "PreservationStatus",
             "ReleaseType",
             "ScreenshotFormat",

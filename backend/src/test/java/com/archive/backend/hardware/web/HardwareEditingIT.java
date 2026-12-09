@@ -312,9 +312,8 @@ class HardwareEditingIT {
         send(post("/api/hardware"), ADMIN, """
                         {"code": "gpu", "names": {"ru": "GPU"}, "group": "sound", "platforms": ["zx"]}
                         """)
-                .andExpect(status().isUnprocessableEntity())
-                .andExpect(jsonPath("$.code").value("hardware.platform-unknown"))
-                .andExpect(jsonPath("$.errors[0].field").value("platforms"));
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("platform.unknown"));
         send(put("/api/hardware/{code}", "floppy"), ADMIN, """
                         {"names": {"ru": "Дискета"}, "group": "video", "platforms": ["vector"]}
                         """)

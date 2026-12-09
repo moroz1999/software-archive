@@ -19,7 +19,7 @@ import com.archive.backend.group.app.ListGroupsHandler;
 import com.archive.backend.group.app.ListGroupsQuery;
 import com.archive.backend.group.read.GroupCatalogEntry;
 import com.archive.backend.hardware.domain.HardwareCode;
-import com.archive.backend.hardware.domain.PlatformCode;
+import com.archive.backend.hardware.domain.Platform;
 import com.archive.backend.label.domain.LabelLetter;
 import com.archive.backend.search.app.FullSearchHandler;
 import com.archive.backend.search.app.FullSearchQuery;
@@ -78,7 +78,7 @@ class SearchToolsTest {
 
         FullSearchQuery query = captured(handler);
         assertThat(query.keyword()).isEqualTo(new CatalogKeyword("elite"));
-        assertThat(query.platform()).isEqualTo(new PlatformCode("vector"));
+        assertThat(query.platform()).isEqualTo(Platform.VECTOR);
         assertThat(query.kinds()).containsExactly(FoundKind.AUTHOR);
         assertThat(query.pageable()).isEqualTo(PageRequest.of(1, 50));
     }
@@ -152,12 +152,12 @@ class SearchToolsTest {
         verify(handler).handle(captor.capture());
         ListSoftwareCatalogQuery query = captor.getValue();
         assertThat(query.keyword()).isEqualTo(new CatalogKeyword("elite"));
-        assertThat(query.platform()).isEqualTo(new PlatformCode("vector"));
+        assertThat(query.platform()).isEqualTo(Platform.VECTOR);
         assertThat(query.year()).isEqualTo(new ReleaseYear(1987));
         assertThat(query.category()).isEqualTo(new CategoryId(ID));
         assertThat(query.country()).isEqualTo(new CountryId(ID));
         assertThat(query.city()).isEqualTo(new CityId(OTHER));
-        assertThat(query.platforms()).containsExactly(new PlatformCode("bk"));
+        assertThat(query.platforms()).containsExactly(Platform.BK);
         assertThat(query.hardware()).containsExactly(new HardwareCode("ay8910"));
         assertThat(query.language()).isEqualTo(Language.RU);
         assertThat(query.pageable()).isEqualTo(PageRequest.of(2, 10));
@@ -201,7 +201,7 @@ class SearchToolsTest {
         assertThat(captor.getAllValues().get(0).pageable()).isEqualTo(PageRequest.of(0, 100));
         assertThat(captor.getAllValues().get(0).platform()).isNull();
         assertThat(captor.getAllValues().get(1).pageable()).isEqualTo(PageRequest.of(1, 1));
-        assertThat(captor.getAllValues().get(1).platform()).isEqualTo(new PlatformCode("vector"));
+        assertThat(captor.getAllValues().get(1).platform()).isEqualTo(Platform.VECTOR);
     }
 
     @Test
@@ -220,7 +220,7 @@ class SearchToolsTest {
         assertThat(query.letter()).isEqualTo(new LabelLetter("A"));
         assertThat(query.country()).isEqualTo(new CountryId(ID));
         assertThat(query.city()).isEqualTo(new CityId(OTHER));
-        assertThat(query.platform()).isEqualTo(new PlatformCode("vector"));
+        assertThat(query.platform()).isEqualTo(Platform.VECTOR);
         assertThat(query.pageable()).isEqualTo(PageRequest.of(1, 100));
         assertThat(json.read("$.total", Integer.class)).isEqualTo(101);
         assertThat(json.read("$.items[0].name", String.class)).isEqualTo("Jane Doe");
@@ -287,7 +287,7 @@ class SearchToolsTest {
         assertThat(query.types()).containsExactly(ReleaseType.CRACK);
         assertThat(query.yearFrom()).isEqualTo(new ReleaseYear(1985));
         assertThat(query.yearTo()).isEqualTo(new ReleaseYear(1990));
-        assertThat(query.platform()).isEqualTo(new PlatformCode("vector"));
+        assertThat(query.platform()).isEqualTo(Platform.VECTOR);
         assertThat(query.hardware()).containsExactly(new HardwareCode("vector06c"));
         assertThat(query.credited()).containsExactly(new SoftwareReferenceId(ID));
         assertThat(query.roles()).containsExactly("release");

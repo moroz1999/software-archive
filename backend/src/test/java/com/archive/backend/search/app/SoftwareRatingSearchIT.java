@@ -7,7 +7,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
 
 import com.archive.backend.IntegrationTest;
-import com.archive.backend.hardware.domain.PlatformCode;
+import com.archive.backend.hardware.domain.Platform;
 import com.archive.backend.search.TypesenseProbe;
 import com.archive.backend.search.domain.CatalogKeyword;
 import com.archive.backend.search.domain.CatalogOrder;
@@ -80,7 +80,7 @@ class SoftwareRatingSearchIT {
 
     private SoftwareId create(String title) {
         SoftwareId id = createSoftware.handle(new CreateSoftwareCommand(
-                ADMIN, new SoftwareTitle(title), null, null, new PlatformCode("vector"), Set.of(), Set.of()));
+                ADMIN, new SoftwareTitle(title), null, null, Platform.VECTOR, Set.of(), Set.of()));
         software.add(id.value());
         return id;
     }
@@ -92,7 +92,7 @@ class SoftwareRatingSearchIT {
     private List<SoftwareCatalogItem> byRating() {
         return catalog.handle(new ListSoftwareCatalogQuery(
                         new CatalogKeyword("zsorted"),
-                        new PlatformCode("vector"),
+                        Platform.VECTOR,
                         null,
                         null,
                         null,

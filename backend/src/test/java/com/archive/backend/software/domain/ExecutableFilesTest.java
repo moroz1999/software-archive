@@ -2,14 +2,14 @@ package com.archive.backend.software.domain;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.archive.backend.hardware.domain.PlatformCode;
+import com.archive.backend.hardware.domain.Platform;
 import org.junit.jupiter.api.Test;
 
 class ExecutableFilesTest {
 
-    private static final PlatformCode VECTOR = new PlatformCode("vector");
+    private static final Platform VECTOR = Platform.VECTOR;
 
-    private static final PlatformCode BK = new PlatformCode("bk");
+    private static final Platform BK = Platform.BK;
 
     @Test
     void aVectorRomIsExecutableWhateverTheCaseOfItsExtension() {

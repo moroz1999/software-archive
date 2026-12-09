@@ -1,6 +1,6 @@
 export {fetchPlatforms} from './api/platform-api';
 export {platformsQuery} from './api/platform-queries';
-export {type Platform, parsePlatformCode} from './model/platform';
+export {type Platform, type PlatformCode, parsePlatformCode} from './model/platform';
 export {type PlatformSelection, usePlatformSelection} from './model/platform-selection-context';
 export {PlatformSelectionProvider} from './model/PlatformSelectionProvider';
 export {readSelectedPlatform} from './model/stored-platform';

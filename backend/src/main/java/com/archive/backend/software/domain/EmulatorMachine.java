@@ -1,7 +1,7 @@
 package com.archive.backend.software.domain;
 
 import com.archive.backend.hardware.domain.HardwareCode;
-import com.archive.backend.hardware.domain.PlatformCode;
+import com.archive.backend.hardware.domain.Platform;
 import com.archive.backend.shared.domain.ddd.ValueObject;
 import java.util.List;
 import java.util.Optional;
@@ -44,9 +44,9 @@ public enum EmulatorMachine {
             "txt", "doc", "md", "pdf", "nfo", "diz", "url", "htm", "html", "css", "js", "json", "png", "jpg", "jpeg",
             "gif", "bmp", "wav", "mp3", "zip", "rar", "7z");
 
-    private static final PlatformCode VECTOR_PLATFORM = new PlatformCode("vector");
-    private static final PlatformCode BK_PLATFORM = new PlatformCode("bk");
-    private static final PlatformCode AGAT_PLATFORM = new PlatformCode("agat");
+    private static final Platform VECTOR_PLATFORM = Platform.VECTOR;
+    private static final Platform BK_PLATFORM = Platform.BK;
+    private static final Platform AGAT_PLATFORM = Platform.AGAT;
 
     private final String code;
     private final String extensions;
@@ -57,7 +57,7 @@ public enum EmulatorMachine {
     }
 
     /** The machine for software of the platform with the hardware; none for a platform that is not emulated. */
-    public static Optional<EmulatorMachine> of(PlatformCode platform, Set<HardwareCode> hardware) {
+    public static Optional<EmulatorMachine> of(Platform platform, Set<HardwareCode> hardware) {
         if (platform.equals(VECTOR_PLATFORM)) {
             return Optional.of(has(hardware, "z80") ? VECTOR_Z80 : VECTOR);
         }

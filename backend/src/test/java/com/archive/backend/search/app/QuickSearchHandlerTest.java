@@ -2,7 +2,7 @@ package com.archive.backend.search.app;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.archive.backend.hardware.domain.PlatformCode;
+import com.archive.backend.hardware.domain.Platform;
 import com.archive.backend.search.domain.CatalogKeyword;
 import com.archive.backend.search.read.FoundGroup;
 import com.archive.backend.search.read.QuickSearch;
@@ -33,8 +33,7 @@ class QuickSearchHandlerTest {
 
     @Test
     void asksForTheFirstFiveMatchesOfEverySectionOfThePlatform() {
-        QuickSearchResult result =
-                handler.handle(new QuickSearchQuery(new CatalogKeyword("zed"), new PlatformCode("vector")));
+        QuickSearchResult result = handler.handle(new QuickSearchQuery(new CatalogKeyword("zed"), Platform.VECTOR));
 
         assertThat(result).isEqualTo(FOUND);
         assertThat(asked).containsExactly("zed|vector|5");

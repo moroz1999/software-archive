@@ -9,7 +9,7 @@ const SOFTWARE = {
     title: 'Elite',
     description: null,
     releaseDate: null,
-    platform: {code: 'vector', name: 'Vector'},
+    platform: {code: 'vector' as const, name: 'Vector'},
     hardware: [],
     categories: [],
     origins: [],

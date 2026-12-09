@@ -1,6 +1,6 @@
 package com.archive.backend.search.web.mapper;
 
-import com.archive.backend.hardware.domain.PlatformCode;
+import com.archive.backend.hardware.domain.Platform;
 import com.archive.backend.search.app.FullSearchQuery;
 import com.archive.backend.search.domain.CatalogKeyword;
 import com.archive.backend.search.domain.FoundKind;
@@ -35,7 +35,7 @@ public interface FullSearchWebMapper {
             @Nullable String keyword, @Nullable String platform, @Nullable List<String> types, Pageable pageable) {
         return new FullSearchQuery(
                 CatalogKeyword.of(keyword),
-                platform == null ? null : new PlatformCode(platform),
+                platform == null ? null : Platform.fromCode(platform),
                 types == null
                         ? Set.of()
                         : types.stream().map(String::trim).map(FoundKind::of).collect(Collectors.toSet()),

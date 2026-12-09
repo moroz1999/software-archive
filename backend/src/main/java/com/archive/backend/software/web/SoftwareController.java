@@ -25,6 +25,8 @@ import com.archive.backend.software.web.dto.SoftwareReleaseDto;
 import com.archive.backend.software.web.dto.SoftwareRequestDto;
 import com.archive.backend.software.web.mapper.SoftwareWebMapper;
 import com.archive.backend.user.domain.Actor;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.media.Schema;
 import java.net.URI;
 import java.util.List;
 import java.util.UUID;
@@ -66,7 +68,7 @@ public class SoftwareController {
      */
     @GetMapping("/latest")
     public Page<SoftwareListItemDto> latest(
-            @RequestParam(required = false) @Nullable String platform,
+            @RequestParam(required = false) @Parameter(schema = @Schema(ref = "Platform")) @Nullable String platform,
             @PageableDefault(size = ListLatestSoftwareQuery.PAGE_SIZE) Pageable pageable) {
         return latestHandler.handle(webMapper.toLatestQuery(platform, pageable)).map(webMapper::toListItem);
     }

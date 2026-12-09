@@ -38,7 +38,7 @@ public final class Hardware {
      * stays: that software would have hardware of another platform. Another group tells the software that has it.
      */
     public void edit(HardwareNames names, HardwarePlacement placement, HardwareUses uses) {
-        Set<PlatformCode> removed = new HashSet<>(this.placement.platforms());
+        Set<Platform> removed = new HashSet<>(this.placement.platforms());
         removed.removeAll(placement.platforms());
         if (!removed.isEmpty() && uses.usedOn(code, removed)) {
             throw new HardwarePlatformInUseException();

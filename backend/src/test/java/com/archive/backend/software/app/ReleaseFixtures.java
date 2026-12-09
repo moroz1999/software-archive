@@ -9,7 +9,7 @@ import com.archive.backend.category.domain.CategorySets;
 import com.archive.backend.hardware.domain.HardwareCode;
 import com.archive.backend.hardware.domain.HardwareSet;
 import com.archive.backend.hardware.domain.HardwareSets;
-import com.archive.backend.hardware.domain.PlatformCode;
+import com.archive.backend.hardware.domain.Platform;
 import com.archive.backend.software.domain.ReleaseContent;
 import com.archive.backend.software.domain.ReleaseId;
 import com.archive.backend.software.domain.ReleaseTitle;
@@ -30,8 +30,8 @@ final class ReleaseFixtures {
     static final SoftwareId ELITE = new SoftwareId(UUID.fromString("00000000-0000-0000-0000-000000000001"));
     static final ReleaseId AY_MOD = new ReleaseId(UUID.fromString("00000000-0000-0000-0000-000000000012"));
     static final ReleaseId UNKNOWN = new ReleaseId(UUID.fromString("00000000-0000-0000-0000-000000000099"));
-    static final PlatformCode VECTOR = new PlatformCode("vector");
-    static final PlatformCode BK = new PlatformCode("bk");
+    static final Platform VECTOR = Platform.VECTOR;
+    static final Platform BK = Platform.BK;
     static final HardwareCode AY = new HardwareCode("ay8910");
     /** Hardware of another platform only. */
     static final HardwareCode BK0011M = new HardwareCode("bk0011m");

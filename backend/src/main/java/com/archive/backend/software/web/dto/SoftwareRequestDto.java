@@ -14,7 +14,7 @@ public record SoftwareRequestDto(
         @Nullable String description,
         @Nullable String instructions,
         @Nullable String releaseDate,
-        @Nullable String platform,
+        @Schema(ref = "Platform") @Nullable String platform,
         @Nullable List<String> hardware,
         @Nullable List<UUID> categories,
         @Nullable List<CreditDto> credits,

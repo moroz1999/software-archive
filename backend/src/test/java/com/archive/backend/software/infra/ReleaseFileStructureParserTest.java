@@ -2,7 +2,7 @@ package com.archive.backend.software.infra;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.archive.backend.hardware.domain.PlatformCode;
+import com.archive.backend.hardware.domain.Platform;
 import com.archive.backend.software.domain.ReleaseArchiveUpload;
 import com.archive.backend.software.domain.ReleaseFile;
 import com.archive.backend.software.domain.ReleaseFileHash;
@@ -30,7 +30,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 class ReleaseFileStructureParserTest {
 
-    private static final PlatformCode VECTOR = new PlatformCode("vector");
+    private static final Platform VECTOR = Platform.VECTOR;
     private static final long EXPANDED_BYTES = 8192;
     private static final int CONTAINER_DEPTH = 3;
     private static final byte[] NOTES = "release notes\n".repeat(48).getBytes(StandardCharsets.UTF_8);

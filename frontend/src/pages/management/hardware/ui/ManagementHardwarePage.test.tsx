@@ -7,8 +7,8 @@ import {json, renderWithQueries, stubFetchRoutes} from '@/shared/lib/test';
 import {loadManagementHardwarePage, preloadManagementHardwarePage} from '../index';
 
 const GROUPS = '/api/hardware-groups';
-const AY = {code: 'ay', name: 'AY', platforms: [{code: 'specialist', name: 'Специалист'}, {code: 'vector', name: 'Вектор'}], missingLanguages: ['en']};
-const VI53 = {code: 'vi53', name: 'ВИ53', platforms: [{code: 'vector', name: 'Вектор'}], missingLanguages: []};
+const AY = {code: 'ay', name: 'AY', platforms: [{code: 'specialist' as const, name: 'Специалист'}, {code: 'vector' as const, name: 'Вектор'}], missingLanguages: ['en']};
+const VI53 = {code: 'vi53', name: 'ВИ53', platforms: [{code: 'vector' as const, name: 'Вектор'}], missingLanguages: []};
 const GROUP_DATA = [
     {code: 'dos', name: 'DOS', hardware: []},
     {code: 'sound', name: 'Звук', hardware: [AY, VI53]},

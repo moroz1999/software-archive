@@ -40,7 +40,7 @@ import com.archive.backend.geo.domain.CityId;
 import com.archive.backend.geo.domain.CountryId;
 import com.archive.backend.geo.domain.LocationDraft;
 import com.archive.backend.geo.domain.LocationUnknownException;
-import com.archive.backend.hardware.domain.PlatformCode;
+import com.archive.backend.hardware.domain.Platform;
 import com.archive.backend.label.domain.LabelDraft;
 import com.archive.backend.label.domain.LabelId;
 import com.archive.backend.label.domain.LabelLetter;
@@ -146,7 +146,7 @@ class AuthorControllerTest {
                         new LabelLetter("Б"),
                         new CountryId(COUNTRY),
                         new CityId(CITY),
-                        new PlatformCode("vector"),
+                        Platform.VECTOR,
                         PageRequest.of(1, 100))))
                 .thenReturn(new PageImpl<>(
                         List.of(new AuthorCatalogEntry(ID, null, "Борис", null)), PageRequest.of(1, 100), 101));
@@ -172,10 +172,10 @@ class AuthorControllerTest {
     }
 
     @Test
-    void answers400ForAnInvalidPlatform() throws Exception {
-        mvc.perform(get("/api/authors").param("platform", "BK!"))
+    void answers400ForAPlatformTheArchiveDoesNotHave() throws Exception {
+        mvc.perform(get("/api/authors").param("platform", "zx"))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.code").value("platform.code-invalid"));
+                .andExpect(jsonPath("$.code").value("platform.unknown"));
     }
 
     @Test

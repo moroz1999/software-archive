@@ -19,4 +19,4 @@ Software holds its platform as part of its own aggregate (`entities/software`), 
 |---|---|---|
 | `GET /api/platforms` | `[{code, name}]` by name | |
 
-The lists take `platform={code}`; without it they cover every platform. An unknown code gives an empty list, a malformed one `400 platform.code-invalid`. Authors and groups are filtered through credits on software of the platform.
+The lists take `platform={code}`; without it they cover every platform. A code that is no platform of the archive gives `400 platform.unknown`; a choice kept in the browser that is no platform any more means all platforms. Authors and groups are filtered through credits on software of the platform.

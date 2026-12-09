@@ -2,7 +2,7 @@ package com.archive.backend.software.web.mapper;
 
 import com.archive.backend.category.domain.CategoryId;
 import com.archive.backend.hardware.domain.HardwareCode;
-import com.archive.backend.hardware.domain.PlatformCode;
+import com.archive.backend.hardware.domain.Platform;
 import com.archive.backend.shared.domain.error.InvalidValueException;
 import com.archive.backend.software.app.CreateSoftwareCommand;
 import com.archive.backend.software.app.ListLatestSoftwareQuery;
@@ -206,11 +206,11 @@ public interface SoftwareWebMapper {
         return value == null ? null : new SoftwareInstructions(value);
     }
 
-    private static PlatformCode toPlatform(@Nullable String value) {
+    private static Platform toPlatform(@Nullable String value) {
         if (value == null) {
             throw new InvalidValueException("platform.required", "A platform is required.");
         }
-        return new PlatformCode(value);
+        return Platform.fromCode(value);
     }
 
     private static Set<HardwareCode> toHardware(@Nullable List<String> codes) {
@@ -235,7 +235,7 @@ public interface SoftwareWebMapper {
         return new SoftwareId(id);
     }
 
-    private static @Nullable PlatformCode toPlatformFilter(@Nullable String value) {
-        return value == null ? null : new PlatformCode(value);
+    private static @Nullable Platform toPlatformFilter(@Nullable String value) {
+        return value == null ? null : Platform.fromCode(value);
     }
 }

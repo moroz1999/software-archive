@@ -29,7 +29,7 @@ public final class HardwarePlacement {
         return group;
     }
 
-    public Set<PlatformCode> platforms() {
+    public Set<Platform> platforms() {
         return platforms.values();
     }
 

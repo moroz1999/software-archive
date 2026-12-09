@@ -7,7 +7,7 @@ import com.archive.backend.hardware.domain.HardwareGroupCode;
 import com.archive.backend.hardware.domain.HardwarePlacement;
 import com.archive.backend.hardware.domain.HardwarePlatforms;
 import com.archive.backend.hardware.domain.HardwareRepository;
-import com.archive.backend.hardware.domain.PlatformCode;
+import com.archive.backend.hardware.domain.Platform;
 import java.util.Optional;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
@@ -28,7 +28,7 @@ public class JpaHardwareRepository implements HardwareRepository {
                         HardwarePlacement.restore(
                                 new HardwareGroupCode(entity.getGroup()),
                                 new HardwarePlatforms(entity.getPlatforms().stream()
-                                        .map(PlatformCode::new)
+                                        .map(Platform::fromCode)
                                         .collect(Collectors.toSet())))));
     }
 
@@ -54,7 +54,7 @@ public class JpaHardwareRepository implements HardwareRepository {
         entity.getPlatforms().clear();
         hardware.getPlacement()
                 .platforms()
-                .forEach(platform -> entity.getPlatforms().add(platform.value()));
+                .forEach(platform -> entity.getPlatforms().add(platform.code()));
         rows.saveAndFlush(entity);
     }
 

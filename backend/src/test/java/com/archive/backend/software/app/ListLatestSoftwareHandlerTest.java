@@ -3,7 +3,7 @@ package com.archive.backend.software.app;
 import static com.archive.backend.user.TestActors.ADDED;
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.archive.backend.hardware.domain.PlatformCode;
+import com.archive.backend.hardware.domain.Platform;
 import com.archive.backend.software.read.SoftwareDetails;
 import com.archive.backend.software.read.SoftwarePlatform;
 import com.archive.backend.software.read.SoftwareSummary;
@@ -31,7 +31,7 @@ class ListLatestSoftwareHandlerTest {
 
     @Test
     void asksForTheGivenPlatform() {
-        handler.handle(new ListLatestSoftwareQuery(new PlatformCode("msx"), PageRequest.of(0, 12)));
+        handler.handle(new ListLatestSoftwareQuery(Platform.MSX, PageRequest.of(0, 12)));
 
         assertThat(reads.lastPlatform()).isEqualTo("msx");
     }

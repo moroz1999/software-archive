@@ -14,7 +14,7 @@ import com.archive.backend.category.domain.CategoryLine;
 import com.archive.backend.category.domain.CategorySet;
 import com.archive.backend.hardware.domain.HardwareCode;
 import com.archive.backend.hardware.domain.HardwareSet;
-import com.archive.backend.hardware.domain.PlatformCode;
+import com.archive.backend.hardware.domain.Platform;
 import com.archive.backend.software.domain.Gallery;
 import com.archive.backend.software.domain.LineageKind;
 import com.archive.backend.software.domain.LineageReliability;
@@ -65,8 +65,8 @@ import org.springframework.transaction.annotation.Transactional;
 class JpaSoftwareRepositoryIT {
 
     private static final SoftwareId ID = new SoftwareId(UUID.fromString("00000000-0000-0000-0000-000000000001"));
-    private static final PlatformCode VECTOR = new PlatformCode("vector");
-    private static final PlatformCode BK = new PlatformCode("bk");
+    private static final Platform VECTOR = Platform.VECTOR;
+    private static final Platform BK = Platform.BK;
     private static final ReleaseId ORIGINAL = new ReleaseId(UUID.fromString("00000000-0000-0000-0000-000000000011"));
     private static final ReleaseId AY_MOD = new ReleaseId(UUID.fromString("00000000-0000-0000-0000-000000000012"));
     private static final ReleaseContent AY_MOD_CONTENT = new ReleaseContent(

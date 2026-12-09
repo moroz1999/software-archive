@@ -8,7 +8,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import com.archive.backend.hardware.domain.PlatformCode;
+import com.archive.backend.hardware.domain.Platform;
 import com.archive.backend.search.app.FullSearchHandler;
 import com.archive.backend.search.app.FullSearchQuery;
 import com.archive.backend.search.domain.CatalogKeyword;
@@ -103,7 +103,7 @@ class FullSearchControllerTest {
         assertThat(asked())
                 .isEqualTo(new FullSearchQuery(
                         new CatalogKeyword("zed"),
-                        new PlatformCode("vector"),
+                        Platform.VECTOR,
                         Set.of(FoundKind.AUTHOR, FoundKind.GROUP),
                         PageRequest.of(2, 20)));
     }
@@ -123,10 +123,10 @@ class FullSearchControllerTest {
     }
 
     @Test
-    void answers400ForAnInvalidPlatform() throws Exception {
-        mvc.perform(get("/api/search").param("q", "z").param("platform", "BK!"))
+    void answers400ForAPlatformTheArchiveDoesNotHave() throws Exception {
+        mvc.perform(get("/api/search").param("q", "z").param("platform", "zx"))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.code").value("platform.code-invalid"));
+                .andExpect(jsonPath("$.code").value("platform.unknown"));
     }
 
     @Test

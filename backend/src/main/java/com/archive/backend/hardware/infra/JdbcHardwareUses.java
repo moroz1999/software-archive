@@ -3,7 +3,7 @@ package com.archive.backend.hardware.infra;
 import com.archive.backend.hardware.domain.HardwareCode;
 import com.archive.backend.hardware.domain.HardwareGroupCode;
 import com.archive.backend.hardware.domain.HardwareUses;
-import com.archive.backend.hardware.domain.PlatformCode;
+import com.archive.backend.hardware.domain.Platform;
 import java.util.Set;
 import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -27,7 +27,7 @@ public class JdbcHardwareUses implements HardwareUses {
     }
 
     @Override
-    public boolean usedOn(HardwareCode hardware, Set<PlatformCode> platforms) {
+    public boolean usedOn(HardwareCode hardware, Set<Platform> platforms) {
         if (platforms.isEmpty()) {
             return false;
         }
@@ -41,7 +41,7 @@ public class JdbcHardwareUses implements HardwareUses {
                                                          WHERE r.software_id = s.id AND rh.hardware_code = :code)))
                         """)
                 .param("code", hardware.value())
-                .param("platforms", platforms.stream().map(PlatformCode::value).toList())
+                .param("platforms", platforms.stream().map(Platform::code).toList())
                 .query(Boolean.class)
                 .single();
     }

@@ -8,7 +8,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.archive.backend.category.domain.CategorySet;
 import com.archive.backend.hardware.domain.HardwareSet;
-import com.archive.backend.hardware.domain.PlatformCode;
+import com.archive.backend.hardware.domain.Platform;
 import com.archive.backend.shared.domain.error.NotFoundException;
 import com.archive.backend.shared.domain.error.RuleViolationException;
 import com.archive.backend.software.domain.Software;
@@ -23,7 +23,7 @@ import org.junit.jupiter.api.Test;
 class DeleteSoftwareHandlerTest {
 
     private static final SoftwareId ID = new SoftwareId(UUID.fromString("00000000-0000-0000-0000-000000000001"));
-    private static final PlatformCode VECTOR = new PlatformCode("vector");
+    private static final Platform VECTOR = Platform.VECTOR;
 
     private final InMemorySoftwareRepository repository = new InMemorySoftwareRepository();
     private final DeleteSoftwareHandler handler = new DeleteSoftwareHandler(repository, software -> false, event -> {});

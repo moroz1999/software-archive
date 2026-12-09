@@ -7,7 +7,7 @@ import com.archive.backend.category.domain.CategoryId;
 import com.archive.backend.category.domain.CategoryLine;
 import com.archive.backend.category.domain.CategorySet;
 import com.archive.backend.hardware.domain.HardwareSet;
-import com.archive.backend.hardware.domain.PlatformCode;
+import com.archive.backend.hardware.domain.Platform;
 import java.time.Year;
 import java.util.List;
 import java.util.Set;
@@ -18,7 +18,7 @@ import org.junit.jupiter.api.Test;
 /** An import adds what the software lacks and never rewrites what it has (docs/domain/imports.md). */
 class SoftwareSupplementTest {
 
-    private static final HardwareSet NO_HARDWARE = HardwareSet.restore(new PlatformCode("vector"), Set.of());
+    private static final HardwareSet NO_HARDWARE = HardwareSet.restore(Platform.VECTOR, Set.of());
     private static final SoftwareReference IVAN = reference(1);
     private static final SoftwareReference ZORK = reference(2);
     private static final CategorySet GAMES = CategorySet.restore(List.of(new CategoryLine(category(11), List.of())));

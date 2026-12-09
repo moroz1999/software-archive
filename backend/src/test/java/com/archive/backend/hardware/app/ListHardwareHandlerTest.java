@@ -2,7 +2,7 @@ package com.archive.backend.hardware.app;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.archive.backend.hardware.domain.PlatformCode;
+import com.archive.backend.hardware.domain.Platform;
 import com.archive.backend.hardware.read.HardwareDetails;
 import com.archive.backend.hardware.read.HardwareGroupDetails;
 import com.archive.backend.hardware.read.HardwareGroupItem;
@@ -52,8 +52,7 @@ class ListHardwareHandlerTest {
 
     @Test
     void returnsTheHardwareOfThePlatformInTheLanguageAskedFor() {
-        assertThat(new ListHardwareHandler(reads)
-                        .handle(new ListHardwareQuery(new PlatformCode("vector"), Language.RU)))
+        assertThat(new ListHardwareHandler(reads).handle(new ListHardwareQuery(Platform.VECTOR, Language.RU)))
                 .containsExactly(VECTOR06C);
     }
 }

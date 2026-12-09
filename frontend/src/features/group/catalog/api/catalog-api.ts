@@ -1,3 +1,4 @@
+import type {PlatformCode} from '@/entities/platforms';
 import {api, apiError, type components} from '@/shared/api';
 import type {GroupCatalogEntry, GroupCatalogPage} from '../model/catalog';
 import type {GroupCatalogFilter} from '../model/catalog-filter';
@@ -17,11 +18,11 @@ function toEntry({groupId, labelId, name, note}: components['schemas']['GroupCat
 /** A page of the catalog: `GET /api/groups`, with the filters that are set, of the platform when one is chosen. */
 export async function fetchGroupCatalogPage(
     filter: GroupCatalogFilter,
-    platform: string | null,
+    platform: PlatformCode | null,
     signal: AbortSignal,
 ): Promise<GroupCatalogPage> {
     const {data, error, response} = await api.GET('/api/groups', {
-        params: {query: {page: filter.page, letter: filter.letter, country: filter.country, city: filter.city, platform}},
+        params: {query: {page: filter.page, letter: filter.letter, country: filter.country, city: filter.city, ...(platform === null ? {} : {platform})}},
         signal,
     });
     if (error !== undefined) {

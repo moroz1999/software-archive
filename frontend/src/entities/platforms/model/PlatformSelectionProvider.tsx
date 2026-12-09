@@ -1,5 +1,6 @@
 import {type ReactNode, useMemo, useState} from 'react';
 import {PlatformSelectionContext} from './platform-selection-context';
+import type {PlatformCode} from './platform';
 import {readSelectedPlatform, storeSelectedPlatform} from './stored-platform';
 
 /**
@@ -11,7 +12,7 @@ export function PlatformSelectionProvider({children}: {readonly children: ReactN
 
     const state = useMemo(() => ({
         platform,
-        select: (next: string | null) => {
+        select: (next: PlatformCode | null) => {
             storeSelectedPlatform(next);
             setPlatform(next);
         },

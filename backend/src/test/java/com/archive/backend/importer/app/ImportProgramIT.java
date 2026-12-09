@@ -26,7 +26,7 @@ import com.archive.backend.group.app.DeleteGroupHandler;
 import com.archive.backend.group.domain.GroupId;
 import com.archive.backend.group.domain.GroupName;
 import com.archive.backend.hardware.domain.HardwareCode;
-import com.archive.backend.hardware.domain.PlatformCode;
+import com.archive.backend.hardware.domain.Platform;
 import com.archive.backend.importer.domain.ExternalPage;
 import com.archive.backend.importer.domain.Importer;
 import com.archive.backend.importer.domain.run.ImportRun;
@@ -123,7 +123,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 class ImportProgramIT {
 
     private static final String ARCHIVE = "test-archive";
-    private static final PlatformCode VECTOR = new PlatformCode("vector");
+    private static final Platform VECTOR = Platform.VECTOR;
     private static final HardwareCode VECTOR_06C = new HardwareCode("vector06c");
     private static final HardwareCode KRISTA_2 = new HardwareCode("krista2");
     private static final HardwareCode TAPE = new HardwareCode("tape");

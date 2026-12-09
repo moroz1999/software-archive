@@ -12,10 +12,10 @@ import org.jspecify.annotations.Nullable;
 @ValueObject
 public final class HardwareSet {
 
-    private final PlatformCode platform;
+    private final Platform platform;
     private final Set<HardwareCode> codes;
 
-    HardwareSet(PlatformCode platform, Set<HardwareCode> codes) {
+    HardwareSet(Platform platform, Set<HardwareCode> codes) {
         this.platform = Objects.requireNonNull(platform, "platform");
         this.codes = Set.copyOf(codes);
     }
@@ -23,11 +23,11 @@ public final class HardwareSet {
     /**
      * A set read back from storage, checked when it was stored; anything else goes through {@link HardwareSets}.
      */
-    public static HardwareSet restore(PlatformCode platform, Set<HardwareCode> codes) {
+    public static HardwareSet restore(Platform platform, Set<HardwareCode> codes) {
         return new HardwareSet(platform, codes);
     }
 
-    public PlatformCode platform() {
+    public Platform platform() {
         return platform;
     }
 
@@ -42,7 +42,7 @@ public final class HardwareSet {
     /**
      * No hardware fits any platform; any other set only its own.
      */
-    public boolean belongsTo(PlatformCode platform) {
+    public boolean belongsTo(Platform platform) {
         return codes.isEmpty() || this.platform.equals(platform);
     }
 
@@ -58,6 +58,6 @@ public final class HardwareSet {
 
     @Override
     public String toString() {
-        return "HardwareSet[" + platform.value() + ", " + codes + "]";
+        return "HardwareSet[" + platform.code() + ", " + codes + "]";
     }
 }

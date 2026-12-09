@@ -16,6 +16,8 @@ import com.archive.backend.author.web.dto.AuthorRequestDto;
 import com.archive.backend.author.web.mapper.AuthorWebMapper;
 import com.archive.backend.shared.domain.Language;
 import com.archive.backend.user.domain.Actor;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.media.Schema;
 import java.net.URI;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
@@ -53,7 +55,7 @@ public class AuthorController {
             @RequestParam(required = false) @Nullable String letter,
             @RequestParam(required = false) @Nullable UUID country,
             @RequestParam(required = false) @Nullable UUID city,
-            @RequestParam(required = false) @Nullable String platform,
+            @RequestParam(required = false) @Parameter(schema = @Schema(ref = "Platform")) @Nullable String platform,
             @PageableDefault(size = ListAuthorsQuery.PAGE_SIZE) Pageable pageable) {
         return listHandler
                 .handle(webMapper.toListQuery(letter, country, city, platform, pageable))

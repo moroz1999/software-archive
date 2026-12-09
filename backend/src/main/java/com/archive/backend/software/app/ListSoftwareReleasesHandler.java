@@ -1,7 +1,7 @@
 package com.archive.backend.software.app;
 
 import com.archive.backend.hardware.domain.HardwareCode;
-import com.archive.backend.hardware.domain.PlatformCode;
+import com.archive.backend.hardware.domain.Platform;
 import com.archive.backend.software.domain.EmulatorMachine;
 import com.archive.backend.software.domain.ReleaseFileName;
 import com.archive.backend.software.domain.SoftwareNotFoundException;
@@ -39,7 +39,7 @@ public class ListSoftwareReleasesHandler {
         SoftwareDetails software =
                 reads.findById(q.id().value(), q.language().code()).orElseThrow(SoftwareNotFoundException::new);
         AddedBy softwareAddedBy = AddedBy.of(software.addedBy());
-        PlatformCode platform = new PlatformCode(software.platform().code());
+        Platform platform = Platform.fromCode(software.platform().code());
         Map<UUID, List<StoredReleaseFile>> files = releaseFiles.findOfSoftware(software.id());
         return reads.findReleases(software.id(), q.language().code()).stream()
                 .map(release -> release.over(software.hardware())
@@ -50,7 +50,7 @@ public class ListSoftwareReleasesHandler {
     }
 
     private static @Nullable ReleaseLaunch launchOf(
-            PlatformCode platform, SoftwareRelease release, List<StoredReleaseFile> files) {
+            Platform platform, SoftwareRelease release, List<StoredReleaseFile> files) {
         Set<HardwareCode> hardware = release.hardware().stream()
                 .map(item -> new HardwareCode(item.code()))
                 .collect(Collectors.toSet());

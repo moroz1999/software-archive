@@ -2,7 +2,7 @@ package com.archive.backend.software.app;
 
 import com.archive.backend.category.domain.CategoryId;
 import com.archive.backend.hardware.domain.HardwareCode;
-import com.archive.backend.hardware.domain.PlatformCode;
+import com.archive.backend.hardware.domain.Platform;
 import com.archive.backend.software.domain.PreservationStatus;
 import com.archive.backend.software.domain.ReleaseDate;
 import com.archive.backend.software.domain.SoftwareCreditDraft;
@@ -23,7 +23,7 @@ public record UpdateSoftwareCommand(
         SoftwareTitle title,
         @Nullable SoftwareDescription description,
         @Nullable ReleaseDate releaseDate,
-        PlatformCode platform,
+        Platform platform,
         Set<HardwareCode> hardware,
         Set<CategoryId> categories,
         List<SoftwareCreditDraft> credits,
@@ -39,7 +39,7 @@ public record UpdateSoftwareCommand(
             SoftwareTitle title,
             @Nullable SoftwareDescription description,
             @Nullable ReleaseDate releaseDate,
-            PlatformCode platform,
+            Platform platform,
             Set<HardwareCode> hardware,
             Set<CategoryId> categories,
             List<SoftwareCreditDraft> credits,
@@ -70,7 +70,7 @@ public record UpdateSoftwareCommand(
             SoftwareTitle title,
             @Nullable SoftwareDescription description,
             @Nullable ReleaseDate releaseDate,
-            PlatformCode platform,
+            Platform platform,
             Set<HardwareCode> hardware,
             Set<CategoryId> categories,
             List<SoftwareCreditDraft> credits,
@@ -99,7 +99,7 @@ public record UpdateSoftwareCommand(
             SoftwareTitle title,
             @Nullable SoftwareDescription description,
             @Nullable ReleaseDate releaseDate,
-            PlatformCode platform,
+            Platform platform,
             Set<HardwareCode> hardware,
             Set<CategoryId> categories,
             List<SoftwareCreditDraft> credits,
@@ -126,7 +126,7 @@ public record UpdateSoftwareCommand(
             SoftwareTitle title,
             @Nullable SoftwareDescription description,
             @Nullable ReleaseDate releaseDate,
-            PlatformCode platform,
+            Platform platform,
             Set<HardwareCode> hardware,
             Set<CategoryId> categories,
             List<SoftwareCreditDraft> credits,
@@ -140,7 +140,7 @@ public record UpdateSoftwareCommand(
             SoftwareTitle title,
             @Nullable SoftwareDescription description,
             @Nullable ReleaseDate releaseDate,
-            PlatformCode platform,
+            Platform platform,
             Set<HardwareCode> hardware,
             Set<CategoryId> categories) {
         this(
@@ -162,7 +162,7 @@ public record UpdateSoftwareCommand(
             SoftwareTitle title,
             @Nullable SoftwareDescription description,
             @Nullable ReleaseDate releaseDate,
-            PlatformCode platform,
+            Platform platform,
             Set<HardwareCode> hardware,
             Set<CategoryId> categories,
             List<SoftwareCreditDraft> credits) {

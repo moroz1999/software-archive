@@ -29,7 +29,7 @@ public class SoftwareCatalogController {
     @GetMapping("/api/software")
     public SoftwareCatalogDto list(
             @RequestParam(name = "q", required = false) @Nullable String keyword,
-            @RequestParam(required = false) @Nullable String platform,
+            @RequestParam(required = false) @Parameter(schema = @Schema(ref = "Platform")) @Nullable String platform,
             @RequestParam(required = false) @Nullable Integer year,
             @RequestParam(required = false) @Nullable UUID category,
             @RequestParam(required = false) @Nullable UUID country,

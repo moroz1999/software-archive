@@ -14,7 +14,7 @@ Keeping the hardware reference book and its groups from the management ([domain/
 
 - Code (required, locked when editing: it never changes), Name in Russian (required), Name in English (optional); hardware also has Group, chosen from the groups in their order, and Platforms, a checkbox per platform.
 - Format rules are checked before sending: a code of lower-case Latin letters and digits, words joined by a hyphen; the Russian name; every name at most 255 characters; hardware's group and at least one platform. An error shows under its field on submit and clears once the form is edited.
-- Refusals show under their field and clear once it is edited: a code taken ("The code is taken already."), a group or a platform gone in the meantime ("… is not in the archive any more. Reload and try again."), a platform taken away while software of it has the hardware ("Software of a platform taken away has this hardware: keep that platform.").
+- Refusals show under their field and clear once it is edited: a code taken ("The code is taken already."), a group gone in the meantime ("… is not in the archive any more. Reload and try again."), a platform taken away while software of it has the hardware ("Software of a platform taken away has this hardware: keep that platform.").
 
 ## Deleting
 
@@ -38,7 +38,7 @@ Names in lists follow `Accept-Language` with a Russian fallback. Missing transla
 | `PUT /api/hardware-groups/{code}` `{names}` | `204` | The `400` errors of `POST`; `404` |
 | `DELETE /api/hardware-groups/{code}` | `204` | `422 hardware.group-in-use`; `404` |
 | `GET /api/hardware/{code}` | `200`, `{code, names, group, platforms}`, the platforms by code | `404 hardware.not-found` |
-| `POST /api/hardware` `{code, names, group, platforms}` | `201`, `Location`, `{code}` | `400 hardware.code-invalid`, `400 hardware.name-required`, `400 hardware.name-too-long`, `400 hardware.platform-required`, `400 language.unknown`; `409 hardware.code-taken` (field `code`); `422 hardware.group-unknown` (field `group`), `422 hardware.platform-unknown` (field `platforms`) |
+| `POST /api/hardware` `{code, names, group, platforms}` | `201`, `Location`, `{code}` | `400 hardware.code-invalid`, `400 hardware.name-required`, `400 hardware.name-too-long`, `400 hardware.platform-required`, `400 platform.unknown`, `400 language.unknown`; `409 hardware.code-taken` (field `code`); `422 hardware.group-unknown` (field `group`) |
 | `PUT /api/hardware/{code}` `{names, group, platforms}` | `204` | The errors of `POST` but the code; `422 hardware.platform-in-use` (field `platforms`) when a platform taken away has software, or a release of it, with the hardware; `404` |
 | `DELETE /api/hardware/{code}` | `204` | `422 hardware.in-use` while software or a release has it; `404` |
 

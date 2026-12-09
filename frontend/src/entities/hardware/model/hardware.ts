@@ -16,7 +16,7 @@ export interface HardwareDetails {
     readonly code: string;
     readonly names: HardwareNames;
     readonly group: string | null;
-    readonly platforms: readonly string[];
+    readonly platforms: readonly components['schemas']['Platform'][];
 }
 
 const CODE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/u;

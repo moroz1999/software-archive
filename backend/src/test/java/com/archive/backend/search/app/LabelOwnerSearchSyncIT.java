@@ -23,7 +23,7 @@ import com.archive.backend.group.app.UpdateGroupHandler;
 import com.archive.backend.group.domain.GroupId;
 import com.archive.backend.group.domain.GroupName;
 import com.archive.backend.group.domain.GroupTypeCode;
-import com.archive.backend.hardware.domain.PlatformCode;
+import com.archive.backend.hardware.domain.Platform;
 import com.archive.backend.label.app.CreateLabelCommand;
 import com.archive.backend.label.app.CreateLabelHandler;
 import com.archive.backend.label.domain.LabelAttachment;
@@ -172,7 +172,7 @@ class LabelOwnerSearchSyncIT {
 
     private SoftwareId elite(String platform) {
         SoftwareId id = createSoftware.handle(new CreateSoftwareCommand(
-                ADMIN, new SoftwareTitle("Elite"), null, null, new PlatformCode(platform), Set.of(), Set.of()));
+                ADMIN, new SoftwareTitle("Elite"), null, null, Platform.fromCode(platform), Set.of(), Set.of()));
         software.add(id.value());
         return id;
     }
@@ -194,7 +194,7 @@ class LabelOwnerSearchSyncIT {
                 new SoftwareTitle("Elite"),
                 null,
                 null,
-                new PlatformCode(platform),
+                Platform.fromCode(platform),
                 Set.of(),
                 Set.of(),
                 credits));

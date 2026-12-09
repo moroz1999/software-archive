@@ -25,6 +25,12 @@ describe(readSelectedPlatform, () => {
         expect(readSelectedPlatform()).toBeNull();
     });
 
+    it('reads all platforms for a kept code that is no platform of the archive', () => {
+        localStorage.setItem(KEY, 'zx');
+
+        expect(readSelectedPlatform()).toBeNull();
+    });
+
     it('reads all platforms when the browser refuses its storage', () => {
         vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
             throw new DOMException('denied', 'SecurityError');

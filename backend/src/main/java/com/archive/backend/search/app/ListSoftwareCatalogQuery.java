@@ -4,7 +4,7 @@ import com.archive.backend.category.domain.CategoryId;
 import com.archive.backend.geo.domain.CityId;
 import com.archive.backend.geo.domain.CountryId;
 import com.archive.backend.hardware.domain.HardwareCode;
-import com.archive.backend.hardware.domain.PlatformCode;
+import com.archive.backend.hardware.domain.Platform;
 import com.archive.backend.search.domain.CatalogKeyword;
 import com.archive.backend.search.domain.CatalogOrder;
 import com.archive.backend.search.domain.ReleaseYear;
@@ -19,12 +19,12 @@ import org.springframework.data.domain.Pageable;
  */
 public record ListSoftwareCatalogQuery(
         @Nullable CatalogKeyword keyword,
-        @Nullable PlatformCode platform,
+        @Nullable Platform platform,
         @Nullable ReleaseYear year,
         @Nullable CategoryId category,
         @Nullable CountryId country,
         @Nullable CityId city,
-        List<PlatformCode> platforms,
+        List<Platform> platforms,
         List<HardwareCode> hardware,
         Language language,
         CatalogOrder order,
@@ -41,12 +41,12 @@ public record ListSoftwareCatalogQuery(
     /** Sorted by title. */
     public ListSoftwareCatalogQuery(
             @Nullable CatalogKeyword keyword,
-            @Nullable PlatformCode platform,
+            @Nullable Platform platform,
             @Nullable ReleaseYear year,
             @Nullable CategoryId category,
             @Nullable CountryId country,
             @Nullable CityId city,
-            List<PlatformCode> platforms,
+            List<Platform> platforms,
             List<HardwareCode> hardware,
             Language language,
             Pageable pageable) {
@@ -66,7 +66,7 @@ public record ListSoftwareCatalogQuery(
 
     public ListSoftwareCatalogQuery(
             @Nullable CatalogKeyword keyword,
-            @Nullable PlatformCode platform,
+            @Nullable Platform platform,
             @Nullable ReleaseYear year,
             @Nullable CategoryId category,
             @Nullable CountryId country,

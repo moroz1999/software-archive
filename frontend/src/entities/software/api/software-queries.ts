@@ -1,4 +1,5 @@
 import {type QueryClient, queryOptions} from '@tanstack/react-query';
+import type {components} from '@/shared/api';
 import type {CreditedOwner} from '../model/credited-software';
 import {fetchCreditedReleases, fetchCreditedSoftware} from './credited-software-api';
 import {fetchCompilationPrograms} from './fetch-software-page';
@@ -74,7 +75,7 @@ export function screenshotsQuery(softwareId: string, releaseId: string | null, g
 }
 
 /** The hardware of a platform, to choose the hardware of a release from. */
-export function platformHardwareQuery(platform: string) {
+export function platformHardwareQuery(platform: components['schemas']['Platform']) {
     return queryOptions({
         queryKey: ['hardware', platform],
         queryFn: ({signal}) => fetchPlatformHardware(platform, signal),

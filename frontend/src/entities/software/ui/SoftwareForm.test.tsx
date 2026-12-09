@@ -12,7 +12,7 @@ import {Button} from '@/shared/ui/button';
 
 type FormProps = Omit<SoftwareFormProviderProps, 'onSubmit' | 'children'> & {readonly actions?: ReactNode; readonly categories?: ReactNode};
 
-const PLATFORMS = [{code: 'agat', name: 'Agat'}, {code: 'bk', name: 'BK'}];
+const PLATFORMS = [{code: 'agat' as const, name: 'Agat'}, {code: 'bk' as const, name: 'BK'}];
 const BK_HARDWARE = [
     {code: 'bk0010', name: 'BK-0010', group: 'computers', groupName: 'Computers'},
     {code: 'bk0011m', name: 'BK-0011M', group: 'computers', groupName: 'Computers'},

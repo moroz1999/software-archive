@@ -25,7 +25,7 @@ public class FullSearchController {
     @GetMapping("/api/search")
     public FullSearchDto search(
             @RequestParam(name = "q", required = false) @Nullable String keyword,
-            @RequestParam(required = false) @Nullable String platform,
+            @RequestParam(required = false) @Parameter(schema = @Schema(ref = "Platform")) @Nullable String platform,
             @RequestParam(required = false)
                     @Parameter(array = @ArraySchema(schema = @Schema(ref = "FoundKind")))
                     @Nullable

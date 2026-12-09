@@ -1,7 +1,7 @@
 package com.archive.backend.search.app;
 
 import com.archive.backend.hardware.domain.HardwareCode;
-import com.archive.backend.hardware.domain.PlatformCode;
+import com.archive.backend.hardware.domain.Platform;
 import com.archive.backend.search.domain.CatalogKeyword;
 import com.archive.backend.search.domain.ReleaseYear;
 import com.archive.backend.software.domain.ReleaseFileHash;
@@ -22,7 +22,7 @@ public record SearchReleasesQuery(
         Set<ReleaseType> types,
         @Nullable ReleaseYear yearFrom,
         @Nullable ReleaseYear yearTo,
-        @Nullable PlatformCode platform,
+        @Nullable Platform platform,
         Set<HardwareCode> hardware,
         Set<SoftwareReferenceId> credited,
         Set<String> roles,

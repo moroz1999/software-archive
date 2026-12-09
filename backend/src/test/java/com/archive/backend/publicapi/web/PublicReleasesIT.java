@@ -126,6 +126,13 @@ class PublicReleasesIT {
     }
 
     @Test
+    void refusesAPlatformTheArchiveDoesNotHave() throws Exception {
+        mvc.perform(get("/api/public/v1/releases").param("platform", "zx"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("platform.unknown"));
+    }
+
+    @Test
     void refusesAPageOfMoreThanAHundredEntries() throws Exception {
         mvc.perform(get("/api/public/v1/releases").param("size", "101")).andExpect(status().isBadRequest());
     }

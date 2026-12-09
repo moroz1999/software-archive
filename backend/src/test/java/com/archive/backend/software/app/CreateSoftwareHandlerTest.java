@@ -18,8 +18,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.archive.backend.category.domain.CategorySet;
-import com.archive.backend.hardware.domain.PlatformCode;
-import com.archive.backend.shared.domain.error.InvalidValueException;
 import com.archive.backend.shared.domain.error.RuleViolationException;
 import com.archive.backend.software.domain.KnownReferences;
 import com.archive.backend.software.domain.LineageKind;
@@ -125,15 +123,6 @@ class CreateSoftwareHandlerTest {
                 new CreateSoftwareCommand(ADMIN, new SoftwareTitle("Elite"), null, null, VECTOR, Set.of(), Set.of()));
 
         assertThat(first).isNotEqualTo(second);
-    }
-
-    @Test
-    void refusesAnUnknownPlatformAndStoresNothing() {
-        assertThatThrownBy(() -> handler.handle(new CreateSoftwareCommand(
-                        ADMIN, new SoftwareTitle("Elite"), null, null, new PlatformCode("zx"), Set.of(), Set.of())))
-                .isInstanceOfSatisfying(
-                        InvalidValueException.class, e -> assertThat(e.code()).isEqualTo("software.platform-unknown"));
-        assertThat(repository.count()).isZero();
     }
 
     @Test

@@ -11,7 +11,7 @@ const SOFTWARE = {
     title: 'Elite',
     description: 'Space trading',
     releaseDate: '1985-09-20',
-    platform: {code: 'vector', name: 'Vector'},
+    platform: {code: 'vector' as const, name: 'Vector'},
     hardware: [],
     categories: [],
     origins: [],
@@ -25,7 +25,7 @@ const SOFTWARE = {
     instructions: null,
     sources: [], links: [],
 };
-const PLATFORMS = json([{code: 'bk', name: 'BK'}, {code: 'vector', name: 'Vector'}]);
+const PLATFORMS = json([{code: 'bk' as const, name: 'BK'}, {code: 'vector' as const, name: 'Vector'}]);
 const ORIGINAL_ITEM = {id: '00000000-0000-0000-0001-000000000002', title: 'Jetpac'};
 const NEW_ITEM = {id: '00000000-0000-0000-0001-000000000003', title: 'Galactic Bowling'};
 

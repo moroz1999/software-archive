@@ -1,6 +1,6 @@
 package com.archive.backend.software.domain;
 
-import com.archive.backend.hardware.domain.PlatformCode;
+import com.archive.backend.hardware.domain.Platform;
 import java.util.Map;
 import java.util.Set;
 
@@ -14,11 +14,11 @@ public final class ExecutableFiles {
     private ExecutableFiles() {}
 
     /** The extensions, in lower case, of the files the platform executes directly. */
-    public static Set<String> extensionsOf(PlatformCode platform) {
-        return EXTENSIONS.getOrDefault(platform.value(), Set.of());
+    public static Set<String> extensionsOf(Platform platform) {
+        return EXTENSIONS.getOrDefault(platform.code(), Set.of());
     }
 
-    public static boolean isExecutable(PlatformCode platform, ReleaseFileName fileName) {
+    public static boolean isExecutable(Platform platform, ReleaseFileName fileName) {
         String extension = fileName.extension();
         return !extension.isEmpty() && extensionsOf(platform).contains(extension);
     }

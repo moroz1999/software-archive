@@ -8,7 +8,7 @@ import com.archive.backend.geo.domain.CityId;
 import com.archive.backend.geo.domain.CountryId;
 import com.archive.backend.group.app.ListGroupsHandler;
 import com.archive.backend.group.app.ListGroupsQuery;
-import com.archive.backend.hardware.domain.PlatformCode;
+import com.archive.backend.hardware.domain.Platform;
 import com.archive.backend.label.domain.LabelLetter;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
@@ -46,7 +46,7 @@ public class ListGroupsTool implements ReadTool<CatalogArguments> {
                 a.letter() == null ? null : new LabelLetter(a.letter()),
                 a.countryId() == null ? null : new CountryId(a.countryId()),
                 a.cityId() == null ? null : new CityId(a.cityId()),
-                a.platform() == null ? null : new PlatformCode(a.platform()),
+                a.platform() == null ? null : Platform.fromCode(a.platform()),
                 ToolPages.of(a.page(), a.size(), ListGroupsQuery.PAGE_SIZE))));
     }
 }

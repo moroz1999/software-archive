@@ -20,7 +20,7 @@ import com.archive.backend.group.web.dto.GroupCatalogEntryDto;
 import com.archive.backend.group.web.dto.GroupCreatedDto;
 import com.archive.backend.group.web.dto.GroupDetailsDto;
 import com.archive.backend.group.web.dto.GroupRequestDto;
-import com.archive.backend.hardware.domain.PlatformCode;
+import com.archive.backend.hardware.domain.Platform;
 import com.archive.backend.label.domain.LabelId;
 import com.archive.backend.label.domain.LabelLetter;
 import com.archive.backend.label.domain.LabelName;
@@ -149,7 +149,7 @@ public interface GroupWebMapper {
                 letter == null ? null : new LabelLetter(letter),
                 country == null ? null : new CountryId(country),
                 city == null ? null : new CityId(city),
-                platform == null ? null : new PlatformCode(platform),
+                platform == null ? null : Platform.fromCode(platform),
                 pageable);
     }
 }

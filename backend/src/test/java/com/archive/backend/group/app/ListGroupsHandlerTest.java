@@ -5,7 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.archive.backend.geo.domain.CityId;
 import com.archive.backend.geo.domain.CountryId;
 import com.archive.backend.group.read.GroupCatalogEntry;
-import com.archive.backend.hardware.domain.PlatformCode;
+import com.archive.backend.hardware.domain.Platform;
 import com.archive.backend.label.domain.LabelLetter;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
@@ -37,11 +37,7 @@ class ListGroupsHandlerTest {
         UUID city = UUID.randomUUID();
 
         handler.handle(new ListGroupsQuery(
-                new LabelLetter("ё"),
-                new CountryId(country),
-                new CityId(city),
-                new PlatformCode("bk"),
-                PageRequest.of(0, 100)));
+                new LabelLetter("ё"), new CountryId(country), new CityId(city), Platform.BK, PageRequest.of(0, 100)));
 
         assertThat(reads.lastFilter()).isEqualTo(new InMemoryGroupReadRepository.Filter("Е", country, city, "bk"));
     }

@@ -1,7 +1,7 @@
 package com.archive.backend.search.app;
 
 import com.archive.backend.hardware.domain.HardwareCode;
-import com.archive.backend.hardware.domain.PlatformCode;
+import com.archive.backend.hardware.domain.Platform;
 import com.archive.backend.hardware.read.HardwareItem;
 import com.archive.backend.hardware.read.HardwareReadRepository;
 import com.archive.backend.search.domain.CatalogOrder;
@@ -70,12 +70,12 @@ public class ListSoftwareCatalogHandler {
                         Collectors.mapping(HardwareItem::code, Collectors.toList())));
         return new SoftwareCatalogFilter(
                 q.keyword() == null ? null : q.keyword().value(),
-                q.platform() == null ? null : q.platform().value(),
+                q.platform() == null ? null : q.platform().code(),
                 q.year() == null ? null : q.year().value(),
                 q.category() == null ? null : q.category().value(),
                 q.country() == null ? null : q.country().value(),
                 q.city() == null ? null : q.city().value(),
-                q.platforms().stream().map(PlatformCode::value).toList(),
+                q.platforms().stream().map(Platform::code).toList(),
                 byGroup);
     }
 

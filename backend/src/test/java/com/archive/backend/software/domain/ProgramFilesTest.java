@@ -2,7 +2,7 @@ package com.archive.backend.software.domain;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.archive.backend.hardware.domain.PlatformCode;
+import com.archive.backend.hardware.domain.Platform;
 import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
@@ -10,9 +10,9 @@ import org.junit.jupiter.api.Test;
 /** The files that make a release of a platform (docs/domain/imports.md#software). */
 class ProgramFilesTest {
 
-    private static final PlatformCode VECTOR = new PlatformCode("vector");
+    private static final Platform VECTOR = Platform.VECTOR;
 
-    private static final PlatformCode BK = new PlatformCode("bk");
+    private static final Platform BK = Platform.BK;
 
     @Test
     void areTheRomFilesFloppyImagesAndTapeRecordingsOfVectorWhateverTheCaseOfTheirNames() {
@@ -77,7 +77,7 @@ class ProgramFilesTest {
 
     @Test
     void isNothingOnAPlatformThatHasNoProgramFilesYet() {
-        assertThat(ProgramFiles.of(new PlatformCode("orion"), zip("bundle.zip", file("ELITE.ROM", "a"))))
+        assertThat(ProgramFiles.of(Platform.ORION, zip("bundle.zip", file("ELITE.ROM", "a"))))
                 .isEmpty();
     }
 

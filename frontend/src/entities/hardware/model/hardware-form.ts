@@ -1,4 +1,5 @@
 import {perUiLanguage, SUPPORTED_UI_LANGUAGES, type UiLanguage} from '@/shared/lib/i18n';
+import type {components} from '@/shared/api';
 import {type HardwareDetails, type HardwareKind, type HardwareNames, isHardwareCode} from './hardware';
 
 /** The longest name of hardware or of a group of it (docs/domain.md#common-rules). */
@@ -12,7 +13,7 @@ export interface HardwareFormValues {
     readonly code: string;
     readonly names: Readonly<Record<UiLanguage, string>>;
     readonly group: string;
-    readonly platforms: readonly string[];
+    readonly platforms: readonly components['schemas']['Platform'][];
 }
 
 /** A group or an item to be added or saved, as the form produced it: only the names given. */
@@ -20,7 +21,7 @@ export interface HardwareDraft {
     readonly code: string;
     readonly names: HardwareNames;
     readonly group: string;
-    readonly platforms: readonly string[];
+    readonly platforms: readonly components['schemas']['Platform'][];
 }
 
 export interface HardwareFormErrors {

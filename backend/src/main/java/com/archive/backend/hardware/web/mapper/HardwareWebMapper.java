@@ -10,7 +10,7 @@ import com.archive.backend.hardware.domain.HardwareGroupCode;
 import com.archive.backend.hardware.domain.HardwareName;
 import com.archive.backend.hardware.domain.HardwareNames;
 import com.archive.backend.hardware.domain.HardwarePlatforms;
-import com.archive.backend.hardware.domain.PlatformCode;
+import com.archive.backend.hardware.domain.Platform;
 import com.archive.backend.hardware.read.HardwareDetails;
 import com.archive.backend.hardware.read.HardwareGroupDetails;
 import com.archive.backend.hardware.read.HardwareGroupItem;
@@ -48,7 +48,7 @@ public interface HardwareWebMapper {
         if (platform == null) {
             throw new InvalidValueException("platform.required", "A platform is required.");
         }
-        return new ListHardwareQuery(new PlatformCode(platform), language);
+        return new ListHardwareQuery(Platform.fromCode(platform), language);
     }
 
     default CreateHardwareGroupCommand toCreateGroup(Actor actor, HardwareGroupRequestDto request) {
@@ -100,6 +100,6 @@ public interface HardwareWebMapper {
         return new HardwarePlatforms(
                 platforms == null
                         ? Set.of()
-                        : platforms.stream().map(PlatformCode::new).collect(Collectors.toSet()));
+                        : platforms.stream().map(Platform::fromCode).collect(Collectors.toSet()));
     }
 }

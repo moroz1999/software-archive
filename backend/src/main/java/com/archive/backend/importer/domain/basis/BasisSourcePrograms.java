@@ -2,7 +2,7 @@ package com.archive.backend.importer.domain.basis;
 
 import com.archive.backend.author.domain.RealName;
 import com.archive.backend.hardware.domain.HardwareCode;
-import com.archive.backend.hardware.domain.PlatformCode;
+import com.archive.backend.hardware.domain.Platform;
 import com.archive.backend.importer.domain.ExternalPage;
 import com.archive.backend.importer.domain.source.SourceAuthor;
 import com.archive.backend.importer.domain.source.SourceAuthorKind;
@@ -37,7 +37,7 @@ import org.jspecify.annotations.Nullable;
  */
 public final class BasisSourcePrograms {
 
-    private static final PlatformCode VECTOR = new PlatformCode("vector");
+    private static final Platform VECTOR = Platform.VECTOR;
     private static final HardwareCode VECTOR_06C = new HardwareCode("vector06c");
     /** The page the site credits a program of an unknown author to. */
     private static final String UNKNOWN_AUTHOR = "20";

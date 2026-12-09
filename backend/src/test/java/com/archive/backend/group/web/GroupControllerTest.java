@@ -41,7 +41,7 @@ import com.archive.backend.group.read.GroupLocation;
 import com.archive.backend.group.read.GroupMember;
 import com.archive.backend.group.read.RelatedGroup;
 import com.archive.backend.group.web.mapper.GroupWebMapperImpl;
-import com.archive.backend.hardware.domain.PlatformCode;
+import com.archive.backend.hardware.domain.Platform;
 import com.archive.backend.label.domain.LabelId;
 import com.archive.backend.label.domain.LabelLetter;
 import com.archive.backend.label.domain.LabelName;
@@ -124,7 +124,7 @@ class GroupControllerTest {
                         new LabelLetter("С"),
                         new CountryId(COUNTRY),
                         new CityId(CITY),
-                        new PlatformCode("vector"),
+                        Platform.VECTOR,
                         PageRequest.of(1, 100))))
                 .thenReturn(new PageImpl<>(
                         List.of(new GroupCatalogEntry(ID, null, "Сцена", null)), PageRequest.of(1, 100), 101));
@@ -150,10 +150,10 @@ class GroupControllerTest {
     }
 
     @Test
-    void answers400ForAnInvalidPlatform() throws Exception {
-        mvc.perform(get("/api/groups").param("platform", "BK!"))
+    void answers400ForAPlatformTheArchiveDoesNotHave() throws Exception {
+        mvc.perform(get("/api/groups").param("platform", "zx"))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.code").value("platform.code-invalid"));
+                .andExpect(jsonPath("$.code").value("platform.unknown"));
     }
 
     @Test

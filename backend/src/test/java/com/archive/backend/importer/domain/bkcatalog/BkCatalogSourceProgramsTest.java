@@ -78,7 +78,7 @@ class BkCatalogSourceProgramsTest {
 
         assertThat(program.title().value()).isEqualTo("Artillery 2026");
         assertThat(program.description()).isEqualTo(new SoftwareDescription("Игра на Бейсике."));
-        assertThat(program.platform().value()).isEqualTo("bk");
+        assertThat(program.platform().code()).isEqualTo("bk");
     }
 
     @Test

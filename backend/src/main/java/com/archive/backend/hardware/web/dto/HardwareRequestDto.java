@@ -1,5 +1,7 @@
 package com.archive.backend.hardware.web.dto;
 
+import io.swagger.v3.oas.annotations.media.ArraySchema;
+import io.swagger.v3.oas.annotations.media.Schema;
 import java.util.List;
 import java.util.Map;
 import org.jspecify.annotations.Nullable;
@@ -12,4 +14,6 @@ public record HardwareRequestDto(
         @Nullable String code,
         @Nullable Map<String, String> names,
         @Nullable String group,
-        @Nullable List<String> platforms) {}
+
+        @ArraySchema(schema = @Schema(ref = "Platform")) @Nullable
+        List<String> platforms) {}

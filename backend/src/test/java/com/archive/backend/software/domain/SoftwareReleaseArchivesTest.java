@@ -10,7 +10,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.archive.backend.category.domain.CategorySet;
 import com.archive.backend.hardware.domain.HardwareSet;
-import com.archive.backend.hardware.domain.PlatformCode;
+import com.archive.backend.hardware.domain.Platform;
 import com.archive.backend.user.domain.Actor;
 import com.archive.backend.user.domain.ChangeForbiddenException;
 import com.archive.backend.user.domain.SignInRequiredException;
@@ -26,7 +26,7 @@ class SoftwareReleaseArchivesTest {
     private static final ReleaseArchive ORIGINAL = new ReleaseArchive(new ReleaseArchiveId(id(21)), "elite.zip", 7);
     private static final ReleaseArchive REPLACEMENT =
             new ReleaseArchive(new ReleaseArchiveId(id(22)), "elite-v2.zip", 8);
-    private static final HardwareSet NO_HARDWARE = HardwareSet.restore(new PlatformCode("vector"), Set.of());
+    private static final HardwareSet NO_HARDWARE = HardwareSet.restore(Platform.VECTOR, Set.of());
     private static final ReleaseContent CONTENT = new ReleaseContent(null, null, ReleaseType.ORIGINAL, null, null);
 
     private static UUID id(int n) {

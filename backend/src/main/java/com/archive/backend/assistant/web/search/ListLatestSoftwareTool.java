@@ -4,7 +4,7 @@ import com.archive.backend.assistant.web.tool.ReadTool;
 import com.archive.backend.assistant.web.tool.ToolContext;
 import com.archive.backend.assistant.web.tool.ToolPage;
 import com.archive.backend.assistant.web.tool.ToolPages;
-import com.archive.backend.hardware.domain.PlatformCode;
+import com.archive.backend.hardware.domain.Platform;
 import com.archive.backend.software.app.ListLatestSoftwareHandler;
 import com.archive.backend.software.app.ListLatestSoftwareQuery;
 import lombok.RequiredArgsConstructor;
@@ -49,7 +49,7 @@ public class ListLatestSoftwareTool implements ReadTool<ListLatestSoftwareArgume
     @Override
     public Object read(ToolContext context, ListLatestSoftwareArguments a) {
         return ToolPage.of(handler.handle(new ListLatestSoftwareQuery(
-                a.platform() == null ? null : new PlatformCode(a.platform()),
+                a.platform() == null ? null : Platform.fromCode(a.platform()),
                 ToolPages.of(a.page(), a.size(), ListLatestSoftwareQuery.PAGE_SIZE))));
     }
 }

@@ -5,7 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.archive.backend.IntegrationTest;
 import com.archive.backend.hardware.domain.HardwareCode;
-import com.archive.backend.hardware.domain.PlatformCode;
+import com.archive.backend.hardware.domain.Platform;
 import com.archive.backend.search.domain.CatalogKeyword;
 import com.archive.backend.search.domain.ReleaseYear;
 import com.archive.backend.search.read.FoundRelease;
@@ -221,7 +221,7 @@ class SearchReleasesIT {
         private Set<ReleaseType> types = Set.of();
         private @Nullable ReleaseYear yearFrom;
         private @Nullable ReleaseYear yearTo;
-        private @Nullable PlatformCode platform;
+        private @Nullable Platform platform;
         private Set<HardwareCode> hardware = Set.of();
         private Set<SoftwareReferenceId> credited = Set.of();
         private Set<String> roles = Set.of();
@@ -251,7 +251,7 @@ class SearchReleasesIT {
         }
 
         Search platform(String code) {
-            platform = new PlatformCode(code);
+            platform = Platform.fromCode(code);
             return this;
         }
 

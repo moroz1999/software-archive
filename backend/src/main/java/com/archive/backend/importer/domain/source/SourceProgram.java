@@ -2,7 +2,7 @@ package com.archive.backend.importer.domain.source;
 
 import com.archive.backend.category.domain.CategoryId;
 import com.archive.backend.hardware.domain.HardwareCode;
-import com.archive.backend.hardware.domain.PlatformCode;
+import com.archive.backend.hardware.domain.Platform;
 import com.archive.backend.importer.domain.ExternalPage;
 import com.archive.backend.shared.domain.ddd.ValueObject;
 import com.archive.backend.software.domain.PreservationStatus;
@@ -39,7 +39,7 @@ public record SourceProgram(
         @Nullable SoftwareDescription description,
         @Nullable ReleaseDate softwareDate,
         PreservationStatus preservation,
-        PlatformCode platform,
+        Platform platform,
         Set<HardwareCode> hardware,
         Set<CategoryId> categories,
         List<SourceAuthor> authors,
@@ -78,7 +78,7 @@ public record SourceProgram(
             @Nullable ReleaseDate softwareDate,
             @Nullable ReleaseDate releaseDate,
             PreservationStatus preservation,
-            PlatformCode platform,
+            Platform platform,
             Set<HardwareCode> hardware,
             Set<HardwareCode> releaseHardware,
             Set<CategoryId> categories,

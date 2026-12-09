@@ -10,7 +10,7 @@ import org.jspecify.annotations.Nullable;
 public record PublicSoftwareItemDto(
         UUID id,
         String title,
-        @Schema(description = "The code of its platform") String platform,
+        @Schema(ref = "Platform") String platform,
 
         @Schema(description = "As written: a year (1987) or a day (1987-05-03)") @Nullable
         String releaseDate,

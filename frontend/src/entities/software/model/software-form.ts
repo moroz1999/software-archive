@@ -1,5 +1,5 @@
 import {type TitleProblem, titleProblem} from '@/shared/lib/form-rules';
-import {type components, lineageKindValues, lineageReliabilityValues, lineageReworkValues, preservationStatusValues} from '@/shared/api';
+import {type components, lineageKindValues, lineageReliabilityValues, lineageReworkValues, platformValues, preservationStatusValues} from '@/shared/api';
 import type {MemberRoleValue} from '@/shared/ui/member-role-editor';
 import {parseReleaseDateText, releaseDateField} from '../lib/release-date';
 import {type PreservationStatus, type SoftwareDetails, type SoftwareLineage, type SoftwareProgram, type SoftwareReference} from './software';
@@ -43,7 +43,7 @@ export interface SoftwareFormValues {
 
 /** A platform the form offers. */
 export interface PlatformChoice {
-    readonly code: string;
+    readonly code: components['schemas']['Platform'];
     readonly name: string;
 }
 
@@ -52,7 +52,7 @@ export interface SoftwareDraft {
     readonly title: string;
     readonly description: string | null;
     readonly releaseDate: string | null;
-    readonly platform: string;
+    readonly platform: components['schemas']['Platform'];
     readonly hardware: readonly string[];
     readonly categories: readonly string[];
     readonly credits: readonly CreditValue[];
@@ -81,10 +81,11 @@ export function validateSoftwareForm(values: SoftwareFormValues): SoftwareFormRe
     const title = titleProblem(values.title);
     const releaseDate = values.releaseDate === '' ? null : parseReleaseDateText(values.releaseDate);
     const releaseDateInvalid = values.releaseDate !== '' && releaseDate === null;
-    const platformMissing = values.platform === '';
+    const platform = platformValues.find((code) => code === values.platform);
+    const platformMissing = platform === undefined;
     const lineage = values.lineage ?? UNKNOWN_LINEAGE;
     const sourceTooLong = lineage.source.length > LINEAGE_SOURCE_MAX_LENGTH;
-    if (title !== null || releaseDateInvalid || platformMissing || sourceTooLong) {
+    if (title !== null || releaseDateInvalid || platform === undefined || sourceTooLong) {
         return {
             ok: false,
             errors: {
@@ -102,7 +103,7 @@ export function validateSoftwareForm(values: SoftwareFormValues): SoftwareFormRe
             title: values.title,
             description: description === '' ? null : values.description,
             releaseDate,
-            platform: values.platform,
+            platform,
             hardware: values.hardware,
             categories: values.categories,
             credits: values.credits ?? [],

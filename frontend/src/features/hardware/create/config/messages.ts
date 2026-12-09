@@ -11,6 +11,5 @@ export function createHardwareMessages(t: TFunction): BusinessMessages {
         'hardware.code-taken': t('errors.hardwareCodeTaken'),
         'hardware.group-code-taken': t('errors.hardwareCodeTaken'),
         'hardware.group-unknown': t('errors.hardwareGroupUnknown'),
-        'hardware.platform-unknown': t('errors.hardwarePlatformUnknown'),
     };
 }

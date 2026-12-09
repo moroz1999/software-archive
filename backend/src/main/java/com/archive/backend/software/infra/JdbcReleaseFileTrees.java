@@ -1,6 +1,6 @@
 package com.archive.backend.software.infra;
 
-import com.archive.backend.hardware.domain.PlatformCode;
+import com.archive.backend.hardware.domain.Platform;
 import com.archive.backend.software.domain.ReleaseFile;
 import com.archive.backend.software.domain.ReleaseFileHash;
 import com.archive.backend.software.domain.ReleaseFileId;
@@ -27,7 +27,7 @@ public class JdbcReleaseFileTrees implements ReleaseFileTrees {
     private final JdbcClient jdbc;
 
     @Override
-    public List<ReleasedFileTree> holdingAnyOf(PlatformCode platform, Set<ReleaseFileHash> files) {
+    public List<ReleasedFileTree> holdingAnyOf(Platform platform, Set<ReleaseFileHash> files) {
         if (files.isEmpty()) {
             return List.of();
         }
@@ -41,7 +41,7 @@ public class JdbcReleaseFileTrees implements ReleaseFileTrees {
                           AND f.release_id IN (SELECT release_id FROM release_file WHERE md5 IN (:files))
                         ORDER BY f.release_id, f.parent_id NULLS FIRST, f.position
                         """)
-                .param("platform", platform.value())
+                .param("platform", platform.code())
                 .param("files", files.stream().map(ReleaseFileHash::value).toList())
                 .query((rs, row) -> new Row(
                         rs.getObject("software_id", UUID.class),

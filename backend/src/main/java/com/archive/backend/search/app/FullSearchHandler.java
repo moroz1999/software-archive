@@ -1,6 +1,6 @@
 package com.archive.backend.search.app;
 
-import com.archive.backend.hardware.domain.PlatformCode;
+import com.archive.backend.hardware.domain.Platform;
 import com.archive.backend.search.domain.CatalogKeyword;
 import com.archive.backend.search.read.FoundType;
 import com.archive.backend.search.read.FullSearch;
@@ -28,10 +28,10 @@ public class FullSearchHandler {
         if (keyword == null) {
             return FullSearchResult.empty(page, PAGE_SIZE);
         }
-        PlatformCode platform = query.platform();
+        Platform platform = query.platform();
         return search.find(
                 keyword.value(),
-                platform == null ? null : platform.value(),
+                platform == null ? null : platform.code(),
                 query.kinds().isEmpty()
                         ? EnumSet.allOf(FoundType.class)
                         : query.kinds().stream()

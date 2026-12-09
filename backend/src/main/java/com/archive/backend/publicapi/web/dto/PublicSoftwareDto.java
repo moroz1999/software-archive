@@ -23,7 +23,7 @@ public record PublicSoftwareDto(
         String releaseDate,
 
         @Schema(ref = "PreservationStatus") String preservation,
-        PublicNamedCodeDto platform,
+        PublicPlatformDto platform,
         List<PublicNamedCodeDto> hardware,
         List<PublicCategoryReferenceDto> categories,
         List<PublicCreditDto> credits,

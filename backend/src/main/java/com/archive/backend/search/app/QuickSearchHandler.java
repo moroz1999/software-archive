@@ -1,6 +1,6 @@
 package com.archive.backend.search.app;
 
-import com.archive.backend.hardware.domain.PlatformCode;
+import com.archive.backend.hardware.domain.Platform;
 import com.archive.backend.search.domain.CatalogKeyword;
 import com.archive.backend.search.read.QuickSearch;
 import com.archive.backend.search.read.QuickSearchResult;
@@ -24,7 +24,7 @@ public class QuickSearchHandler {
         if (keyword == null) {
             return QuickSearchResult.empty();
         }
-        PlatformCode platform = query.platform();
-        return search.find(keyword.value(), platform == null ? null : platform.value(), HITS);
+        Platform platform = query.platform();
+        return search.find(keyword.value(), platform == null ? null : platform.code(), HITS);
     }
 }

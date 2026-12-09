@@ -9,7 +9,6 @@ export function editHardwareMessages(t: TFunction): BusinessMessages {
         '409': t('errors.business.conflict'),
         '422': t('errors.business.refused'),
         'hardware.group-unknown': t('errors.hardwareGroupUnknown'),
-        'hardware.platform-unknown': t('errors.hardwarePlatformUnknown'),
         'hardware.platform-in-use': t('errors.hardwarePlatformInUse'),
     };
 }

@@ -9,7 +9,7 @@ public interface HardwareUses {
     boolean inUse(HardwareCode hardware);
 
     /** Whether software of any of the platforms has the hardware, on itself or on a release of it. */
-    boolean usedOn(HardwareCode hardware, Set<PlatformCode> platforms);
+    boolean usedOn(HardwareCode hardware, Set<Platform> platforms);
 
     /** Whether the group has hardware. */
     boolean groupInUse(HardwareGroupCode group);

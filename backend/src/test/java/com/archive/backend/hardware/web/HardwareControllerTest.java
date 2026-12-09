@@ -14,7 +14,7 @@ import com.archive.backend.hardware.app.GetHardwareHandler;
 import com.archive.backend.hardware.app.ListHardwareHandler;
 import com.archive.backend.hardware.app.ListHardwareQuery;
 import com.archive.backend.hardware.app.UpdateHardwareHandler;
-import com.archive.backend.hardware.domain.PlatformCode;
+import com.archive.backend.hardware.domain.Platform;
 import com.archive.backend.hardware.read.HardwareItem;
 import com.archive.backend.hardware.web.mapper.HardwareWebMapperImpl;
 import com.archive.backend.shared.config.SecurityConfig;
@@ -53,7 +53,7 @@ class HardwareControllerTest {
 
     @Test
     void listsTheHardwareOfAPlatform() throws Exception {
-        when(handler.handle(new ListHardwareQuery(new PlatformCode("vector"), Language.EN)))
+        when(handler.handle(new ListHardwareQuery(Platform.VECTOR, Language.EN)))
                 .thenReturn(List.of(new HardwareItem("ay8910", "AY-3-8910", "sound", "Sound")));
 
         mvc.perform(get("/api/hardware").param("platform", "vector"))
@@ -66,7 +66,7 @@ class HardwareControllerTest {
 
     @Test
     void listsTheHardwareInTheLanguageAskedFor() throws Exception {
-        when(handler.handle(new ListHardwareQuery(new PlatformCode("vector"), Language.RU)))
+        when(handler.handle(new ListHardwareQuery(Platform.VECTOR, Language.RU)))
                 .thenReturn(List.of(new HardwareItem("tape", "Магнитофон", "storage", "Носители")));
 
         mvc.perform(get("/api/hardware").param("platform", "vector").header("Accept-Language", "ru"))
@@ -83,9 +83,9 @@ class HardwareControllerTest {
     }
 
     @Test
-    void answers400ForAnInvalidPlatform() throws Exception {
-        mvc.perform(get("/api/hardware").param("platform", "BK!"))
+    void answers400ForAPlatformTheArchiveDoesNotHave() throws Exception {
+        mvc.perform(get("/api/hardware").param("platform", "zx"))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.code").value("platform.code-invalid"));
+                .andExpect(jsonPath("$.code").value("platform.unknown"));
     }
 }

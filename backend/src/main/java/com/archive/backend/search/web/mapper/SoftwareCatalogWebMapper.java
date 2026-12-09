@@ -4,7 +4,7 @@ import com.archive.backend.category.domain.CategoryId;
 import com.archive.backend.geo.domain.CityId;
 import com.archive.backend.geo.domain.CountryId;
 import com.archive.backend.hardware.domain.HardwareCode;
-import com.archive.backend.hardware.domain.PlatformCode;
+import com.archive.backend.hardware.domain.Platform;
 import com.archive.backend.search.app.ListSoftwareCatalogQuery;
 import com.archive.backend.search.domain.CatalogKeyword;
 import com.archive.backend.search.domain.CatalogOrder;
@@ -36,12 +36,12 @@ public interface SoftwareCatalogWebMapper {
     default ListSoftwareCatalogQuery toQuery(SoftwareCatalogParams p, Language language, Pageable pageable) {
         return new ListSoftwareCatalogQuery(
                 CatalogKeyword.of(p.keyword()),
-                p.platform() == null ? null : new PlatformCode(p.platform()),
+                p.platform() == null ? null : Platform.fromCode(p.platform()),
                 p.year() == null ? null : new ReleaseYear(p.year()),
                 p.category() == null ? null : new CategoryId(p.category()),
                 p.country() == null ? null : new CountryId(p.country()),
                 p.city() == null ? null : new CityId(p.city()),
-                codes(p.platforms()).stream().map(PlatformCode::new).toList(),
+                codes(p.platforms()).stream().map(Platform::fromCode).toList(),
                 codes(p.hardware()).stream().map(HardwareCode::new).toList(),
                 language,
                 CatalogOrder.of(p.order()),

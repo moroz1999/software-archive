@@ -15,6 +15,8 @@ import com.archive.backend.hardware.web.dto.HardwareRequestDto;
 import com.archive.backend.hardware.web.mapper.HardwareWebMapper;
 import com.archive.backend.shared.domain.Language;
 import com.archive.backend.user.domain.Actor;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.media.Schema;
 import java.net.URI;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
@@ -49,7 +51,9 @@ public class HardwareController {
      * The hardware of a platform, to choose from.
      */
     @GetMapping
-    public List<HardwareDto> list(@RequestParam(required = false) @Nullable String platform, Language language) {
+    public List<HardwareDto> list(
+            @RequestParam(required = false) @Parameter(schema = @Schema(ref = "Platform")) @Nullable String platform,
+            Language language) {
         return webMapper.toDtos(handler.handle(webMapper.toQuery(platform, language)));
     }
 

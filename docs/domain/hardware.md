@@ -9,7 +9,7 @@ A family of computers: RK-compatible, Orion, Specialist, PK8000, Korvet, Vector,
 
 A platform holds all models and clones of its family. BK is one platform for every BK; a model or a clone is hardware inside it, not a platform of its own.
 
-The platforms are the families the archive plans for; their hardware is added only once it is confirmed. For now only the Vector family ([The Vector family](#the-vector-family)) and the BK family ([The BK family](#the-bk-family)) have hardware; every other platform has none from the start. The computers of the Agat family ([The Agat family](#the-agat-family)) were added by administrators.
+The set of platforms is fixed: a new platform comes with a release of the code, never through editing. The platforms are the families the archive plans for; their hardware is added only once it is confirmed. For now only the Vector family ([The Vector family](#the-vector-family)) and the BK family ([The BK family](#the-bk-family)) have hardware; every other platform has none from the start. The computers of the Agat family ([The Agat family](#the-agat-family)) were added by administrators.
 
 ## Names
 Platforms and hardware have a Russian name and can also have names in the other site languages. Visitors see the name in their interface language, or the Russian one when there is none in it, and lists follow that name. In Russian the MSX platform is called «Ямаха КУВТ».

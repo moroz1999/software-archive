@@ -9,7 +9,7 @@ import {type AppRouter, createAppRouter} from './router';
 const MEMBER = {id: '00000000-0000-0000-0009-000000000001', name: 'Zed', email: 'zed@example.com', groups: ['member'], abilities: ['add-entries']};
 const ADMIN = {...MEMBER, groups: ['admin', 'member'], abilities: ['add-entries', 'keep-categories']};
 
-const VECTOR = {code: 'vector', name: 'Vector'};
+const VECTOR = {code: 'vector' as const, name: 'Vector'};
 const GROUPS = [
     {code: 'computers', name: 'Computers', hardware: [{code: 'vector06c', name: 'Vector-06C', platforms: [VECTOR], missingLanguages: []}]},
     {code: 'storage', name: 'Storage', hardware: [
@@ -18,7 +18,7 @@ const GROUPS = [
     ]},
     {code: 'dos', name: 'DOS', hardware: []},
 ] satisfies components['schemas']['HardwareGroupDto'][];
-const PLATFORMS = [{code: 'bk', name: 'BK'}, VECTOR];
+const PLATFORMS = [{code: 'bk' as const, name: 'BK'}, VECTOR];
 const STORAGE_DETAILS = {code: 'storage', names: {ru: 'Носители', en: 'Storage'}};
 const FLOPPY_DETAILS = {code: 'floppy', names: {ru: 'Дискета', en: 'Floppy disk'}, group: 'storage', platforms: ['vector']};
 
@@ -338,17 +338,6 @@ describe('hardware routes', () => {
 
             await expect(screen.findByText('The group is not in the archive any more. Reload and try again.')).resolves.toBeInTheDocument();
             expect(screen.getByRole('combobox', {name: 'Group'})).toHaveAccessibleDescription('The group is not in the archive any more. Reload and try again.');
-        });
-
-        it('says under the platforms when one of them is gone', async () => {
-            stubApi(ADMIN, {'POST /api/hardware': refusal(422, 'hardware.platform-unknown', 'platforms')});
-            openAt('/management/hardware/new');
-
-            await fillNewHardware();
-            await userEvent.click(screen.getByRole('button', {name: 'Add hardware'}));
-
-            await expect(screen.findByText('A platform is not in the archive any more. Reload and try again.')).resolves.toBeInTheDocument();
-            expect(screen.getByRole('group', {name: 'Platforms'})).toHaveAccessibleDescription('A platform is not in the archive any more. Reload and try again.');
         });
 
         it('opens the form of hardware with its values, its code kept as it is', async () => {

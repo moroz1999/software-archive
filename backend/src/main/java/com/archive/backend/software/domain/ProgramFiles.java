@@ -1,6 +1,6 @@
 package com.archive.backend.software.domain;
 
-import com.archive.backend.hardware.domain.PlatformCode;
+import com.archive.backend.hardware.domain.Platform;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
@@ -19,9 +19,9 @@ public final class ProgramFiles {
     private ProgramFiles() {}
 
     /** The digests of the program files in a parsed tree; a program file is not looked into. */
-    public static Set<ReleaseFileHash> of(PlatformCode platform, ReleaseFile root) {
+    public static Set<ReleaseFileHash> of(Platform platform, ReleaseFile root) {
         Set<String> extensions = new HashSet<>(ExecutableFiles.extensionsOf(platform));
-        extensions.addAll(MEDIA.getOrDefault(platform.value(), Set.of()));
+        extensions.addAll(MEDIA.getOrDefault(platform.code(), Set.of()));
         Set<ReleaseFileHash> found = new HashSet<>();
         collect(extensions, root, found);
         return Set.copyOf(found);

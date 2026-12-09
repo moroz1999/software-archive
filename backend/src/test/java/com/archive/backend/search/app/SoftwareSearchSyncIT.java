@@ -37,7 +37,7 @@ import com.archive.backend.group.domain.GroupId;
 import com.archive.backend.group.domain.GroupName;
 import com.archive.backend.group.domain.GroupTypeCode;
 import com.archive.backend.hardware.domain.HardwareCode;
-import com.archive.backend.hardware.domain.PlatformCode;
+import com.archive.backend.hardware.domain.Platform;
 import com.archive.backend.label.domain.LabelDraft;
 import com.archive.backend.label.domain.LabelId;
 import com.archive.backend.label.domain.LabelName;
@@ -201,7 +201,7 @@ class SoftwareSearchSyncIT {
                 new SoftwareTitle(title),
                 null,
                 releaseDate,
-                new PlatformCode("vector"),
+                Platform.VECTOR,
                 Set.of(),
                 categories.stream().map(CategoryId::new).collect(java.util.stream.Collectors.toSet())));
         software.add(id.value());
@@ -338,14 +338,7 @@ class SoftwareSearchSyncIT {
         worker.handle();
 
         updateSoftware.handle(new UpdateSoftwareCommand(
-                ADMIN,
-                elite,
-                new SoftwareTitle("Elite Plus"),
-                null,
-                null,
-                new PlatformCode("vector"),
-                Set.of(),
-                Set.of()));
+                ADMIN, elite, new SoftwareTitle("Elite Plus"), null, null, Platform.VECTOR, Set.of(), Set.of()));
         worker.handle();
 
         assertThat(document(elite)).containsEntry("title", "Elite Plus");
@@ -435,7 +428,7 @@ class SoftwareSearchSyncIT {
 
     private SoftwareId createWithHardware(String title, String... hardware) {
         SoftwareId id = createSoftware.handle(new CreateSoftwareCommand(
-                ADMIN, new SoftwareTitle(title), null, null, new PlatformCode("vector"), codes(hardware), Set.of()));
+                ADMIN, new SoftwareTitle(title), null, null, Platform.VECTOR, codes(hardware), Set.of()));
         software.add(id.value());
         return id;
     }
@@ -466,7 +459,7 @@ class SoftwareSearchSyncIT {
     private SoftwareCatalogAnswer withHardware(String keyword, Language language, String... hardware) {
         return catalog.handle(new ListSoftwareCatalogQuery(
                 new CatalogKeyword(keyword),
-                new PlatformCode("vector"),
+                Platform.VECTOR,
                 null,
                 null,
                 null,
@@ -767,14 +760,7 @@ class SoftwareSearchSyncIT {
 
         probe.freeze();
         updateSoftware.handle(new UpdateSoftwareCommand(
-                ADMIN,
-                elite,
-                new SoftwareTitle("Elite Plus"),
-                null,
-                null,
-                new PlatformCode("vector"),
-                Set.of(),
-                Set.of()));
+                ADMIN, elite, new SoftwareTitle("Elite Plus"), null, null, Platform.VECTOR, Set.of(), Set.of()));
         worker.handle();
         probe.resume();
 

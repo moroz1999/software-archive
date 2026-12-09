@@ -6,7 +6,7 @@ describe(parsePlatformCode, () => {
         expect(parsePlatformCode('specialist')).toBe('specialist');
     });
 
-    it.each([null, '', 'BK!'])('reads nothing from %j', (raw) => {
+    it.each([null, '', 'BK!', 'zx'])('reads nothing from %j', (raw) => {
         expect(parsePlatformCode(raw)).toBeNull();
     });
 });

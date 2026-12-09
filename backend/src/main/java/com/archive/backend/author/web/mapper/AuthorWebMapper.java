@@ -15,7 +15,7 @@ import com.archive.backend.author.web.dto.AuthorRequestDto;
 import com.archive.backend.geo.domain.CityId;
 import com.archive.backend.geo.domain.CountryId;
 import com.archive.backend.geo.domain.LocationDraft;
-import com.archive.backend.hardware.domain.PlatformCode;
+import com.archive.backend.hardware.domain.Platform;
 import com.archive.backend.label.domain.LabelDraft;
 import com.archive.backend.label.domain.LabelId;
 import com.archive.backend.label.domain.LabelLetter;
@@ -109,7 +109,7 @@ public interface AuthorWebMapper {
                 letter == null ? null : new LabelLetter(letter),
                 country == null ? null : new CountryId(country),
                 city == null ? null : new CityId(city),
-                platform == null ? null : new PlatformCode(platform),
+                platform == null ? null : Platform.fromCode(platform),
                 pageable);
     }
 }

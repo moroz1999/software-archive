@@ -1,6 +1,6 @@
 package com.archive.backend.search.web.mapper;
 
-import com.archive.backend.hardware.domain.PlatformCode;
+import com.archive.backend.hardware.domain.Platform;
 import com.archive.backend.search.app.QuickSearchQuery;
 import com.archive.backend.search.domain.CatalogKeyword;
 import com.archive.backend.search.read.FoundAuthor;
@@ -27,7 +27,7 @@ public interface QuickSearchWebMapper {
     FoundGroupDto toGroup(FoundGroup group);
 
     default QuickSearchQuery toQuery(@Nullable String keyword, @Nullable String platform) {
-        return new QuickSearchQuery(CatalogKeyword.of(keyword), platform == null ? null : new PlatformCode(platform));
+        return new QuickSearchQuery(CatalogKeyword.of(keyword), platform == null ? null : Platform.fromCode(platform));
     }
 
     default QuickSearchDto toResult(QuickSearchResult result) {

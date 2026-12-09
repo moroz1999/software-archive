@@ -8,7 +8,7 @@ import com.archive.backend.category.domain.CategoryId;
 import com.archive.backend.geo.domain.CityId;
 import com.archive.backend.geo.domain.CountryId;
 import com.archive.backend.hardware.domain.HardwareCode;
-import com.archive.backend.hardware.domain.PlatformCode;
+import com.archive.backend.hardware.domain.Platform;
 import com.archive.backend.search.app.ListSoftwareCatalogHandler;
 import com.archive.backend.search.app.ListSoftwareCatalogQuery;
 import com.archive.backend.search.domain.CatalogKeyword;
@@ -72,12 +72,12 @@ public class SearchSoftwareTool implements ReadTool<SearchSoftwareArguments> {
     public Object read(ToolContext context, SearchSoftwareArguments a) {
         return ToolPage.of(handler.handle(new ListSoftwareCatalogQuery(
                         CatalogKeyword.of(a.keyword()),
-                        a.platform() == null ? null : new PlatformCode(a.platform()),
+                        a.platform() == null ? null : Platform.fromCode(a.platform()),
                         a.year() == null ? null : new ReleaseYear(a.year()),
                         a.categoryId() == null ? null : new CategoryId(a.categoryId()),
                         a.countryId() == null ? null : new CountryId(a.countryId()),
                         a.cityId() == null ? null : new CityId(a.cityId()),
-                        codes(a.platforms()).stream().map(PlatformCode::new).toList(),
+                        codes(a.platforms()).stream().map(Platform::fromCode).toList(),
                         codes(a.hardware()).stream().map(HardwareCode::new).toList(),
                         context.language(),
                         ToolPages.of(a.page(), a.size(), ListSoftwareCatalogQuery.PAGE_SIZE)))

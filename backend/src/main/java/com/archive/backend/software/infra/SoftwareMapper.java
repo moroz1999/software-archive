@@ -4,7 +4,7 @@ import com.archive.backend.category.domain.CategoryId;
 import com.archive.backend.category.domain.CategorySet;
 import com.archive.backend.hardware.domain.HardwareCode;
 import com.archive.backend.hardware.domain.HardwareSet;
-import com.archive.backend.hardware.domain.PlatformCode;
+import com.archive.backend.hardware.domain.Platform;
 import com.archive.backend.software.domain.Gallery;
 import com.archive.backend.software.domain.LineageKind;
 import com.archive.backend.software.domain.LineageReliability;
@@ -64,7 +64,7 @@ public interface SoftwareMapper {
 
     default Software toDomain(SoftwareEntity entity, CategorySet categories) {
         SoftwareId id = new SoftwareId(entity.getId());
-        PlatformCode platform = new PlatformCode(entity.getPlatformCode());
+        Platform platform = Platform.fromCode(entity.getPlatformCode());
         String description = entity.getDescription();
         String instructions = entity.getInstructions();
         return new Software(
@@ -127,7 +127,7 @@ public interface SoftwareMapper {
         ReleaseDate releaseDate = software.getReleaseDate();
         entity.setReleaseYear(releaseDate == null ? null : releaseDate.year().getValue());
         entity.setReleaseDay(releaseDate == null ? null : releaseDate.day());
-        entity.setPlatformCode(software.getPlatform().value());
+        entity.setPlatformCode(software.getPlatform().code());
         entity.setHardware(fromHardware(software.getHardware()));
         entity.setCategories(
                 software.getCategories().ids().stream().map(CategoryId::value).collect(Collectors.toSet()));
@@ -190,7 +190,7 @@ public interface SoftwareMapper {
                 .collect(Collectors.toCollection(ArrayList::new));
     }
 
-    private static HardwareSet toHardware(PlatformCode platform, Set<String> codes) {
+    private static HardwareSet toHardware(Platform platform, Set<String> codes) {
         return HardwareSet.restore(
                 platform, codes.stream().map(HardwareCode::new).collect(Collectors.toSet()));
     }
@@ -206,7 +206,7 @@ public interface SoftwareMapper {
         return year == null ? null : ReleaseDate.ofYear(Year.of(year));
     }
 
-    private static Release toRelease(PlatformCode platform, SoftwareReleaseEntity entity) {
+    private static Release toRelease(Platform platform, SoftwareReleaseEntity entity) {
         String title = entity.getTitle();
         String version = entity.getVersion();
         String description = entity.getDescription();

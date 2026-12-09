@@ -7,8 +7,8 @@ import org.junit.jupiter.api.Test;
 
 class HardwareSetTest {
 
-    private static final PlatformCode VECTOR = new PlatformCode("vector");
-    private static final PlatformCode BK = new PlatformCode("bk");
+    private static final Platform VECTOR = Platform.VECTOR;
+    private static final Platform BK = Platform.BK;
     private static final HardwareCode AY = new HardwareCode("ay8910");
 
     @Test

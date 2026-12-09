@@ -1,6 +1,6 @@
 package com.archive.backend.search.app;
 
-import com.archive.backend.hardware.domain.PlatformCode;
+import com.archive.backend.hardware.domain.Platform;
 import com.archive.backend.search.domain.CatalogKeyword;
 import com.archive.backend.search.domain.FoundKind;
 import java.util.Set;
@@ -12,7 +12,7 @@ import org.springframework.data.domain.Pageable;
  * kind when none is; the page asked, its size fixed by the search.
  */
 public record FullSearchQuery(
-        @Nullable CatalogKeyword keyword, @Nullable PlatformCode platform, Set<FoundKind> kinds, Pageable pageable) {
+        @Nullable CatalogKeyword keyword, @Nullable Platform platform, Set<FoundKind> kinds, Pageable pageable) {
 
     public FullSearchQuery {
         kinds = Set.copyOf(kinds);

@@ -6,7 +6,7 @@ import java.util.Set;
 
 /** The platforms an item of hardware belongs to: at least one (docs/domain/hardware.md#hardware). */
 @ValueObject
-public record HardwarePlatforms(Set<PlatformCode> values) {
+public record HardwarePlatforms(Set<Platform> values) {
 
     public HardwarePlatforms {
         values = Set.copyOf(values);

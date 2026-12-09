@@ -1,6 +1,6 @@
 package com.archive.backend.importer.app;
 
-import com.archive.backend.hardware.domain.PlatformCode;
+import com.archive.backend.hardware.domain.Platform;
 import com.archive.backend.importer.domain.ExternalKind;
 import com.archive.backend.importer.domain.ExternalOrigin;
 import com.archive.backend.importer.domain.ImportedEntry;
@@ -148,7 +148,7 @@ public class ImportProgramHandler {
      * and software that came from this source already is another entry of it, never the match.
      */
     private Optional<SoftwareId> sameRelease(SourceProgram program, ReleaseFile file) {
-        PlatformCode platform = program.platform();
+        Platform platform = program.platform();
         Set<ReleaseFileHash> files = ProgramFiles.of(platform, file);
         if (files.isEmpty()) {
             return Optional.empty();

@@ -27,7 +27,7 @@ const DRAFT = {
         {id: DEVELOPER, ownerId: null, type: GROUP, title: 'Nebula Studio', roles: ['developer']},
     ],
 } satisfies SoftwareDraft;
-const VECTOR = {code: 'vector', name: 'Vector'};
+const VECTOR = {code: 'vector' as const, name: 'Vector'};
 const VECTOR06C = {code: 'vector06c', name: 'Vector-06C', group: 'computers', groupName: 'Computers'};
 const AY = {code: 'ay8910', name: 'AY-3-8910', group: 'sound', groupName: 'Sound'};
 const RELEASE = '00000000-0000-0000-0007-000000000001';

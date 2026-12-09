@@ -20,8 +20,7 @@ import com.archive.backend.category.domain.CategoryId;
 import com.archive.backend.category.domain.CategoryUnknownException;
 import com.archive.backend.hardware.domain.HardwareCode;
 import com.archive.backend.hardware.domain.HardwareUnknownException;
-import com.archive.backend.hardware.domain.PlatformCode;
-import com.archive.backend.hardware.domain.PlatformUnknownException;
+import com.archive.backend.hardware.domain.Platform;
 import com.archive.backend.shared.config.SecurityConfig;
 import com.archive.backend.shared.config.WebConfig;
 import com.archive.backend.shared.domain.Language;
@@ -90,7 +89,7 @@ class SoftwareControllerTest {
     private static final UUID CATEGORY = UUID.fromString("00000000-0000-0000-0000-000000000021");
     private static final UUID GAMES = UUID.fromString("00000000-0000-0000-0000-000000000020");
     private static final UUID RELEASE = UUID.fromString("00000000-0000-0000-0000-000000000002");
-    private static final PlatformCode VECTOR = new PlatformCode("vector");
+    private static final Platform VECTOR = Platform.VECTOR;
 
     @Autowired
     private MockMvc mvc;
@@ -121,7 +120,7 @@ class SoftwareControllerTest {
 
     @Test
     void listsTheLatestSoftwareOfAPlatform() throws Exception {
-        when(latestHandler.handle(new ListLatestSoftwareQuery(new PlatformCode("msx"), PageRequest.of(0, 12))))
+        when(latestHandler.handle(new ListLatestSoftwareQuery(Platform.MSX, PageRequest.of(0, 12))))
                 .thenReturn(new PageImpl<>(List.of(new SoftwareSummary(ID, "Title", null)), PageRequest.of(0, 12), 1));
 
         mvc.perform(get("/api/software/latest").param("platform", "msx").param("size", "12"))
@@ -688,13 +687,11 @@ class SoftwareControllerTest {
 
     @Test
     void answers400ForAnUnknownPlatform() throws Exception {
-        when(createHandler.handle(any(CreateSoftwareCommand.class))).thenThrow(new PlatformUnknownException());
-
         mvc.perform(post("/api/software")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"title\":\"Elite\",\"platform\":\"zx\"}"))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.code").value("software.platform-unknown"));
+                .andExpect(jsonPath("$.code").value("platform.unknown"));
     }
 
     @Test
