@@ -128,6 +128,25 @@ class RemoteToolsIT {
     }
 
     @Test
+    void showsANativeScreenshotToTheModelAsItIsDrawnOnTheSite() {
+        site.serve("/elite.v6c", 200, Map.of("Content-Type", "application/octet-stream"), new byte[32768 + 16 + 2]);
+        UUID software = calls.write("create_software", "{\"title\": \"Elite\", \"platform\": \"vector\"}", MEMBER)
+                .uuid();
+        calls.write("add_screenshots", """
+                {"softwareId": "%s", "releaseId": null, "urls": ["%s"]}
+                """.formatted(software, site.url("/elite.v6c")), MEMBER);
+        String screenshot = ToolJson.of(calls.read("get_software", "{\"id\": \"%s\"}".formatted(software), MEMBER))
+                .read("$.screenshots[0].id", String.class);
+
+        DocumentContext image =
+                ToolJson.of(calls.read("view_image", "{\"screenshotId\": \"%s\"}".formatted(screenshot), MEMBER));
+
+        assertThat(image.read("$.mediaType", String.class)).isEqualTo("image/webp");
+        byte[] drawn = Base64.getDecoder().decode(image.read("$.data", String.class));
+        assertThat(new String(drawn, 8, 4, StandardCharsets.US_ASCII)).isEqualTo("WEBP");
+    }
+
+    @Test
     void looksAtOnePictureAtATime() {
         assertThatThrownBy(() -> calls.read("view_image", "{}", MEMBER)).isInstanceOf(ToolArgumentsException.class);
         assertThatThrownBy(() -> calls.read(

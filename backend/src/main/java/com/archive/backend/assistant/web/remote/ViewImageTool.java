@@ -8,8 +8,8 @@ import com.archive.backend.remote.app.ViewImageQuery;
 import com.archive.backend.remote.domain.RemoteRequestRefusedException;
 import com.archive.backend.remote.domain.RemoteUrl;
 import com.archive.backend.remote.read.ViewedImage;
-import com.archive.backend.software.app.GetScreenshotFileHandler;
-import com.archive.backend.software.app.GetScreenshotFileQuery;
+import com.archive.backend.software.app.GetShownScreenshotHandler;
+import com.archive.backend.software.app.GetShownScreenshotQuery;
 import com.archive.backend.software.domain.ScreenshotId;
 import com.archive.backend.software.read.ScreenshotFile;
 import java.awt.image.BufferedImage;
@@ -30,7 +30,7 @@ import org.springframework.stereotype.Component;
 public class ViewImageTool implements ReadTool<ViewImageArguments> {
 
     private final ViewImageHandler remote;
-    private final GetScreenshotFileHandler screenshots;
+    private final GetShownScreenshotHandler screenshots;
 
     @Override
     public String name() {
@@ -72,7 +72,7 @@ public class ViewImageTool implements ReadTool<ViewImageArguments> {
         if (url != null || screenshot == null) {
             throw new ToolArgumentsException("Give url or screenshotId: one of them.");
         }
-        ScreenshotFile file = screenshots.handle(new GetScreenshotFileQuery(new ScreenshotId(screenshot)));
+        ScreenshotFile file = screenshots.handle(new GetShownScreenshotQuery(new ScreenshotId(screenshot)));
         try {
             return forModel(new ViewedImage(
                     file.mediaType(), Base64.getEncoder().encodeToString(Files.readAllBytes(file.path()))));

@@ -90,6 +90,11 @@ class ScreenshotQueriesTest {
             public Optional<ScreenshotFile> picture(String format, UUID id) {
                 return Optional.empty();
             }
+
+            @Override
+            public Optional<ScreenshotFile> shown(UUID id) {
+                return Optional.empty();
+            }
         });
 
         assertThat(get.handle(new GetScreenshotFileQuery(new ScreenshotId(TITLE.id()))))

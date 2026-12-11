@@ -13,4 +13,7 @@ public interface ScreenshotFileSource {
      * a picture as stored, a native screenshot drawn; empty when there is no such file.
      */
     Optional<ScreenshotFile> picture(String format, UUID screenshotId);
+
+    /** The picture to show of the screenshot, in the format it is stored in; empty when there is no such screenshot. */
+    Optional<ScreenshotFile> shown(UUID screenshotId);
 }

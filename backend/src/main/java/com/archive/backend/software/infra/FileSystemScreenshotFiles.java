@@ -88,16 +88,22 @@ public class FileSystemScreenshotFiles implements ScreenshotPictureRepository, S
 
     @Override
     public Optional<ScreenshotFile> find(UUID screenshotId) {
+        return format(screenshotId)
+                .map(format -> new ScreenshotFile(file(screenshotId), mediaType(ScreenshotFormat.fromCode(format))))
+                .filter(found -> Files.isRegularFile(found.path()));
+    }
+
+    @Override
+    public Optional<ScreenshotFile> shown(UUID screenshotId) {
+        return format(screenshotId).flatMap(format -> picture(format, screenshotId));
+    }
+
+    private Optional<String> format(UUID screenshotId) {
         return jdbc.sql("""
                         SELECT format FROM software_screenshot WHERE id = :id
                         UNION ALL
                         SELECT format FROM software_release_screenshot WHERE id = :id
-                        """)
-                .param("id", screenshotId)
-                .query(String.class)
-                .optional()
-                .map(format -> new ScreenshotFile(file(screenshotId), mediaType(ScreenshotFormat.fromCode(format))))
-                .filter(found -> Files.isRegularFile(found.path()));
+                        """).param("id", screenshotId).query(String.class).optional();
     }
 
     /**

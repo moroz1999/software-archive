@@ -52,7 +52,7 @@ The `remote` module reads what other sites serve, for the tools only: `FetchPage
 - A download answers 200, is streamed into `TEMPORARY_FOLDER` and refused as soon as it grows past its limit; `DownloadedFile` deletes it once closed. Its name is that of `Content-Disposition` (`filename*` first), else the last segment of the address, never a path.
 - A refusal is `RemoteRequestRefusedException`, told to the model like any business exception.
 
-`fetch_url` and `view_image` read; `view_image` reads a screenshot of the archive from its stored file too. `add_screenshots` downloads every picture before it adds any and hands them to `AddScreenshotsHandler` as an upload would; `set_release_archive` sends the release whole with the archive (`ReleaseWebMapper.toUpdateWithArchive`); `delete_screenshot` shows the screenshot and deletes it.
+`fetch_url` and `view_image` read; `view_image` shows a screenshot of the archive as the site shows it (`GetShownScreenshotHandler`): a native screenshot drawn, since the model takes pictures only. `add_screenshots` downloads every picture before it adds any and hands them to `AddScreenshotsHandler` as an upload would; `set_release_archive` sends the release whole with the archive (`ReleaseWebMapper.toUpdateWithArchive`); `delete_screenshot` shows the screenshot and deletes it.
 
 ## Chat
 
