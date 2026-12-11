@@ -41,6 +41,10 @@ public class AuthorEntity {
     @Column(name = "created_at", columnDefinition = "timestamptz", insertable = false, updatable = false)
     private Instant createdAt;
 
+    /** When it was last changed: written by the domain (docs/domain/journal.md). */
+    @Column(name = "modified_at", columnDefinition = "timestamptz", nullable = false)
+    private Instant modifiedAt;
+
     /**
      * Never removed with the person: a label dropped from the list, or of a deleted person, loses its owner only and
      * stays in the archive with its credits and memberships (docs/domain/authors.md).

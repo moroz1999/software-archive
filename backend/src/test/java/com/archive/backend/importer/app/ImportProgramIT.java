@@ -1,6 +1,13 @@
 package com.archive.backend.importer.app;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.equalTo;
+import static org.hamcrest.Matchers.everyItem;
+import static org.hamcrest.Matchers.hasItem;
+import static org.hamcrest.Matchers.hasItems;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.archive.backend.IntegrationTest;
 import com.archive.backend.author.app.AttachLabelToAuthorCommand;
@@ -91,6 +98,7 @@ import com.archive.backend.software.domain.SoftwareLinkType;
 import com.archive.backend.software.domain.SoftwareTitle;
 import com.archive.backend.software.domain.SoftwareUrl;
 import com.archive.backend.user.TestActors;
+import com.archive.backend.user.domain.session.AccessTokens;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -114,6 +122,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.web.servlet.MockMvc;
 
 /**
  * The one import every source goes through (docs/domain/imports.md), against programs as a parser hands them over;
@@ -180,6 +189,12 @@ class ImportProgramIT {
 
     @Autowired
     private JdbcTemplate jdbc;
+
+    @Autowired
+    private MockMvc mvc;
+
+    @Autowired
+    private AccessTokens accessTokens;
 
     /**
      * When the last run of the test started. Each run starts a second after the one before, not by the clock: the
@@ -570,6 +585,36 @@ class ImportProgramIT {
                         + " FROM software WHERE id = ?",
                 String.class,
                 software);
+    }
+
+    @Test
+    void writesWhatItAddsToTheJournalAsTheImporter() throws Exception {
+        importProgram(program("1", "Elite", zip(Map.of("ELITE.ROM", ELITE_ROM)))
+                .authors(SourceAuthor.label(new LabelName("IVAN A")))
+                .screenshots(screenshot("elite.png", 100))
+                .links(link(SoftwareLinkType.YOUTUBE, "https://youtu.be/xyz"))
+                .build());
+
+        UUID software = software("Elite");
+        mvc.perform(get("/api/journal")
+                        .param("user", "importer")
+                        .param("size", "100")
+                        .with(TestActors.bearer(accessTokens, TestActors.ADMIN)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content[*].user").value(everyItem(equalTo("importer"))))
+                .andExpect(jsonPath("$.content[*].action")
+                        .value(hasItems(
+                                "software.create",
+                                "release.create",
+                                "label.create",
+                                "pictures.add",
+                                "software.add-links")))
+                .andExpect(jsonPath("$.content[?(@.action == 'software.create')].subject.id")
+                        .value(hasItem(software.toString())))
+                .andExpect(jsonPath("$.content[?(@.action == 'pictures.add')].parameters.images[0].name")
+                        .value(hasItem("elite.png")))
+                .andExpect(jsonPath("$.content[?(@.action == 'pictures.add')].parameters.images[0].size")
+                        .value(hasItem(100)));
     }
 
     @Test

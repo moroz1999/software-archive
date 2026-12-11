@@ -24,4 +24,5 @@ public record PublicGroupDto(
 
         List<PublicLocationDto> locations,
         List<PublicOriginDto> origins,
-        Instant addedAt) {}
+        Instant addedAt,
+        Instant modifiedAt) {}

@@ -20,6 +20,7 @@ import com.archive.backend.geo.domain.Place;
 import java.sql.Date;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Timestamp;
 import java.sql.Types;
 import java.time.LocalDate;
 import java.time.Year;
@@ -47,7 +48,7 @@ public class JdbcEventRepository implements EventRepository, EventCompos, Archiv
     @Override
     public Optional<Event> lock(EventId id) {
         return jdbc.sql("""
-                        SELECT id, name, type, format, date_start, date_end, year, description, website
+                        SELECT id, name, type, format, date_start, date_end, year, description, website, modified_at
                         FROM event WHERE id = :id FOR UPDATE""")
                 .param("id", id.value())
                 .query((rs, row) -> toEvent(rs))
@@ -70,7 +71,8 @@ public class JdbcEventRepository implements EventRepository, EventCompos, Archiv
                         day(rs.getDate("date_start")), day(rs.getDate("date_end")), yearKnown ? Year.of(year) : null),
                 description == null ? null : new EventDescription(description),
                 website == null ? null : new EventWebsite(website),
-                new Locations(List.of()));
+                new Locations(List.of()),
+                rs.getTimestamp("modified_at").toInstant());
     }
 
     private static Event withLocations(Event event, Locations locations) {
@@ -82,7 +84,8 @@ public class JdbcEventRepository implements EventRepository, EventCompos, Archiv
                 event.getDates(),
                 event.getDescription(),
                 event.getWebsite(),
-                locations);
+                locations,
+                event.getModifiedAt());
     }
 
     private static @Nullable LocalDate day(@Nullable Date date) {
@@ -120,12 +123,14 @@ public class JdbcEventRepository implements EventRepository, EventCompos, Archiv
         LocalDate end = event.getDates().end();
         Year year = event.getDates().year();
         jdbc.sql("""
-                        INSERT INTO event (id, name, type, format, date_start, date_end, year, description, website)
-                        VALUES (:id, :name, :type, :format, :start, :end, :year, :description, :website)
+                        INSERT INTO event (id, name, type, format, date_start, date_end, year, description, website,
+                                           modified_at)
+                        VALUES (:id, :name, :type, :format, :start, :end, :year, :description, :website, :modifiedAt)
                         ON CONFLICT (id) DO UPDATE SET
                             name = EXCLUDED.name, type = EXCLUDED.type, format = EXCLUDED.format,
                             date_start = EXCLUDED.date_start, date_end = EXCLUDED.date_end, year = EXCLUDED.year,
-                            description = EXCLUDED.description, website = EXCLUDED.website""")
+                            description = EXCLUDED.description, website = EXCLUDED.website,
+                            modified_at = EXCLUDED.modified_at""")
                 .param("id", event.getId().value())
                 .param("name", event.getTitle().value())
                 .param("type", event.getKind().code())
@@ -135,6 +140,7 @@ public class JdbcEventRepository implements EventRepository, EventCompos, Archiv
                 .param("year", year == null ? null : year.getValue(), Types.INTEGER)
                 .param("description", description == null ? null : description.value(), Types.VARCHAR)
                 .param("website", website == null ? null : website.value(), Types.VARCHAR)
+                .param("modifiedAt", Timestamp.from(event.getModifiedAt()))
                 .update();
         deleteLocations(event.getId());
         event.getLocations().all().forEach(location -> {

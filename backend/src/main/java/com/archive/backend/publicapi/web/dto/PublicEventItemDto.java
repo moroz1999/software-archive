@@ -1,6 +1,7 @@
 package com.archive.backend.publicapi.web.dto;
 
 import io.swagger.v3.oas.annotations.media.Schema;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.UUID;
 import org.jspecify.annotations.Nullable;
@@ -15,4 +16,6 @@ public record PublicEventItemDto(
         @Nullable LocalDate endDate,
 
         @Schema(description = "The year of an event whose days are not known") @Nullable
-        Integer year) {}
+        Integer year,
+
+        Instant modifiedAt) {}

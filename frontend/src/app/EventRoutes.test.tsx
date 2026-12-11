@@ -1,5 +1,5 @@
 import {afterEach, describe, expect, it, vi} from 'vitest';
-import {render, screen, within} from '@testing-library/react';
+import {render, screen, waitFor, within} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {type components, createQueryClient} from '@/shared/api';
 import {breadcrumbSteps, json, noContent, pageResponse, stubGlobalFetch} from '@/shared/lib/test';
@@ -103,6 +103,7 @@ function eventRoutes(extra: Readonly<Record<string, Answer>> = {}): Readonly<Rec
     return {
         [`GET /api/events/${CC}`]: json(EVENT),
         [`GET /api/events/${CC}/results`]: json(RESULTS),
+        [`GET /api/journal/event/${CC}`]: json([]),
         ...extra,
     };
 }
@@ -295,6 +296,22 @@ describe('event routes', () => {
             expect(['Demoparty', '24 August 2024 – 25 August 2024', 'Helsinki, Finland; Sweden', 'The oldest party of the scene'].map((text) => screen.queryByText(text) !== null))
                 .toStrictEqual([true, true, true, true]);
             expect(screen.getByRole('link', {name: 'https://chaosconstructions.ru'})).toHaveAttribute('href', 'https://chaosconstructions.ru');
+        });
+
+        it('shows who touched the event, its compos and their results, when and how, the latest first', async () => {
+            stubApi(null, eventRoutes({[`GET /api/journal/event/${CC}`]: json([
+                {at: '2026-12-03T10:00:00Z', user: 'Zork', action: 'compo-entry.enter'},
+                {at: '2026-11-01T10:00:00Z', user: 'Zork', action: 'compo.create'},
+                {at: '2026-03-04T05:06:07Z', user: null, action: 'event.create'},
+            ])}));
+            openAt(`/events/${CC}`);
+
+            const history = await screen.findByRole('region', {name: 'History'});
+
+            await waitFor(() => {
+                expect(within(history).getAllByRole('listitem').map((item) => item.textContent.replaceAll(/\s+/gu, ' ').trim()))
+                    .toStrictEqual(['3 December 2026 Zork Entered a work in a compo', '1 November 2026 Zork Added a compo', '4 March 2026 Added the event']);
+            });
         });
 
         it('says an online event took place online', async () => {

@@ -1,6 +1,7 @@
 import {useState} from 'react';
 import {useTranslation} from 'react-i18next';
 import {type CommentTarget, CommentThread, CommentThreadProvider} from '@/features/comment/thread';
+import {EntryHistory, EntryHistoryProvider, type JournaledEntry} from '@/features/journal/entry-history';
 import {useInViewport} from '@/shared/lib/screen';
 import {useNavigate} from 'react-router';
 import {authorPath, AUTHORS_PATH} from '@/entities/authors';
@@ -109,6 +110,7 @@ function LoadedView() {
                 <CreditedReleaseList owner={{kind: 'labels', id: label.id}}/>
                 <AdditionNote addition={label.added}/>
                 <Comments target={{type: 'label', id: label.id}}/>
+                <History entry={{type: 'label', id: label.id}}/>
             </Stack>
             {label.canChange && <AttachLabelDialog label={{id: label.id, name: label.name}} open={dialog === 'attach'} onClose={close} onAttached={openOwner}/>}
             {label.canMakeOwner && (
@@ -170,4 +172,10 @@ function Details({label}: {readonly label: LabelDetails}) {
 function Comments({target}: {readonly target: CommentTarget}) {
     const [ref, visible] = useInViewport();
     return <CommentThreadProvider target={target} enabled={visible}><CommentThread viewportRef={ref}/></CommentThreadProvider>;
+}
+
+/** Who touched the entry, when and how, asked for once the block comes into view. */
+function History({entry}: {readonly entry: JournaledEntry}) {
+    const [ref, visible] = useInViewport();
+    return <EntryHistoryProvider entry={entry} enabled={visible}><EntryHistory viewportRef={ref}/></EntryHistoryProvider>;
 }

@@ -1,5 +1,6 @@
 package com.archive.backend.software.infra;
 
+import static com.archive.backend.journal.JournalTesting.NOW;
 import static com.archive.backend.user.TestActors.ADMIN;
 import static com.archive.backend.user.TestActors.ADMIN_ID;
 import static com.archive.backend.user.TestActors.BY_OTHER;
@@ -121,7 +122,8 @@ class JpaSoftwareRepositoryIT {
                 NO_HARDWARE,
                 CategorySet.EMPTY,
                 SoftwareCredits.EMPTY,
-                BY_OTHER));
+                BY_OTHER,
+                NOW));
         assertThat(jdbc.queryForObject("SELECT count(*) FROM software WHERE id = ?", Integer.class, ID.value()))
                 .isEqualTo(1);
 
@@ -140,7 +142,8 @@ class JpaSoftwareRepositoryIT {
                 NO_HARDWARE,
                 CategorySet.EMPTY,
                 SoftwareCredits.EMPTY,
-                BY_OTHER));
+                BY_OTHER,
+                NOW));
         springDataSoftwareRepository.flush();
 
         assertThat(repository.findById(ID)).hasValueSatisfying(software -> {
@@ -166,8 +169,9 @@ class JpaSoftwareRepositoryIT {
                 NO_HARDWARE,
                 CategorySet.EMPTY,
                 SoftwareCredits.EMPTY,
-                BY_OTHER);
-        software.addRelease(ORIGINAL, release, NO_HARDWARE, BY_OTHER);
+                BY_OTHER,
+                NOW);
+        software.addRelease(ORIGINAL, release, NO_HARDWARE, BY_OTHER, NOW);
         repository.save(software);
         springDataSoftwareRepository.flush();
         entityManager.clear();
@@ -187,7 +191,8 @@ class JpaSoftwareRepositoryIT {
                 NO_HARDWARE,
                 CategorySet.EMPTY,
                 SoftwareCredits.EMPTY,
-                BY_OTHER));
+                BY_OTHER,
+                NOW));
         springDataSoftwareRepository.flush();
         Software software = repository.findById(ID).orElseThrow();
 
@@ -196,7 +201,8 @@ class JpaSoftwareRepositoryIT {
                 new SoftwareDescription("Enhanced"),
                 ReleaseDate.ofDay(LocalDate.of(1987, 1, 1)),
                 HardwareSet.restore(BK, Set.of()),
-                CategorySet.EMPTY);
+                CategorySet.EMPTY,
+                NOW);
         repository.save(software);
         springDataSoftwareRepository.flush();
 
@@ -216,8 +222,9 @@ class JpaSoftwareRepositoryIT {
                 NO_HARDWARE,
                 CategorySet.EMPTY,
                 SoftwareCredits.EMPTY,
-                BY_OTHER);
-        software.changePreservation(PreservationStatus.DONATIONWARE);
+                BY_OTHER,
+                NOW);
+        software.changePreservation(PreservationStatus.DONATIONWARE, NOW);
         repository.save(software);
         springDataSoftwareRepository.flush();
 
@@ -236,13 +243,14 @@ class JpaSoftwareRepositoryIT {
                 NO_HARDWARE,
                 CategorySet.EMPTY,
                 SoftwareCredits.EMPTY,
-                BY_OTHER);
+                BY_OTHER,
+                NOW);
         SoftwareLineage port = new SoftwareLineage(
                 LineageKind.PORT,
                 LineageReliability.ASSUMPTION,
                 Set.of(LineageRework.NO_SUBSTANTIAL_CHANGES, LineageRework.ORIGINAL_MATERIAL_USED),
                 new LineageSource("Elite, BBC Micro"));
-        software.changeLineage(port);
+        software.changeLineage(port, NOW);
         repository.save(software);
         springDataSoftwareRepository.flush();
         entityManager.clear();
@@ -250,7 +258,7 @@ class JpaSoftwareRepositoryIT {
         Software restored = repository.findById(ID).orElseThrow();
         assertThat(restored.getLineage()).isEqualTo(port);
 
-        restored.changeLineage(SoftwareLineage.UNKNOWN);
+        restored.changeLineage(SoftwareLineage.UNKNOWN, NOW);
         repository.save(restored);
         springDataSoftwareRepository.flush();
         entityManager.clear();
@@ -273,7 +281,8 @@ class JpaSoftwareRepositoryIT {
                 NO_HARDWARE,
                 CategorySet.EMPTY,
                 SoftwareCredits.EMPTY,
-                BY_OTHER));
+                BY_OTHER,
+                NOW));
         springDataSoftwareRepository.flush();
         jdbc.update("INSERT INTO software_alternative_titles (title, software_id) VALUES ('Элита', ?)", ID.value());
         jdbc.update("INSERT INTO software_languages (software_id, language) VALUES (?, 'en')", ID.value());
@@ -323,10 +332,12 @@ class JpaSoftwareRepositoryIT {
                 NO_HARDWARE,
                 CategorySet.EMPTY,
                 SoftwareCredits.EMPTY,
-                BY_OTHER);
-        software.addRelease(AY_MOD, AY_MOD_CONTENT, NO_HARDWARE, BY_OTHER);
-        software.addScreenshots(null, List.of(shot(1, ScreenshotFormat.PNG), shot(2, ScreenshotFormat.GIF)), ADMIN);
-        software.addScreenshots(AY_MOD, List.of(shot(3, ScreenshotFormat.WEBP)), ADMIN);
+                BY_OTHER,
+                NOW);
+        software.addRelease(AY_MOD, AY_MOD_CONTENT, NO_HARDWARE, BY_OTHER, NOW);
+        software.addScreenshots(
+                null, List.of(shot(1, ScreenshotFormat.PNG), shot(2, ScreenshotFormat.GIF)), ADMIN, NOW);
+        software.addScreenshots(AY_MOD, List.of(shot(3, ScreenshotFormat.WEBP)), ADMIN, NOW);
         repository.save(software);
         springDataSoftwareRepository.flush();
         entityManager.clear();
@@ -340,11 +351,11 @@ class JpaSoftwareRepositoryIT {
     @Test
     void storesEveryGalleryOfTheSoftwareApartInItsOrder() {
         Software software = elite();
-        software.addScreenshots(null, List.of(shot(1, ScreenshotFormat.PNG)), ADMIN);
+        software.addScreenshots(null, List.of(shot(1, ScreenshotFormat.PNG)), ADMIN, NOW);
         software.addPictures(
-                Gallery.MAPS, List.of(shot(2, ScreenshotFormat.GIF), shot(3, ScreenshotFormat.PNG)), ADMIN);
-        software.addPictures(Gallery.COVERS, List.of(shot(4, ScreenshotFormat.JPEG)), ADMIN);
-        software.addPictures(Gallery.ADVERTS, List.of(shot(5, ScreenshotFormat.PNG)), ADMIN);
+                Gallery.MAPS, List.of(shot(2, ScreenshotFormat.GIF), shot(3, ScreenshotFormat.PNG)), ADMIN, NOW);
+        software.addPictures(Gallery.COVERS, List.of(shot(4, ScreenshotFormat.JPEG)), ADMIN, NOW);
+        software.addPictures(Gallery.ADVERTS, List.of(shot(5, ScreenshotFormat.PNG)), ADMIN, NOW);
         repository.save(software);
         springDataSoftwareRepository.flush();
         entityManager.clear();
@@ -360,7 +371,7 @@ class JpaSoftwareRepositoryIT {
     @Test
     void storesAndRestoresTheInstructions() {
         Software software = elite();
-        software.changeInstructions(new SoftwareInstructions("RUN \"ELITE\""));
+        software.changeInstructions(new SoftwareInstructions("RUN \"ELITE\""), NOW);
         repository.save(software);
         springDataSoftwareRepository.flush();
         entityManager.clear();
@@ -378,7 +389,8 @@ class JpaSoftwareRepositoryIT {
                 NO_HARDWARE,
                 CategorySet.EMPTY,
                 SoftwareCredits.EMPTY,
-                BY_OTHER);
+                BY_OTHER,
+                NOW);
     }
 
     @Test
@@ -392,8 +404,9 @@ class JpaSoftwareRepositoryIT {
                 NO_HARDWARE,
                 CategorySet.EMPTY,
                 SoftwareCredits.EMPTY,
-                BY_OTHER);
-        software.addRelease(AY_MOD, AY_MOD_CONTENT, NO_HARDWARE, BY_OTHER, archive);
+                BY_OTHER,
+                NOW);
+        software.addRelease(AY_MOD, AY_MOD_CONTENT, NO_HARDWARE, BY_OTHER, archive, NOW);
 
         repository.save(software);
         springDataSoftwareRepository.flush();
@@ -418,13 +431,16 @@ class JpaSoftwareRepositoryIT {
                 NO_HARDWARE,
                 CategorySet.EMPTY,
                 SoftwareCredits.EMPTY,
-                BY_OTHER);
-        software.addRelease(AY_MOD, AY_MOD_CONTENT, NO_HARDWARE, BY_OTHER);
+                BY_OTHER,
+                NOW);
+        software.addRelease(AY_MOD, AY_MOD_CONTENT, NO_HARDWARE, BY_OTHER, NOW);
         software.addScreenshots(
                 null,
                 List.of(shot(1, ScreenshotFormat.PNG), shot(2, ScreenshotFormat.PNG), shot(3, ScreenshotFormat.PNG)),
-                ADMIN);
-        software.addScreenshots(AY_MOD, List.of(shot(4, ScreenshotFormat.PNG), shot(5, ScreenshotFormat.PNG)), ADMIN);
+                ADMIN,
+                NOW);
+        software.addScreenshots(
+                AY_MOD, List.of(shot(4, ScreenshotFormat.PNG), shot(5, ScreenshotFormat.PNG)), ADMIN, NOW);
         repository.save(software);
         springDataSoftwareRepository.flush();
         entityManager.clear();
@@ -436,14 +452,16 @@ class JpaSoftwareRepositoryIT {
                         shot(3, ScreenshotFormat.PNG).id(),
                         shot(1, ScreenshotFormat.PNG).id(),
                         shot(2, ScreenshotFormat.PNG).id()),
-                ADMIN);
-        loaded.removeScreenshot(null, shot(1, ScreenshotFormat.PNG).id(), ADMIN);
+                ADMIN,
+                NOW);
+        loaded.removeScreenshot(null, shot(1, ScreenshotFormat.PNG).id(), ADMIN, NOW);
         loaded.reorderScreenshots(
                 AY_MOD,
                 List.of(
                         shot(5, ScreenshotFormat.PNG).id(),
                         shot(4, ScreenshotFormat.PNG).id()),
-                ADMIN);
+                ADMIN,
+                NOW);
         repository.save(loaded);
         springDataSoftwareRepository.flush();
         entityManager.clear();
@@ -465,18 +483,19 @@ class JpaSoftwareRepositoryIT {
                 NO_HARDWARE,
                 CategorySet.EMPTY,
                 SoftwareCredits.EMPTY,
-                BY_OTHER);
-        software.addRelease(AY_MOD, AY_MOD_CONTENT, NO_HARDWARE, BY_OTHER);
-        software.addRelease(ORIGINAL, ORIGINAL_CONTENT, NO_HARDWARE, BY_OTHER);
-        software.addScreenshots(null, List.of(shot(1, ScreenshotFormat.PNG)), ADMIN);
-        software.addScreenshots(AY_MOD, List.of(shot(2, ScreenshotFormat.PNG)), ADMIN);
-        software.addScreenshots(ORIGINAL, List.of(shot(3, ScreenshotFormat.PNG)), ADMIN);
+                BY_OTHER,
+                NOW);
+        software.addRelease(AY_MOD, AY_MOD_CONTENT, NO_HARDWARE, BY_OTHER, NOW);
+        software.addRelease(ORIGINAL, ORIGINAL_CONTENT, NO_HARDWARE, BY_OTHER, NOW);
+        software.addScreenshots(null, List.of(shot(1, ScreenshotFormat.PNG)), ADMIN, NOW);
+        software.addScreenshots(AY_MOD, List.of(shot(2, ScreenshotFormat.PNG)), ADMIN, NOW);
+        software.addScreenshots(ORIGINAL, List.of(shot(3, ScreenshotFormat.PNG)), ADMIN, NOW);
         repository.save(software);
         springDataSoftwareRepository.flush();
         entityManager.clear();
 
         Software loaded = repository.findById(ID).orElseThrow();
-        loaded.removeRelease(AY_MOD, ADMIN);
+        loaded.removeRelease(AY_MOD, ADMIN, NOW);
         repository.save(loaded);
         springDataSoftwareRepository.flush();
         assertThat(jdbc.queryForList("SELECT id FROM software_release_screenshot", UUID.class))
@@ -500,9 +519,10 @@ class JpaSoftwareRepositoryIT {
                 NO_HARDWARE,
                 CategorySet.EMPTY,
                 SoftwareCredits.EMPTY,
-                BY_OTHER);
-        software.addRelease(ORIGINAL, ORIGINAL_CONTENT, NO_HARDWARE, BY_OTHER);
-        software.addRelease(AY_MOD, AY_MOD_CONTENT, AY_AND_JOYSTICK, BY_OTHER);
+                BY_OTHER,
+                NOW);
+        software.addRelease(ORIGINAL, ORIGINAL_CONTENT, NO_HARDWARE, BY_OTHER, NOW);
+        software.addRelease(AY_MOD, AY_MOD_CONTENT, AY_AND_JOYSTICK, BY_OTHER, NOW);
         repository.save(software);
         springDataSoftwareRepository.flush();
 
@@ -522,15 +542,16 @@ class JpaSoftwareRepositoryIT {
                 NO_HARDWARE,
                 CategorySet.EMPTY,
                 SoftwareCredits.EMPTY,
-                BY_OTHER);
-        software.addRelease(ORIGINAL, ORIGINAL_CONTENT, NO_HARDWARE, BY_OTHER);
-        software.addRelease(AY_MOD, AY_MOD_CONTENT, AY_AND_JOYSTICK, BY_OTHER);
+                BY_OTHER,
+                NOW);
+        software.addRelease(ORIGINAL, ORIGINAL_CONTENT, NO_HARDWARE, BY_OTHER, NOW);
+        software.addRelease(AY_MOD, AY_MOD_CONTENT, AY_AND_JOYSTICK, BY_OTHER, NOW);
         repository.save(software);
         springDataSoftwareRepository.flush();
 
         Software loaded = repository.findById(ID).orElseThrow();
-        loaded.removeRelease(ORIGINAL, ADMIN);
-        loaded.editRelease(AY_MOD, ORIGINAL_CONTENT, NO_HARDWARE, ADMIN);
+        loaded.removeRelease(ORIGINAL, ADMIN, NOW);
+        loaded.editRelease(AY_MOD, ORIGINAL_CONTENT, NO_HARDWARE, ADMIN, NOW);
         repository.save(loaded);
         springDataSoftwareRepository.flush();
 
@@ -555,7 +576,8 @@ class JpaSoftwareRepositoryIT {
                 HardwareSet.restore(VECTOR, Set.of(new HardwareCode("vector06c"))),
                 CategorySet.EMPTY,
                 SoftwareCredits.EMPTY,
-                BY_OTHER));
+                BY_OTHER,
+                NOW));
         springDataSoftwareRepository.flush();
         // Every request starts with an empty persistence context.
         entityManager.clear();
@@ -568,7 +590,8 @@ class JpaSoftwareRepositoryIT {
                 null,
                 null,
                 HardwareSet.restore(VECTOR, Set.of(new HardwareCode("ay8910"))),
-                CategorySet.EMPTY);
+                CategorySet.EMPTY,
+                NOW);
         repository.save(software);
         springDataSoftwareRepository.flush();
         entityManager.clear();
@@ -587,7 +610,8 @@ class JpaSoftwareRepositoryIT {
                 NO_HARDWARE,
                 CategorySet.restore(List.of(GAMES_LINE, INTRO_4K_LINE)),
                 SoftwareCredits.EMPTY,
-                BY_OTHER));
+                BY_OTHER,
+                NOW));
         springDataSoftwareRepository.flush();
         entityManager.clear();
 
@@ -606,11 +630,13 @@ class JpaSoftwareRepositoryIT {
                 NO_HARDWARE,
                 CategorySet.restore(List.of(GAMES_LINE, INTRO_4K_LINE)),
                 SoftwareCredits.EMPTY,
-                BY_OTHER));
+                BY_OTHER,
+                NOW));
         springDataSoftwareRepository.flush();
         entityManager.clear();
         Software software = repository.findById(ID).orElseThrow();
-        software.edit(new SoftwareTitle("Elite"), null, null, NO_HARDWARE, CategorySet.restore(List.of(INTRO_4K_LINE)));
+        software.edit(
+                new SoftwareTitle("Elite"), null, null, NO_HARDWARE, CategorySet.restore(List.of(INTRO_4K_LINE)), NOW);
         repository.save(software);
         springDataSoftwareRepository.flush();
 
@@ -629,7 +655,8 @@ class JpaSoftwareRepositoryIT {
                 NO_HARDWARE,
                 CategorySet.restore(List.of(GAMES_LINE, INTRO_4K_LINE)),
                 SoftwareCredits.EMPTY,
-                BY_OTHER));
+                BY_OTHER,
+                NOW));
         springDataSoftwareRepository.flush();
         entityManager.clear();
 
@@ -650,7 +677,8 @@ class JpaSoftwareRepositoryIT {
                 NO_HARDWARE,
                 CategorySet.restore(List.of(GAMES_LINE)),
                 SoftwareCredits.EMPTY,
-                BY_OTHER));
+                BY_OTHER,
+                NOW));
         springDataSoftwareRepository.flush();
         // Stored before the rule, or put there by a change of the tree.
         jdbc.update(
@@ -672,9 +700,10 @@ class JpaSoftwareRepositoryIT {
                 NO_HARDWARE,
                 CategorySet.EMPTY,
                 SoftwareCredits.EMPTY,
-                new AddedBy(MEMBER_ID));
-        software.addRelease(ORIGINAL, ORIGINAL_CONTENT, NO_HARDWARE, new AddedBy(OTHER_ID));
-        software.addRelease(AY_MOD, AY_MOD_CONTENT, NO_HARDWARE, new AddedBy(ADMIN_ID));
+                new AddedBy(MEMBER_ID),
+                NOW);
+        software.addRelease(ORIGINAL, ORIGINAL_CONTENT, NO_HARDWARE, new AddedBy(OTHER_ID), NOW);
+        software.addRelease(AY_MOD, AY_MOD_CONTENT, NO_HARDWARE, new AddedBy(ADMIN_ID), NOW);
         repository.save(software);
         springDataSoftwareRepository.flush();
         entityManager.clear();
@@ -697,8 +726,9 @@ class JpaSoftwareRepositoryIT {
                 NO_HARDWARE,
                 CategorySet.EMPTY,
                 SoftwareCredits.EMPTY,
-                new AddedBy(MEMBER_ID));
-        software.addRelease(ORIGINAL, ORIGINAL_CONTENT, NO_HARDWARE, new AddedBy(MEMBER_ID));
+                new AddedBy(MEMBER_ID),
+                NOW);
+        software.addRelease(ORIGINAL, ORIGINAL_CONTENT, NO_HARDWARE, new AddedBy(MEMBER_ID), NOW);
         repository.save(software);
         springDataSoftwareRepository.flush();
         jdbc.update("DELETE FROM app_user WHERE id = ?", MEMBER_ID.value());
@@ -734,7 +764,8 @@ class JpaSoftwareRepositoryIT {
                         credit(SoftwareReferenceType.AUTHOR_LABEL, label, "code"),
                         credit(SoftwareReferenceType.GROUP, group, "developer"),
                         credit(SoftwareReferenceType.GROUP_LABEL, groupLabel, "publisher"))),
-                BY_OTHER));
+                BY_OTHER,
+                NOW));
         springDataSoftwareRepository.flush();
         entityManager.clear();
 

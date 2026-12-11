@@ -1,5 +1,7 @@
 package com.archive.backend.software.app;
 
+import static com.archive.backend.journal.JournalTesting.CLOCK;
+import static com.archive.backend.journal.JournalTesting.NO_JOURNAL;
 import static com.archive.backend.software.app.ReleaseFixtures.AY;
 import static com.archive.backend.software.app.ReleaseFixtures.AY_MOD;
 import static com.archive.backend.software.app.ReleaseFixtures.AY_MOD_CONTENT;
@@ -33,7 +35,9 @@ class UpdateReleaseHandlerTest {
             hardwareSets(),
             mock(ReleaseArchiveRepository.class),
             KnownReferences.creditSets(reference -> true),
-            mock(ApplicationEventPublisher.class));
+            mock(ApplicationEventPublisher.class),
+            NO_JOURNAL,
+            CLOCK);
 
     @Test
     void storesTheEditedRelease() {

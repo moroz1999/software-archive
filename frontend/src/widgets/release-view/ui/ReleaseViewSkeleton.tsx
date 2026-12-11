@@ -1,4 +1,5 @@
 import {CommentThreadSkeleton} from '@/features/comment/thread';
+import {EntryHistorySkeleton} from '@/features/journal/entry-history';
 import {SoftwareScreenshotsSkeleton} from '@/entities/software';
 import {ButtonSkeleton} from '@/shared/ui/button';
 import {ChipSkeleton} from '@/shared/ui/chip';
@@ -41,6 +42,7 @@ export function ReleaseViewSkeleton() {
             <SoftwareScreenshotsSkeleton/>
             <TextSkeleton variant="bodySm" width="lg"/>
             <CommentThreadSkeleton/>
+            <EntryHistorySkeleton/>
         </Stack>
     );
 }

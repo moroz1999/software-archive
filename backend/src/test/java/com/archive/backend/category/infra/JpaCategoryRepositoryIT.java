@@ -5,6 +5,7 @@ import static com.archive.backend.category.infra.SeededTree.DEMOSCENE;
 import static com.archive.backend.category.infra.SeededTree.GAMES;
 import static com.archive.backend.category.infra.SeededTree.INTRO;
 import static com.archive.backend.category.infra.SeededTree.INTRO_4K;
+import static com.archive.backend.journal.JournalTesting.NOW;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.archive.backend.IntegrationTest;
@@ -56,7 +57,7 @@ class JpaCategoryRepositoryIT {
 
     @Test
     void writesAtOnceForPlainSqlInTheSameTransaction() {
-        repository.save(Category.create(NEW, titles("Hardware"), null));
+        repository.save(Category.create(NEW, titles("Hardware"), null, NOW));
         assertThat(count("SELECT count(*) FROM category WHERE id = ?", NEW.value()))
                 .isEqualTo(1);
 
@@ -67,7 +68,8 @@ class JpaCategoryRepositoryIT {
 
     @Test
     void storesANewCategoryLastUnderItsParent() {
-        repository.save(Category.create(NEW, titles("64K intro"), CategoryParent.restore(NEW, new CategoryId(INTRO))));
+        repository.save(
+                Category.create(NEW, titles("64K intro"), CategoryParent.restore(NEW, new CategoryId(INTRO)), NOW));
 
         Category stored = reload(NEW);
 
@@ -84,11 +86,11 @@ class JpaCategoryRepositoryIT {
 
     @Test
     void storesTheTitlesInEveryLanguageAndForgetsOneTakenAway() {
-        repository.save(Category.create(NEW, titles("Железо", "Hardware"), null));
+        repository.save(Category.create(NEW, titles("Железо", "Hardware"), null, NOW));
         assertThat(reload(NEW).getTitles()).isEqualTo(titles("Железо", "Hardware"));
 
         Category hardware = repository.findById(NEW).orElseThrow();
-        hardware.edit(titles("Оборудование"), null);
+        hardware.edit(titles("Оборудование"), null, NOW);
         repository.save(hardware);
 
         assertThat(reload(NEW).getTitles()).isEqualTo(titles("Оборудование"));
@@ -98,7 +100,7 @@ class JpaCategoryRepositoryIT {
 
     @Test
     void deletesTheTitlesWithTheCategory() {
-        repository.save(Category.create(NEW, titles("Железо", "Hardware"), null));
+        repository.save(Category.create(NEW, titles("Железо", "Hardware"), null, NOW));
 
         repository.delete(repository.findById(NEW).orElseThrow());
 
@@ -108,7 +110,7 @@ class JpaCategoryRepositoryIT {
 
     @Test
     void storesANewCategoryLastAtTheTop() {
-        repository.save(Category.create(NEW, titles("Hardware"), null));
+        repository.save(Category.create(NEW, titles("Hardware"), null, NOW));
 
         assertThat(reload(NEW).getParent()).isNull();
         assertThat(position(NEW.value())).isEqualTo(9);
@@ -119,7 +121,7 @@ class JpaCategoryRepositoryIT {
         CategoryId id = new CategoryId(INTRO_4K);
         Category intro = repository.findById(id).orElseThrow();
 
-        intro.edit(titles("4K intros"), intro.getParent());
+        intro.edit(titles("4K intros"), intro.getParent(), NOW);
         repository.save(intro);
 
         assertThat(reload(id).getTitles()).isEqualTo(titles("4K intros"));
@@ -132,7 +134,7 @@ class JpaCategoryRepositoryIT {
         int last = count("SELECT count(*) FROM category WHERE parent_id = ?", DEMOSCENE);
         Category intro = repository.findById(id).orElseThrow();
 
-        intro.edit(intro.getTitles(), CategoryParent.restore(id, new CategoryId(DEMOSCENE)));
+        intro.edit(intro.getTitles(), CategoryParent.restore(id, new CategoryId(DEMOSCENE)), NOW);
         repository.save(intro);
 
         assertThat(reload(id).getParent()).isEqualTo(CategoryParent.restore(id, new CategoryId(DEMOSCENE)));

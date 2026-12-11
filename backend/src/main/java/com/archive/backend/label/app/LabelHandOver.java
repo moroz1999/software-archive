@@ -13,6 +13,7 @@ import com.archive.backend.label.domain.LabelOwnedException;
 import com.archive.backend.label.domain.LabelOwnerUnknownException;
 import com.archive.backend.label.domain.LabelRepository;
 import com.archive.backend.user.domain.Actor;
+import java.time.Instant;
 import org.springframework.context.ApplicationEventPublisher;
 
 /**
@@ -33,9 +34,10 @@ final class LabelHandOver {
             AuthorRepository authors,
             GroupRepository groups,
             LabelRepository labels,
-            ApplicationEventPublisher events) {
+            ApplicationEventPublisher events,
+            Instant now) {
         labels.lock(id).orElseThrow(LabelNotFoundException::new).requireChangeableBy(actor);
-        release(id, actor, authors, groups, events);
+        release(id, actor, authors, groups, events, now);
         return labels.lockOfNobody(id).orElseThrow(LabelOwnedException::new);
     }
 
@@ -76,23 +78,34 @@ final class LabelHandOver {
             Actor actor,
             AuthorRepository authors,
             GroupRepository groups,
-            ApplicationEventPublisher events) {
-        authors.findByLabel(id).ifPresent(author -> release(author, id, actor, authors, events));
-        groups.findByLabel(id).ifPresent(group -> release(group, id, actor, groups, events));
+            ApplicationEventPublisher events,
+            Instant now) {
+        authors.findByLabel(id).ifPresent(author -> release(author, id, actor, authors, events, now));
+        groups.findByLabel(id).ifPresent(group -> release(group, id, actor, groups, events, now));
     }
 
     private static void release(
-            Author author, LabelId id, Actor actor, AuthorRepository authors, ApplicationEventPublisher events) {
+            Author author,
+            LabelId id,
+            Actor actor,
+            AuthorRepository authors,
+            ApplicationEventPublisher events,
+            Instant now) {
         author.requireChangeableBy(actor);
-        author.release(id);
+        author.release(id, now);
         authors.save(author);
         author.pullEvents().forEach(events::publishEvent);
     }
 
     private static void release(
-            Group group, LabelId id, Actor actor, GroupRepository groups, ApplicationEventPublisher events) {
+            Group group,
+            LabelId id,
+            Actor actor,
+            GroupRepository groups,
+            ApplicationEventPublisher events,
+            Instant now) {
         group.requireChangeableBy(actor);
-        group.release(id);
+        group.release(id, now);
         groups.save(group);
         group.pullEvents().forEach(events::publishEvent);
     }

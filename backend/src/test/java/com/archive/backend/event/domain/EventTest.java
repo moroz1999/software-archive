@@ -1,5 +1,6 @@
 package com.archive.backend.event.domain;
 
+import static com.archive.backend.journal.JournalTesting.NOW;
 import static com.archive.backend.user.TestActors.ADMIN;
 import static com.archive.backend.user.TestActors.MEMBER;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -27,7 +28,7 @@ class EventTest {
 
     private static Event event(EventFormat format, Locations locations) {
         return new Event(
-                ID, new EventTitle("CC"), EventKind.DEMOPARTY, format, EventDates.UNKNOWN, null, null, locations);
+                ID, new EventTitle("CC"), EventKind.DEMOPARTY, format, EventDates.UNKNOWN, null, null, locations, NOW);
     }
 
     private static String codeOf(Throwable error) {
@@ -47,7 +48,8 @@ class EventTest {
                         EventDates.UNKNOWN,
                         null,
                         null,
-                        IN_FINLAND))
+                        IN_FINLAND,
+                        NOW))
                 .satisfies(e -> assertThat(codeOf(e)).isEqualTo("event.online-has-locations"));
         assertThat(physical.getLocations()).isEqualTo(IN_FINLAND);
     }
@@ -63,7 +65,8 @@ class EventTest {
                                 EventDates.UNKNOWN,
                                 null,
                                 null,
-                                IN_FINLAND)
+                                IN_FINLAND,
+                                NOW)
                         .getLocations())
                 .isEqualTo(IN_FINLAND);
     }

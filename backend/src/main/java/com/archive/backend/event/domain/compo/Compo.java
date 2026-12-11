@@ -67,12 +67,18 @@ public final class Compo {
         return entry;
     }
 
-    public void correct(CompoEntryId id, @Nullable Placement place, @Nullable EntryNotes notes) {
-        entry(id).correct(place, notes);
+    /** Corrects the place and the notes of an entry; hands the entry back. */
+    public CompoEntry correct(CompoEntryId id, @Nullable Placement place, @Nullable EntryNotes notes) {
+        CompoEntry entry = entry(id);
+        entry.correct(place, notes);
+        return entry;
     }
 
-    public void remove(CompoEntryId id) {
-        entries.remove(entry(id));
+    /** Takes an entry out; hands it back. */
+    public CompoEntry remove(CompoEntryId id) {
+        CompoEntry entry = entry(id);
+        entries.remove(entry);
+        return entry;
     }
 
     /** Only a compo without entries goes. */

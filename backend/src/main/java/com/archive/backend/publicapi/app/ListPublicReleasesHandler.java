@@ -22,6 +22,7 @@ public class ListPublicReleasesHandler {
         return reads.findReleases(
                 software == null ? null : software.value(),
                 platform == null ? null : platform.code(),
+                q.modifiedSince(),
                 q.page().number(),
                 q.page().size());
     }

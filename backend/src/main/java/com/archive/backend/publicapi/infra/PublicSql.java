@@ -8,6 +8,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import java.sql.Array;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.Arrays;
 import java.util.List;
@@ -53,6 +54,18 @@ final class PublicSql {
         } catch (JsonProcessingException e) {
             throw new SQLException("Names are no JSON object: " + json, e);
         }
+    }
+
+    /**
+     * The rows of {@code from} changed at {@code since} or later, by its column {@code column}: a WHERE clause, its
+     * parameter put to {@code params}; nothing without a moment.
+     */
+    static String changedSince(String from, String column, @Nullable Instant since, Map<String, Object> params) {
+        if (since == null) {
+            return from;
+        }
+        params.put("since", Timestamp.from(since));
+        return from + " WHERE " + column + " >= :since";
     }
 
     static Instant instant(ResultSet rs, String column) throws SQLException {

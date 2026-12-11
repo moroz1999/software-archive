@@ -11,10 +11,11 @@ The archive gives everything it keeps to outside readers — other archives, onl
 
 ## What it never gives
 
-Users and everything about them: who added an entry, accounts, votes and ratings, comments. When an entry was added is given; by whom is not.
+Users and everything about them: who added or changed an entry, accounts, votes and ratings, comments. When an entry was added and when it was last changed are given; by whom is not.
 
 ## Rules
 
 - A list is read page by page in a fixed order, so a reader walking all pages meets every entry once; a page holds at most 100 entries, so that no reader asks the whole archive at once.
 - The contract is versioned: a reader's client keeps working while the site changes. Its description is published for anybody to download and build a client from.
-- Not yet: reading only what changed since a moment, and learning what was deleted.
+- A list of software, releases, people, groups, labels or events can be asked for only the entries changed since a moment, the moment itself included, so that a mirror takes only what is new ([journal.md](journal.md#when-an-entry-was-last-changed)).
+- Not yet: learning what was deleted.

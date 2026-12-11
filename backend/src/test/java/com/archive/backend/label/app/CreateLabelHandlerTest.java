@@ -1,5 +1,7 @@
 package com.archive.backend.label.app;
 
+import static com.archive.backend.journal.JournalTesting.CLOCK;
+import static com.archive.backend.journal.JournalTesting.NO_JOURNAL;
 import static com.archive.backend.user.TestActors.MEMBER;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -27,7 +29,8 @@ class CreateLabelHandlerTest {
 
     private final InMemoryLabelRepository repository = new InMemoryLabelRepository();
     private final List<Object> events = new ArrayList<>();
-    private final CreateLabelHandler handler = new CreateLabelHandler(repository, places(), events::add);
+    private final CreateLabelHandler handler =
+            new CreateLabelHandler(repository, places(), events::add, NO_JOURNAL, CLOCK);
 
     @Test
     void locatesTheLabel() {

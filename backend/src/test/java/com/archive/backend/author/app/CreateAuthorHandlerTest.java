@@ -4,6 +4,8 @@ import static com.archive.backend.author.app.AuthorFixtures.FINLAND;
 import static com.archive.backend.author.app.AuthorFixtures.HELSINKI;
 import static com.archive.backend.author.app.AuthorFixtures.NORWAY;
 import static com.archive.backend.author.app.AuthorFixtures.places;
+import static com.archive.backend.journal.JournalTesting.CLOCK;
+import static com.archive.backend.journal.JournalTesting.NO_JOURNAL;
 import static com.archive.backend.user.TestActors.ADMIN;
 import static com.archive.backend.user.TestActors.MEMBER;
 import static com.archive.backend.user.TestActors.MEMBER_ID;
@@ -29,7 +31,8 @@ import org.junit.jupiter.api.Test;
 class CreateAuthorHandlerTest {
 
     private final InMemoryAuthorRepository repository = new InMemoryAuthorRepository();
-    private final CreateAuthorHandler handler = new CreateAuthorHandler(repository, places(), event -> {});
+    private final CreateAuthorHandler handler =
+            new CreateAuthorHandler(repository, places(), event -> {}, NO_JOURNAL, CLOCK);
 
     @Test
     void storesANewAuthorUnderANewId() {

@@ -1,5 +1,6 @@
 package com.archive.backend.group.domain;
 
+import static com.archive.backend.journal.JournalTesting.NOW;
 import static com.archive.backend.user.TestActors.BY_OTHER;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -36,10 +37,11 @@ class GroupTest {
                 new GroupName("Crew Ltd"),
                 null,
                 DEMOGROUP,
-                UnmarkedLabels.restore(List.of(new OwnLabel(CRW, new LabelName("CRW"), BY_OTHER))),
+                UnmarkedLabels.restore(List.of(new OwnLabel(CRW, new LabelName("CRW"), BY_OTHER, NOW))),
                 NOWHERE,
                 GroupMembers.EMPTY,
-                BY_OTHER);
+                BY_OTHER,
+                NOW);
     }
 
     @Test
@@ -52,7 +54,8 @@ class GroupTest {
                 List.of(new UnmarkedLabelDraft(null, new LabelName("CRW"))),
                 NORWAY,
                 GroupMembers.EMPTY,
-                BY_OTHER);
+                BY_OTHER,
+                NOW);
 
         assertThat(group.getId()).isEqualTo(ID);
         assertThat(group.getName()).isEqualTo(new GroupName("Crew Ltd"));
@@ -72,7 +75,8 @@ class GroupTest {
                                 List.of(),
                                 NOWHERE,
                                 GroupMembers.EMPTY,
-                                BY_OTHER)
+                                BY_OTHER,
+                                NOW)
                         .getLabels()
                         .isEmpty())
                 .isTrue();
@@ -88,12 +92,13 @@ class GroupTest {
                 LABEL,
                 List.of(new UnmarkedLabelDraft(CRW, new LabelName("CRW!"))),
                 NORWAY,
-                BY_OTHER);
+                BY_OTHER,
+                NOW);
 
         assertThat(group.getName()).isEqualTo(new GroupName("Crew"));
         assertThat(group.getNotes()).isEqualTo(new GroupNotes("Disbanded"));
         assertThat(group.getTypes()).isEqualTo(LABEL);
-        assertThat(group.getLabels().all()).containsExactly(new OwnLabel(CRW, new LabelName("CRW!"), BY_OTHER));
+        assertThat(group.getLabels().all()).containsExactly(new OwnLabel(CRW, new LabelName("CRW!"), BY_OTHER, NOW));
         assertThat(group.getLocations()).isEqualTo(NORWAY);
     }
 
@@ -107,7 +112,8 @@ class GroupTest {
                         LABEL,
                         List.of(new UnmarkedLabelDraft(new LabelId(UUID.randomUUID()), new LabelName("Bob"))),
                         NORWAY,
-                        BY_OTHER))
+                        BY_OTHER,
+                        NOW))
                 .isInstanceOfSatisfying(
                         RuleViolationException.class, e -> assertThat(e.code()).isEqualTo("label.not-own"));
         assertThat(group.getName()).isEqualTo(new GroupName("Crew Ltd"));
@@ -125,7 +131,8 @@ class GroupTest {
                                 List.of(),
                                 NOWHERE,
                                 GroupMembers.EMPTY,
-                                BY_OTHER)
+                                BY_OTHER,
+                                NOW)
                         .pullEvents())
                 .contains(new GroupChanged(ID));
     }
@@ -134,7 +141,7 @@ class GroupTest {
     void tellsItWasEdited() {
         Group group = crew();
 
-        group.edit(new GroupName("Crew Two"), null, DEMOGROUP, List.of(), NOWHERE, BY_OTHER);
+        group.edit(new GroupName("Crew Two"), null, DEMOGROUP, List.of(), NOWHERE, BY_OTHER, NOW);
 
         assertThat(group.pullEvents()).contains(new GroupChanged(ID));
     }
@@ -152,7 +159,7 @@ class GroupTest {
     void releasesALabelAndTellsItsWorksChanged() {
         Group group = crew();
 
-        group.release(CRW);
+        group.release(CRW, NOW);
 
         assertThat(group.getLabels().isEmpty()).isTrue();
         assertThat(group.pullEvents()).contains(new OwnerOfLabelsChanged(Set.of(CRW)), new GroupChanged(ID));

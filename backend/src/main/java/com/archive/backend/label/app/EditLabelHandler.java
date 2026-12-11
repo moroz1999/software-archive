@@ -7,6 +7,10 @@ import com.archive.backend.geo.domain.Places;
 import com.archive.backend.group.domain.Group;
 import com.archive.backend.group.domain.GroupId;
 import com.archive.backend.group.domain.GroupRepository;
+import com.archive.backend.journal.domain.EntryRef;
+import com.archive.backend.journal.domain.JournalAction;
+import com.archive.backend.journal.domain.JournalEntry;
+import com.archive.backend.journal.domain.JournalRepository;
 import com.archive.backend.label.domain.Label;
 import com.archive.backend.label.domain.LabelId;
 import com.archive.backend.label.domain.LabelNotFoundException;
@@ -15,6 +19,8 @@ import com.archive.backend.label.domain.LabelOwnerUnknownException;
 import com.archive.backend.label.domain.LabelRepository;
 import com.archive.backend.shared.domain.error.RuleViolationException;
 import com.archive.backend.user.domain.Actor;
+import java.time.Clock;
+import java.time.Instant;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import org.jspecify.annotations.Nullable;
@@ -39,19 +45,22 @@ public class EditLabelHandler {
     private final GroupRepository groups;
     private final Places places;
     private final ApplicationEventPublisher events;
+    private final JournalRepository journal;
+    private final Clock clock;
 
     @Transactional
     public void handle(EditLabelCommand c) {
         Label label = labels.lock(c.id()).orElseThrow(LabelNotFoundException::new);
         label.requireChangeableBy(c.actor());
-        label.edit(c.name(), places.locations(c.locations()), c.actor());
+        Instant now = clock.instant();
+        label.edit(c.name(), places.locations(c.locations()), c.actor(), now);
         if (!isOwner(c.owner(), c.id())) {
             label.requireOwnerChangeableBy(c.actor());
             try {
-                LabelHandOver.release(c.id(), c.actor(), authors, groups, events);
+                LabelHandOver.release(c.id(), c.actor(), authors, groups, events, now);
                 LabelOwnerChoice owner = c.owner();
                 if (owner != null) {
-                    attach(label, owner, c.actor());
+                    attach(label, owner, c.actor(), now);
                 }
             } catch (RuleViolationException refusal) {
                 throw refusal.onField(OWNER);
@@ -59,6 +68,7 @@ public class EditLabelHandler {
         }
         labels.save(label);
         label.pullEvents().forEach(events::publishEvent);
+        journal.save(JournalEntry.of(c.actor(), now, JournalAction.LABEL_UPDATE, EntryRef.of(label.getId()), c));
     }
 
     /** Whether the label is the owner's already: then the form changes nothing of whose it is. */
@@ -74,19 +84,19 @@ public class EditLabelHandler {
         };
     }
 
-    private void attach(Label label, LabelOwnerChoice owner, Actor actor) {
+    private void attach(Label label, LabelOwnerChoice owner, Actor actor, Instant now) {
         switch (owner.kind()) {
             case AUTHOR -> {
                 Author author = authors.findById(new AuthorId(owner.id())).orElseThrow(LabelOwnerUnknownException::new);
                 author.requireChangeableBy(actor);
-                author.adopt(label, owner.display());
+                author.adopt(label, owner.display(), now);
                 authors.save(author);
                 author.pullEvents().forEach(events::publishEvent);
             }
             case GROUP -> {
                 Group group = groups.findById(new GroupId(owner.id())).orElseThrow(LabelOwnerUnknownException::new);
                 group.requireChangeableBy(actor);
-                group.adopt(label);
+                group.adopt(label, now);
                 groups.save(group);
                 group.pullEvents().forEach(events::publishEvent);
             }

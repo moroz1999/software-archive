@@ -24,7 +24,8 @@ public interface AuthorMapper {
                 notes == null ? null : new AuthorNotes(notes),
                 LabelRows.toLabels(entity.getLabels()),
                 LocationRows.toLocations(entity.getLocations()),
-                AddedByRows.toAddedBy(entity.getAddedBy()));
+                AddedByRows.toAddedBy(entity.getAddedBy()),
+                entity.getModifiedAt());
     }
 
     default AuthorEntity toEntity(Author author) {
@@ -35,6 +36,7 @@ public interface AuthorMapper {
         entity.setRealName(realName == null ? null : realName.value());
         entity.setNotes(notes == null ? null : notes.value());
         entity.setAddedBy(AddedByRows.fromAddedBy(author.getAddedBy()));
+        entity.setModifiedAt(author.getModifiedAt());
         entity.setLabels(LabelRows.fromLabels(author.getLabels()));
         entity.setLocations(LocationRows.fromLocations(author.getLocations(), AuthorLocationEntity::new));
         return entity;

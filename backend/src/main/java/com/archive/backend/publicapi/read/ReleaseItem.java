@@ -12,4 +12,5 @@ public record ReleaseItem(
         @Nullable String version,
         String type,
         @Nullable String releaseDate,
-        Instant addedAt) {}
+        Instant addedAt,
+        Instant modifiedAt) {}

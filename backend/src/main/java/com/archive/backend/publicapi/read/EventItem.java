@@ -1,5 +1,6 @@
 package com.archive.backend.publicapi.read;
 
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.UUID;
 import org.jspecify.annotations.Nullable;
@@ -11,4 +12,5 @@ public record EventItem(
         String kind,
         @Nullable LocalDate startDate,
         @Nullable LocalDate endDate,
-        @Nullable Integer year) {}
+        @Nullable Integer year,
+        Instant modifiedAt) {}

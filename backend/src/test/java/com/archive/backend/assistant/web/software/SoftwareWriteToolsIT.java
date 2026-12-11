@@ -4,6 +4,7 @@ import static com.archive.backend.assistant.web.tool.WriteToolsTestData.CREW;
 import static com.archive.backend.assistant.web.tool.WriteToolsTestData.GAMES;
 import static com.archive.backend.assistant.web.tool.WriteToolsTestData.JANE;
 import static com.archive.backend.assistant.web.tool.WriteToolsTestData.JD;
+import static com.archive.backend.journal.JournalTesting.NOW;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -125,7 +126,7 @@ class SoftwareWriteToolsIT {
         SoftwareLineage port = new SoftwareLineage(
                 LineageKind.PORT, LineageReliability.RELIABLE, Set.of(LineageRework.NO_SUBSTANTIAL_CHANGES), null);
         Software software = softwareRepository.findById(new SoftwareId(id)).orElseThrow();
-        software.changeLineage(port);
+        software.changeLineage(port, NOW);
         softwareRepository.save(software);
 
         calls.write("update_software", "{\"id\": \"%s\", \"title\": \"Elite Plus\"}".formatted(id), MEMBER);

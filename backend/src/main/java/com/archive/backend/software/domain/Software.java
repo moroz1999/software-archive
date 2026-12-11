@@ -8,6 +8,7 @@ import com.archive.backend.shared.domain.ddd.AggregateRoot;
 import com.archive.backend.shared.domain.ddd.DomainEvent;
 import com.archive.backend.user.domain.Actor;
 import com.archive.backend.user.domain.AddedBy;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.EnumSet;
@@ -76,6 +77,9 @@ public final class Software {
     @Getter(lombok.AccessLevel.NONE)
     private final Set<SoftwareLink> linksToAdd = new HashSet<>();
 
+    /** When the software or one of its releases was last changed (docs/domain/journal.md). */
+    private Instant modifiedAt;
+
     public Software(
             SoftwareId id,
             SoftwareTitle title,
@@ -90,8 +94,10 @@ public final class Software {
             PreservationStatus preservation,
             @Nullable SoftwareInstructions instructions,
             SoftwareCompilationItems compilationItems,
-            SoftwareLineage lineage) {
+            SoftwareLineage lineage,
+            Instant modifiedAt) {
         this.id = Objects.requireNonNull(id, "id");
+        this.modifiedAt = Objects.requireNonNull(modifiedAt, "modifiedAt");
         this.title = Objects.requireNonNull(title, "title");
         this.description = description;
         this.releaseDate = releaseDate;
@@ -124,7 +130,8 @@ public final class Software {
             Map<Gallery, Screenshots> galleries,
             PreservationStatus preservation,
             @Nullable SoftwareInstructions instructions,
-            SoftwareCompilationItems compilationItems) {
+            SoftwareCompilationItems compilationItems,
+            Instant modifiedAt) {
         this(
                 id,
                 title,
@@ -139,7 +146,8 @@ public final class Software {
                 preservation,
                 instructions,
                 compilationItems,
-                SoftwareLineage.UNKNOWN);
+                SoftwareLineage.UNKNOWN,
+                modifiedAt);
     }
 
     public Software(
@@ -154,7 +162,8 @@ public final class Software {
             AddedBy addedBy,
             Map<Gallery, Screenshots> galleries,
             PreservationStatus preservation,
-            @Nullable SoftwareInstructions instructions) {
+            @Nullable SoftwareInstructions instructions,
+            Instant modifiedAt) {
         this(
                 id,
                 title,
@@ -168,7 +177,8 @@ public final class Software {
                 galleries,
                 preservation,
                 instructions,
-                new SoftwareCompilationItems(id, Set.of()));
+                new SoftwareCompilationItems(id, Set.of()),
+                modifiedAt);
     }
 
     public Software(
@@ -180,7 +190,8 @@ public final class Software {
             CategorySet categories,
             SoftwareCredits credits,
             List<Release> releases,
-            AddedBy addedBy) {
+            AddedBy addedBy,
+            Instant modifiedAt) {
         this(
                 id,
                 title,
@@ -193,7 +204,8 @@ public final class Software {
                 addedBy,
                 Map.of(),
                 PreservationStatus.UNKNOWN,
-                null);
+                null,
+                modifiedAt);
     }
 
     public static Software create(
@@ -204,9 +216,10 @@ public final class Software {
             HardwareSet hardware,
             CategorySet categories,
             SoftwareCredits credits,
-            AddedBy addedBy) {
-        Software software =
-                new Software(id, title, description, releaseDate, hardware, categories, credits, List.of(), addedBy);
+            AddedBy addedBy,
+            Instant now) {
+        Software software = new Software(
+                id, title, description, releaseDate, hardware, categories, credits, List.of(), addedBy, now);
         software.markChanged();
         return software;
     }
@@ -215,9 +228,10 @@ public final class Software {
         return hardware.platform();
     }
 
-    public void changeCompilationItems(SoftwareCompilationItems items) {
+    public void changeCompilationItems(SoftwareCompilationItems items, Instant now) {
         items.requireOwner(id);
         compilationItems = items;
+        touch(now);
     }
 
     /**
@@ -228,7 +242,8 @@ public final class Software {
             @Nullable SoftwareDescription description,
             @Nullable ReleaseDate releaseDate,
             HardwareSet hardware,
-            CategorySet categories) {
+            CategorySet categories,
+            Instant now) {
         boolean platformChanged = !hardware.platform().equals(getPlatform());
         if (platformChanged && releasesHaveHardware()) {
             throw new SoftwarePlatformLockedException();
@@ -244,6 +259,7 @@ public final class Software {
         this.releaseDate = releaseDate;
         this.hardware = hardware;
         this.categories = categories;
+        touch(now);
         markChanged();
     }
 
@@ -256,7 +272,8 @@ public final class Software {
             @Nullable ReleaseDate releaseDate,
             PreservationStatus preservation,
             CategorySet categories,
-            SoftwareCredits credits) {
+            SoftwareCredits credits,
+            Instant now) {
         Objects.requireNonNull(preservation, "preservation");
         Objects.requireNonNull(categories, "categories");
         Set<SoftwareSupplement> added = EnumSet.noneOf(SoftwareSupplement.class);
@@ -287,6 +304,7 @@ public final class Software {
         }
         this.credits = SoftwareCredits.of(
                 Stream.concat(this.credits.all().stream(), fresh.stream()).toList());
+        touch(now);
         markChanged();
         return added;
     }
@@ -295,12 +313,13 @@ public final class Software {
      * Takes the lineage an import found while the software's is unknown, never rewriting one it has
      * (docs/domain/imports.md); tells whether it took it.
      */
-    public boolean supplementLineage(SoftwareLineage found) {
+    public boolean supplementLineage(SoftwareLineage found, Instant now) {
         Objects.requireNonNull(found, "found");
         if (!lineage.equals(SoftwareLineage.UNKNOWN) || found.equals(SoftwareLineage.UNKNOWN)) {
             return false;
         }
         lineage = found;
+        touch(now);
         markChanged();
         return true;
     }
@@ -317,19 +336,22 @@ public final class Software {
         return images.stream().filter(image -> sizes.add(image.size())).toList();
     }
 
-    public void changeLineage(SoftwareLineage lineage) {
+    public void changeLineage(SoftwareLineage lineage, Instant now) {
         this.lineage = Objects.requireNonNull(lineage, "lineage");
+        touch(now);
         markChanged();
     }
 
-    public void changePreservation(PreservationStatus preservation) {
+    public void changePreservation(PreservationStatus preservation, Instant now) {
         this.preservation = Objects.requireNonNull(preservation, "preservation");
+        touch(now);
         markChanged();
     }
 
     /** Replaces everyone credited on the software. */
-    public void changeCredits(SoftwareCredits credits) {
+    public void changeCredits(SoftwareCredits credits, Instant now) {
         this.credits = Objects.requireNonNull(credits, "credits");
+        touch(now);
         markChanged();
     }
 
@@ -379,8 +401,9 @@ public final class Software {
     }
 
     /** Anyone signed in adds releases to any software (docs/domain/users.md). Returns the release added. */
-    public Release addRelease(ReleaseId releaseId, ReleaseContent content, HardwareSet hardware, AddedBy addedBy) {
-        return addRelease(releaseId, content, hardware, addedBy, null);
+    public Release addRelease(
+            ReleaseId releaseId, ReleaseContent content, HardwareSet hardware, AddedBy addedBy, Instant now) {
+        return addRelease(releaseId, content, hardware, addedBy, null, now);
     }
 
     /** Anyone signed in adds releases, optionally with their one downloadable archive. Returns the release added. */
@@ -389,8 +412,9 @@ public final class Software {
             ReleaseContent content,
             HardwareSet hardware,
             AddedBy addedBy,
-            @Nullable ReleaseArchive archive) {
-        return addRelease(releaseId, content, hardware, addedBy, archive, SoftwareCredits.EMPTY);
+            @Nullable ReleaseArchive archive,
+            Instant now) {
+        return addRelease(releaseId, content, hardware, addedBy, archive, SoftwareCredits.EMPTY, now);
     }
 
     /** Anyone signed in adds releases with their credits and their archive, if any. Returns the release added. */
@@ -400,10 +424,12 @@ public final class Software {
             HardwareSet hardware,
             AddedBy addedBy,
             @Nullable ReleaseArchive archive,
-            SoftwareCredits credits) {
-        Release release =
-                new Release(releaseId, content, requireOwn(hardware), addedBy, Screenshots.EMPTY, archive, credits);
+            SoftwareCredits credits,
+            Instant now) {
+        Release release = new Release(
+                releaseId, content, requireOwn(hardware), addedBy, Screenshots.EMPTY, archive, credits, now);
         releases.add(release);
+        touch(now);
         // The search finds software by the hardware of its releases too.
         if (!hardware.isEmpty()) {
             markChanged();
@@ -414,8 +440,9 @@ public final class Software {
         return release;
     }
 
-    public void editRelease(ReleaseId releaseId, ReleaseContent content, HardwareSet hardware, Actor actor) {
-        editRelease(releaseId, content, hardware, actor, null, false);
+    public void editRelease(
+            ReleaseId releaseId, ReleaseContent content, HardwareSet hardware, Actor actor, Instant now) {
+        editRelease(releaseId, content, hardware, actor, null, false, now);
     }
 
     /** Edits a release keeping its credits. */
@@ -425,9 +452,17 @@ public final class Software {
             HardwareSet hardware,
             Actor actor,
             @Nullable ReleaseArchive replacement,
-            boolean removeArchive) {
+            boolean removeArchive,
+            Instant now) {
         editRelease(
-                releaseId, content, hardware, existingRelease(releaseId).credits(), actor, replacement, removeArchive);
+                releaseId,
+                content,
+                hardware,
+                existingRelease(releaseId).credits(),
+                actor,
+                replacement,
+                removeArchive,
+                now);
     }
 
     /** Edits a release with its credits, replacing or removing its archive when asked. */
@@ -438,14 +473,16 @@ public final class Software {
             SoftwareCredits credits,
             Actor actor,
             @Nullable ReleaseArchive replacement,
-            boolean removeArchive) {
+            boolean removeArchive,
+            Instant now) {
         if (replacement != null && removeArchive) {
             throw new ReleaseArchiveChangeInvalidException();
         }
         Release release = release(releaseId).orElseThrow(ReleaseNotFoundException::new);
         requireReleaseChangeableBy(release, actor);
         boolean hardwareChanged = !release.hardware().equals(hardware);
-        release.edit(content, requireOwn(hardware), credits);
+        release.edit(content, requireOwn(hardware), credits, now);
+        touch(now);
         // The search finds software by the hardware of its releases too.
         if (hardwareChanged) {
             markChanged();
@@ -473,10 +510,11 @@ public final class Software {
         }
     }
 
-    public void removeRelease(ReleaseId releaseId, Actor actor) {
+    public void removeRelease(ReleaseId releaseId, Actor actor, Instant now) {
         Release release = release(releaseId).orElseThrow(ReleaseNotFoundException::new);
         requireReleaseChangeableBy(release, actor);
         releases.remove(release);
+        touch(now);
         markChanged();
         discard(release.screenshots().ids());
         ReleaseArchive archive = release.archive();
@@ -496,32 +534,34 @@ public final class Software {
     }
 
     /** Adds pictures to a gallery of the software, after those there are, by whoever may change it. */
-    public List<Screenshot> addPictures(Gallery gallery, List<Screenshot> added, Actor actor) {
-        changePictures(gallery, actor, current -> current.plus(added));
+    public List<Screenshot> addPictures(Gallery gallery, List<Screenshot> added, Actor actor, Instant now) {
+        changePictures(gallery, actor, now, current -> current.plus(added));
         return List.copyOf(added);
     }
 
-    public void removePicture(Gallery gallery, ScreenshotId id, Actor actor) {
-        changePictures(gallery, actor, current -> current.without(id));
+    public void removePicture(Gallery gallery, ScreenshotId id, Actor actor, Instant now) {
+        changePictures(gallery, actor, now, current -> current.without(id));
         discard(List.of(id));
     }
 
     /** Puts the pictures of a gallery in the order given, which names every one of them. */
-    public void reorderPictures(Gallery gallery, List<ScreenshotId> order, Actor actor) {
-        changePictures(gallery, actor, current -> current.reordered(order));
+    public void reorderPictures(Gallery gallery, List<ScreenshotId> order, Actor actor, Instant now) {
+        changePictures(gallery, actor, now, current -> current.reordered(order));
     }
 
-    public void changeInstructions(@Nullable SoftwareInstructions instructions) {
+    public void changeInstructions(@Nullable SoftwareInstructions instructions, Instant now) {
         this.instructions = instructions;
+        touch(now);
     }
 
-    public void addHomepage(SoftwareUrl url) {
-        addLink(new SoftwareLink(SoftwareLinkType.HOMEPAGE, url));
+    public void addHomepage(SoftwareUrl url, Instant now) {
+        addLink(new SoftwareLink(SoftwareLinkType.HOMEPAGE, url), now);
     }
 
     /** Adds a link the software does not have yet, of its type and address; one it has stays as it is. */
-    public void addLink(SoftwareLink link) {
+    public void addLink(SoftwareLink link, Instant now) {
         linksToAdd.add(Objects.requireNonNull(link, "link"));
+        touch(now);
     }
 
     /** The links added since the software was read, for its repository to write beside those it has. */
@@ -538,40 +578,44 @@ public final class Software {
      * Adds screenshots after those there are: to the software by whoever may change it, to a release by whoever may
      * change the release (docs/domain/users.md). Returns the screenshots added.
      */
-    public List<Screenshot> addScreenshots(@Nullable ReleaseId releaseId, List<Screenshot> added, Actor actor) {
-        changeScreenshots(releaseId, actor, current -> current.plus(added));
+    public List<Screenshot> addScreenshots(
+            @Nullable ReleaseId releaseId, List<Screenshot> added, Actor actor, Instant now) {
+        changeScreenshots(releaseId, actor, now, current -> current.plus(added));
         return List.copyOf(added);
     }
 
-    public void removeScreenshot(@Nullable ReleaseId releaseId, ScreenshotId screenshotId, Actor actor) {
-        changeScreenshots(releaseId, actor, current -> current.without(screenshotId));
+    public void removeScreenshot(@Nullable ReleaseId releaseId, ScreenshotId screenshotId, Actor actor, Instant now) {
+        changeScreenshots(releaseId, actor, now, current -> current.without(screenshotId));
         discard(List.of(screenshotId));
     }
 
     /** Puts the screenshots in the order given, which names every one of them. */
-    public void reorderScreenshots(@Nullable ReleaseId releaseId, List<ScreenshotId> order, Actor actor) {
-        changeScreenshots(releaseId, actor, current -> current.reordered(order));
+    public void reorderScreenshots(@Nullable ReleaseId releaseId, List<ScreenshotId> order, Actor actor, Instant now) {
+        changeScreenshots(releaseId, actor, now, current -> current.reordered(order));
     }
 
     /**
      * Every change of screenshots changes the card: it shows those of the software, or those of its releases when it
      * has none of its own.
      */
-    private void changeScreenshots(@Nullable ReleaseId releaseId, Actor actor, UnaryOperator<Screenshots> change) {
+    private void changeScreenshots(
+            @Nullable ReleaseId releaseId, Actor actor, Instant now, UnaryOperator<Screenshots> change) {
         if (releaseId == null) {
-            changePictures(Gallery.SCREENSHOTS, actor, change);
+            changePictures(Gallery.SCREENSHOTS, actor, now, change);
             return;
         }
         Release release = existingRelease(releaseId);
         requireReleaseChangeableBy(release, actor);
-        release.changeScreenshots(change.apply(release.screenshots()));
+        release.changeScreenshots(change.apply(release.screenshots()), now);
+        touch(now);
         markChanged();
     }
 
     /** Every change of the pictures of the software may change its card, which shows its screenshots. */
-    private void changePictures(Gallery gallery, Actor actor, UnaryOperator<Screenshots> change) {
+    private void changePictures(Gallery gallery, Actor actor, Instant now, UnaryOperator<Screenshots> change) {
         requireChangeableBy(actor);
         galleries.put(gallery, change.apply(pictures(gallery)));
+        touch(now);
         markChanged();
     }
 
@@ -621,6 +665,11 @@ public final class Software {
 
     private boolean releasesHaveHardware() {
         return releases.stream().anyMatch(release -> !release.hardware().isEmpty());
+    }
+
+    /** The software is changed now, by itself or through one of its releases. */
+    private void touch(Instant now) {
+        this.modifiedAt = Objects.requireNonNull(now, "now");
     }
 
     private void markChanged() {

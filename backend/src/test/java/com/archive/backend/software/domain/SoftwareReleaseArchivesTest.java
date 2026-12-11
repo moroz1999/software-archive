@@ -1,5 +1,6 @@
 package com.archive.backend.software.domain;
 
+import static com.archive.backend.journal.JournalTesting.NOW;
 import static com.archive.backend.user.TestActors.ADMIN;
 import static com.archive.backend.user.TestActors.BY_OTHER;
 import static com.archive.backend.user.TestActors.MEMBER;
@@ -42,8 +43,9 @@ class SoftwareReleaseArchivesTest {
                 NO_HARDWARE,
                 CategorySet.EMPTY,
                 SoftwareCredits.EMPTY,
-                BY_OTHER);
-        software.addRelease(RELEASE, CONTENT, NO_HARDWARE, BY_OTHER, ORIGINAL);
+                BY_OTHER,
+                NOW);
+        software.addRelease(RELEASE, CONTENT, NO_HARDWARE, BY_OTHER, ORIGINAL, NOW);
         software.pullEvents();
         return software;
     }
@@ -52,7 +54,7 @@ class SoftwareReleaseArchivesTest {
     void replacesTheOneArchiveDiscardingTheOldOneAndOutdatingTheFileStructure() {
         Software software = software();
 
-        software.editRelease(RELEASE, CONTENT, NO_HARDWARE, ADMIN, REPLACEMENT, false);
+        software.editRelease(RELEASE, CONTENT, NO_HARDWARE, ADMIN, REPLACEMENT, false, NOW);
 
         assertThat(software.release(RELEASE).orElseThrow().archive()).isEqualTo(REPLACEMENT);
         assertThat(software.pullEvents())
@@ -65,7 +67,7 @@ class SoftwareReleaseArchivesTest {
     void removesTheArchiveWithoutRemovingTheReleaseAndOutdatesTheFileStructure() {
         Software software = software();
 
-        software.editRelease(RELEASE, CONTENT, NO_HARDWARE, ADMIN, null, true);
+        software.editRelease(RELEASE, CONTENT, NO_HARDWARE, ADMIN, null, true, NOW);
 
         assertThat(software.release(RELEASE))
                 .isPresent()
@@ -82,7 +84,7 @@ class SoftwareReleaseArchivesTest {
     void removingAReleaseDiscardsItsArchive() {
         Software software = software();
 
-        software.removeRelease(RELEASE, ADMIN);
+        software.removeRelease(RELEASE, ADMIN, NOW);
 
         assertThat(software.pullEvents())
                 .containsExactlyInAnyOrder(
@@ -119,7 +121,7 @@ class SoftwareReleaseArchivesTest {
     @Test
     void parsesAgainOnlyAReleaseThatHasAFile() {
         Software software = software();
-        software.editRelease(RELEASE, CONTENT, NO_HARDWARE, ADMIN, null, true);
+        software.editRelease(RELEASE, CONTENT, NO_HARDWARE, ADMIN, null, true, NOW);
 
         assertThatThrownBy(() -> software.requireReleaseFileReparsableBy(RELEASE, ADMIN))
                 .isInstanceOf(ReleaseArchiveNotFoundException.class);

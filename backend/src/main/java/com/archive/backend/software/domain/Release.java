@@ -2,6 +2,7 @@ package com.archive.backend.software.domain;
 
 import com.archive.backend.hardware.domain.HardwareSet;
 import com.archive.backend.user.domain.AddedBy;
+import java.time.Instant;
 import java.util.Objects;
 import org.jspecify.annotations.Nullable;
 
@@ -21,6 +22,9 @@ public final class Release {
     /** Who made, cracked, adapted or otherwise worked on this release (docs/domain/software.md#releases). */
     private SoftwareCredits credits;
 
+    /** When the release was last changed (docs/domain/journal.md). */
+    private Instant modifiedAt;
+
     public Release(
             ReleaseId id,
             ReleaseContent content,
@@ -28,33 +32,16 @@ public final class Release {
             AddedBy addedBy,
             Screenshots screenshots,
             @Nullable ReleaseArchive archive,
-            SoftwareCredits credits) {
+            SoftwareCredits credits,
+            Instant modifiedAt) {
         this.id = Objects.requireNonNull(id, "id");
+        this.modifiedAt = Objects.requireNonNull(modifiedAt, "modifiedAt");
         this.content = Objects.requireNonNull(content, "content");
         this.hardware = Objects.requireNonNull(hardware, "hardware");
         this.addedBy = Objects.requireNonNull(addedBy, "addedBy");
         this.screenshots = Objects.requireNonNull(screenshots, "screenshots");
         this.archive = archive;
         this.credits = Objects.requireNonNull(credits, "credits");
-    }
-
-    public Release(
-            ReleaseId id,
-            ReleaseContent content,
-            HardwareSet hardware,
-            AddedBy addedBy,
-            Screenshots screenshots,
-            @Nullable ReleaseArchive archive) {
-        this(id, content, hardware, addedBy, screenshots, archive, SoftwareCredits.EMPTY);
-    }
-
-    public Release(
-            ReleaseId id, ReleaseContent content, HardwareSet hardware, AddedBy addedBy, Screenshots screenshots) {
-        this(id, content, hardware, addedBy, screenshots, null);
-    }
-
-    public Release(ReleaseId id, ReleaseContent content, HardwareSet hardware, AddedBy addedBy) {
-        this(id, content, hardware, addedBy, Screenshots.EMPTY);
     }
 
     public ReleaseId id() {
@@ -85,11 +72,17 @@ public final class Release {
         return credits;
     }
 
-    void changeScreenshots(Screenshots screenshots) {
-        this.screenshots = Objects.requireNonNull(screenshots, "screenshots");
+    public Instant modifiedAt() {
+        return modifiedAt;
     }
 
-    void edit(ReleaseContent content, HardwareSet hardware, SoftwareCredits credits) {
+    void changeScreenshots(Screenshots screenshots, Instant now) {
+        this.screenshots = Objects.requireNonNull(screenshots, "screenshots");
+        this.modifiedAt = Objects.requireNonNull(now, "now");
+    }
+
+    void edit(ReleaseContent content, HardwareSet hardware, SoftwareCredits credits, Instant now) {
+        this.modifiedAt = Objects.requireNonNull(now, "now");
         this.content = Objects.requireNonNull(content, "content");
         this.hardware = Objects.requireNonNull(hardware, "hardware");
         this.credits = Objects.requireNonNull(credits, "credits");

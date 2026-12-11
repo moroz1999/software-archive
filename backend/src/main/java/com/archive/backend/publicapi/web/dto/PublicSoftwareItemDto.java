@@ -15,4 +15,5 @@ public record PublicSoftwareItemDto(
         @Schema(description = "As written: a year (1987) or a day (1987-05-03)") @Nullable
         String releaseDate,
 
-        Instant addedAt) {}
+        Instant addedAt,
+        Instant modifiedAt) {}

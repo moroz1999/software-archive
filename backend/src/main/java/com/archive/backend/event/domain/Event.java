@@ -3,6 +3,7 @@ package com.archive.backend.event.domain;
 import com.archive.backend.geo.domain.Locations;
 import com.archive.backend.shared.domain.ddd.AggregateRoot;
 import com.archive.backend.user.domain.Actor;
+import java.time.Instant;
 import java.util.Objects;
 import lombok.Getter;
 import org.jspecify.annotations.Nullable;
@@ -23,6 +24,8 @@ public final class Event {
     private @Nullable EventDescription description;
     private @Nullable EventWebsite website;
     private Locations locations;
+    /** When the event was last changed (docs/domain/journal.md). */
+    private Instant modifiedAt;
 
     public Event(
             EventId id,
@@ -32,8 +35,10 @@ public final class Event {
             EventDates dates,
             @Nullable EventDescription description,
             @Nullable EventWebsite website,
-            Locations locations) {
+            Locations locations,
+            Instant modifiedAt) {
         this.id = Objects.requireNonNull(id, "id");
+        this.modifiedAt = Objects.requireNonNull(modifiedAt, "modifiedAt");
         this.title = Objects.requireNonNull(title, "title");
         this.kind = Objects.requireNonNull(kind, "kind");
         this.format = format;
@@ -56,8 +61,10 @@ public final class Event {
             EventDates dates,
             @Nullable EventDescription description,
             @Nullable EventWebsite website,
-            Locations locations) {
+            Locations locations,
+            Instant now) {
         this.locations = located(format, locations);
+        this.modifiedAt = Objects.requireNonNull(now, "now");
         this.title = Objects.requireNonNull(title, "title");
         this.kind = Objects.requireNonNull(kind, "kind");
         this.format = format;

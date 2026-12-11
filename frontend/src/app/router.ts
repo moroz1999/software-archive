@@ -22,6 +22,7 @@ import {loadHardwareEditPage, loadHardwareGroupEditPage, preloadHardwareEditPage
 import {loadHardwareGroupNewPage, loadHardwareNewPage, preloadHardwareNewPage} from '@/pages/management/hardware-new';
 import {loadManagementHardwarePage, preloadManagementHardwarePage} from '@/pages/management/hardware';
 import {loadManagementImportsPage, preloadManagementImportsPage} from '@/pages/management/imports';
+import {loadManagementJournalPage, preloadManagementJournalPage, shouldPreloadManagementJournalPage} from '@/pages/management/journal';
 import {loadCityEditPage, loadCountryEditPage, preloadCityEditPage, preloadCountryEditPage} from '@/pages/management/place-edit';
 import {loadCityNewPage, loadCountryNewPage, preloadCityNewPage} from '@/pages/management/place-new';
 import {loadManagementUserEditPage, preloadManagementUserEditPage} from '@/pages/management/user-edit';
@@ -55,7 +56,7 @@ import {loadSoftwareNewPage} from '@/pages/software-new';
 import {loadSoftwareViewPage, preloadSoftwareViewPage} from '@/pages/software-view';
 import {loadVerifyEmailPage} from '@/pages/account/verify-email';
 import {NotFoundError} from '@/shared/api';
-import {HOME_PATH, MANAGEMENT_IMPORTS_PATH} from '@/shared/config';
+import {HOME_PATH, MANAGEMENT_IMPORTS_PATH, MANAGEMENT_JOURNAL_PATH} from '@/shared/config';
 import {RouteErrorBoundary} from '@/widgets/route-error';
 import {AppLayout} from './AppLayout';
 
@@ -160,6 +161,13 @@ const routes = (queryClient: QueryClient): RouteObject[] => [{Component: AppLayo
             {path: HARDWARE_NEW_PATH, loader: preloadHardwareNewPage(queryClient), lazy: {Component: loadHardwareNewPage}, HydrateFallback: nothing},
             {path: HARDWARE_EDIT_ROUTE, loader: preloadHardwareEditPage(queryClient), lazy: {Component: loadHardwareEditPage}, HydrateFallback: nothing},
             {path: MANAGEMENT_IMPORTS_PATH, loader: preloadManagementImportsPage(queryClient), lazy: {Component: loadManagementImportsPage}, HydrateFallback: nothing},
+            {
+                path: MANAGEMENT_JOURNAL_PATH,
+                loader: preloadManagementJournalPage(queryClient),
+                shouldRevalidate: shouldPreloadManagementJournalPage,
+                lazy: {Component: loadManagementJournalPage},
+                HydrateFallback: nothing,
+            },
         ]},
         {
             path: SEARCH_PATH,

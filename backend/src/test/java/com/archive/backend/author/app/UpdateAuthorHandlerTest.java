@@ -5,6 +5,8 @@ import static com.archive.backend.author.app.AuthorFixtures.ZED;
 import static com.archive.backend.author.app.AuthorFixtures.ZED_LABEL;
 import static com.archive.backend.author.app.AuthorFixtures.places;
 import static com.archive.backend.author.app.AuthorFixtures.zed;
+import static com.archive.backend.journal.JournalTesting.CLOCK;
+import static com.archive.backend.journal.JournalTesting.NO_JOURNAL;
 import static com.archive.backend.user.TestActors.ADMIN;
 import static com.archive.backend.user.TestActors.MEMBER;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -30,7 +32,8 @@ import org.junit.jupiter.api.Test;
 class UpdateAuthorHandlerTest {
 
     private final InMemoryAuthorRepository repository = new InMemoryAuthorRepository();
-    private final UpdateAuthorHandler handler = new UpdateAuthorHandler(repository, places(), event -> {});
+    private final UpdateAuthorHandler handler =
+            new UpdateAuthorHandler(repository, places(), event -> {}, NO_JOURNAL, CLOCK);
 
     @Test
     void storesTheEditedAuthor() {

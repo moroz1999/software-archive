@@ -1,5 +1,6 @@
 package com.archive.backend.software.domain;
 
+import static com.archive.backend.journal.JournalTesting.NOW;
 import static com.archive.backend.user.TestActors.ADMIN;
 import static com.archive.backend.user.TestActors.MEMBER;
 import static com.archive.backend.user.TestActors.MEMBER_ID;
@@ -37,13 +38,14 @@ class SoftwarePermissionsTest {
                 NO_HARDWARE,
                 CategorySet.EMPTY,
                 SoftwareCredits.EMPTY,
-                addedBy);
+                addedBy,
+                NOW);
     }
 
     /** Software of the member with a release another member added. */
     private static Software withReleaseOfOther() {
         Software software = addedBy(new AddedBy(MEMBER_ID));
-        software.addRelease(RELEASE, CONTENT, NO_HARDWARE, new AddedBy(OTHER_ID));
+        software.addRelease(RELEASE, CONTENT, NO_HARDWARE, new AddedBy(OTHER_ID), NOW);
         return software;
     }
 
@@ -81,8 +83,8 @@ class SoftwarePermissionsTest {
     void aReleaseIsChangedByWhoeverAddedIt() {
         Software software = withReleaseOfOther();
 
-        software.editRelease(RELEASE, CONTENT, NO_HARDWARE, OTHER);
-        software.removeRelease(RELEASE, OTHER);
+        software.editRelease(RELEASE, CONTENT, NO_HARDWARE, OTHER, NOW);
+        software.removeRelease(RELEASE, OTHER, NOW);
 
         assertThat(software.getReleases()).isEmpty();
     }
@@ -91,8 +93,8 @@ class SoftwarePermissionsTest {
     void aReleaseIsChangedByWhoeverAddedItsSoftware() {
         Software software = withReleaseOfOther();
 
-        software.editRelease(RELEASE, CONTENT, NO_HARDWARE, MEMBER);
-        software.removeRelease(RELEASE, MEMBER);
+        software.editRelease(RELEASE, CONTENT, NO_HARDWARE, MEMBER, NOW);
+        software.removeRelease(RELEASE, MEMBER, NOW);
 
         assertThat(software.getReleases()).isEmpty();
     }
@@ -101,7 +103,7 @@ class SoftwarePermissionsTest {
     void aReleaseIsChangedByAdministrators() {
         Software software = withReleaseOfOther();
 
-        software.removeRelease(RELEASE, ADMIN);
+        software.removeRelease(RELEASE, ADMIN, NOW);
 
         assertThat(software.getReleases()).isEmpty();
     }
@@ -109,12 +111,13 @@ class SoftwarePermissionsTest {
     @Test
     void aReleaseIsNotChangedBySomeoneElse() {
         Software software = addedBy(new AddedBy(MEMBER_ID));
-        software.addRelease(RELEASE, CONTENT, NO_HARDWARE, new AddedBy(MEMBER_ID));
+        software.addRelease(RELEASE, CONTENT, NO_HARDWARE, new AddedBy(MEMBER_ID), NOW);
 
-        assertThatThrownBy(() -> software.editRelease(RELEASE, CONTENT, NO_HARDWARE, OTHER))
+        assertThatThrownBy(() -> software.editRelease(RELEASE, CONTENT, NO_HARDWARE, OTHER, NOW))
                 .isInstanceOf(ChangeForbiddenException.class);
-        assertThatThrownBy(() -> software.removeRelease(RELEASE, OTHER)).isInstanceOf(ChangeForbiddenException.class);
-        assertThatThrownBy(() -> software.removeRelease(RELEASE, Actor.anonymous()))
+        assertThatThrownBy(() -> software.removeRelease(RELEASE, OTHER, NOW))
+                .isInstanceOf(ChangeForbiddenException.class);
+        assertThatThrownBy(() -> software.removeRelease(RELEASE, Actor.anonymous(), NOW))
                 .isInstanceOf(SignInRequiredException.class);
         assertThat(software.getReleases()).hasSize(1);
     }

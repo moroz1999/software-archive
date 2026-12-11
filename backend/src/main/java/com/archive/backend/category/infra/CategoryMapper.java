@@ -26,7 +26,8 @@ public interface CategoryMapper {
                         .collect(Collectors.toMap(
                                 title -> Language.known(title.getKey()),
                                 title -> new CategoryTitle(title.getValue())))),
-                parent == null ? null : CategoryParent.restore(id, new CategoryId(parent)));
+                parent == null ? null : CategoryParent.restore(id, new CategoryId(parent)),
+                entity.getModifiedAt());
     }
 
     /**
@@ -42,6 +43,7 @@ public interface CategoryMapper {
                         title -> title.getValue().value())));
         entity.setParentId(parent == null ? null : parent.id().value());
         entity.setPosition(position);
+        entity.setModifiedAt(category.getModifiedAt());
         return entity;
     }
 }

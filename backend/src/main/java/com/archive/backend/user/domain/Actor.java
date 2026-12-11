@@ -55,6 +55,13 @@ public record Actor(@Nullable UserId id, Set<UserGroup> groups) {
     }
 
     /**
+     * Whether they may read the journal of the archive with what every action was done with: administrators only.
+     */
+    public boolean mayReadJournal() {
+        return isAdministrator();
+    }
+
+    /**
      * Whether they may keep the categories: administrators only.
      */
     public boolean mayKeepCategories() {

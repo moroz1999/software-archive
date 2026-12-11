@@ -4,6 +4,8 @@ import static com.archive.backend.category.app.CategoryFixtures.ACTION;
 import static com.archive.backend.category.app.CategoryFixtures.id;
 import static com.archive.backend.category.app.CategoryFixtures.tree;
 import static com.archive.backend.category.domain.CategoryTitleFixtures.titles;
+import static com.archive.backend.journal.JournalTesting.CLOCK;
+import static com.archive.backend.journal.JournalTesting.NO_JOURNAL;
 import static com.archive.backend.user.TestActors.ADMIN;
 import static com.archive.backend.user.TestActors.MEMBER;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -20,7 +22,7 @@ class CreateCategoryHandlerTest {
 
     private final InMemoryCategoryRepository repository = tree();
     private final CreateCategoryHandler handler =
-            new CreateCategoryHandler(repository, new CategoryParents(repository));
+            new CreateCategoryHandler(repository, new CategoryParents(repository), NO_JOURNAL, CLOCK);
 
     @Test
     void storesANewCategoryUnderItsParent() {

@@ -21,7 +21,9 @@ const NO_RELEASES: readonly [string, () => Response] = [RELEASES_URL, json([])];
 const ME: readonly [string, () => Response] = ['/api/auth/me', noContent()];
 /** The discussion of the label, empty, asked by every view of it. */
 const NO_COMMENTS: readonly [string, () => Response] = [`/api/labels/${ID}/comments`, json([])];
-const NO_SOFTWARE = new Map([NO_COMMENTS, ME, [SOFTWARE_URL, json([])], NO_RELEASES]);
+/** The history of the label, empty, asked by every view of it. */
+const NO_HISTORY: readonly [string, () => Response] = [`/api/journal/label/${ID}`, json([])];
+const NO_SOFTWARE = new Map([NO_COMMENTS, ME, NO_HISTORY, [SOFTWARE_URL, json([])], NO_RELEASES, NO_HISTORY]);
 const RELEASE_SOFTWARE = '00000000-0000-0000-0001-000000000031';
 const RELEASE = '00000000-0000-0000-0007-000000000031';
 
@@ -109,7 +111,7 @@ describe(LabelView, () => {
 
 
     it('lists the releases the label is credited on as cards with its roles', async () => {
-        stubFetchAround(new Map([NO_COMMENTS, ME, [SOFTWARE_URL, json([])], [RELEASES_URL, json([
+        stubFetchAround(new Map([NO_COMMENTS, ME, NO_HISTORY, [SOFTWARE_URL, json([])], [RELEASES_URL, json([
             {
                 id: RELEASE, softwareId: RELEASE_SOFTWARE, softwareTitle: 'Elite', title: 'Elite AY', version: '1.1', type: 'adaptation',
                 releaseDate: '1987', screenshots: [], credits: [{as: null, roles: ['release', 'unknown']}],
@@ -138,7 +140,7 @@ describe(LabelView, () => {
     });
 
     it('lists the software the label is credited on', async () => {
-        stubFetchAround(new Map([NO_COMMENTS, ME, NO_RELEASES, [SOFTWARE_URL, json([
+        stubFetchAround(new Map([NO_COMMENTS, ME, NO_HISTORY, NO_RELEASES, [SOFTWARE_URL, json([
             {id: ELITE, title: 'Elite', releaseDate: '1985', screenshots: [], madeBy: ['Ghost'], credits: [{as: null, roles: ['code']}]},
         ])]]), json(GHOST));
         openLabel();
@@ -377,6 +379,22 @@ describe(LabelView, () => {
         expect(screen.queryByRole('heading', {level: 1})).not.toBeInTheDocument();
 
         unsubscribe();
+    });
+
+    it('shows who touched the label, when and how, the latest first', async () => {
+        stubFetchAround(new Map([...NO_SOFTWARE, [`/api/journal/label/${ID}`, json([
+            {at: '2026-12-03T10:00:00Z', user: 'Zork', action: 'label.update'},
+            {at: '2026-11-01T10:00:00Z', user: 'Zed', action: 'label.merge-into-label'},
+            {at: '2026-03-04T05:06:07Z', user: null, action: 'label.create'},
+        ])]]), json(GHOST));
+        openLabel();
+
+        const history = await screen.findByRole('region', {name: 'History'});
+
+        await waitFor(() => {
+            expect(within(history).getAllByRole('listitem').map((item) => item.textContent.replaceAll(/\s+/gu, ' ').trim()))
+                .toStrictEqual(['3 December 2026 Zork Edited the label', '1 November 2026 Zed Merged a label into another label', '4 March 2026 Added the label']);
+        });
     });
 
     it('tells who added the label and when', async () => {

@@ -9,8 +9,8 @@ const GAMES = '00000000-0000-0000-0006-000000000001';
 const ACTION = '00000000-0000-0000-0006-000000000002';
 const TREE = [{id: GAMES, title: 'Games', children: [{id: ACTION, title: 'Action', children: []}]}];
 
-/** What the editor loads besides the category: the tree to choose the parent from. */
-const AROUND = new Map([['/api/categories', json(TREE)]]);
+/** What the editor loads besides the category: the tree to choose the parent from, and its history, empty. */
+const AROUND = new Map([['/api/categories', json(TREE)], [`/api/journal/category/${ACTION}`, json([])]]);
 
 function renderEditor(onSaved = vi.fn<() => void>(), onDeleted = vi.fn<() => void>()) {
     renderWithQueries(<MemoryRouter><CategoryEditor id={ACTION} onSaved={onSaved} onDeleted={onDeleted}/></MemoryRouter>);

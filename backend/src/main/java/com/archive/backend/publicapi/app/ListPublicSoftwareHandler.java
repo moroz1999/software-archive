@@ -19,6 +19,7 @@ public class ListPublicSoftwareHandler {
         Platform platform = q.platform();
         return reads.findSoftware(
                 platform == null ? null : platform.code(),
+                q.modifiedSince(),
                 q.page().number(),
                 q.page().size());
     }

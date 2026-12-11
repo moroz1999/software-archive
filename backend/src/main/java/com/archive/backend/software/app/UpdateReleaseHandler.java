@@ -1,6 +1,10 @@
 package com.archive.backend.software.app;
 
 import com.archive.backend.hardware.domain.HardwareSets;
+import com.archive.backend.journal.domain.EntryRef;
+import com.archive.backend.journal.domain.JournalAction;
+import com.archive.backend.journal.domain.JournalEntry;
+import com.archive.backend.journal.domain.JournalRepository;
 import com.archive.backend.software.domain.ReleaseArchive;
 import com.archive.backend.software.domain.ReleaseArchiveId;
 import com.archive.backend.software.domain.ReleaseArchiveRepository;
@@ -9,6 +13,8 @@ import com.archive.backend.software.domain.Software;
 import com.archive.backend.software.domain.SoftwareCreditSets;
 import com.archive.backend.software.domain.SoftwareNotFoundException;
 import com.archive.backend.software.domain.SoftwareRepository;
+import java.time.Clock;
+import java.time.Instant;
 import java.util.Objects;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
@@ -26,10 +32,13 @@ public class UpdateReleaseHandler {
     private final ReleaseArchiveRepository archiveFiles;
     private final SoftwareCreditSets creditSets;
     private final ApplicationEventPublisher events;
+    private final JournalRepository journal;
+    private final Clock clock;
 
     @Transactional
     public void handle(UpdateReleaseCommand c) {
         Software software = repository.findById(c.softwareId()).orElseThrow(SoftwareNotFoundException::new);
+        Instant now = clock.instant();
         ReleaseArchiveUpload upload = c.archive();
         @Nullable
         ReleaseArchive replacement = upload == null
@@ -42,11 +51,19 @@ public class UpdateReleaseHandler {
                 creditSets.of(c.credits()),
                 c.actor(),
                 replacement,
-                c.removeArchive().value());
+                c.removeArchive().value(),
+                now);
         if (upload != null) {
             archiveFiles.store(Objects.requireNonNull(replacement).id(), upload);
         }
         repository.save(software);
+        journal.save(JournalEntry.of(
+                c.actor(),
+                now,
+                JournalAction.RELEASE_UPDATE,
+                EntryRef.of(c.releaseId()),
+                EntryRef.of(software.getId()),
+                c));
         software.pullEvents().forEach(events::publishEvent);
     }
 }

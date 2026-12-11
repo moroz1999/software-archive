@@ -1,6 +1,7 @@
 import type {ReactNode} from 'react';
 import {useTranslation} from 'react-i18next';
 import {type CommentTarget, CommentThread, CommentThreadProvider} from '@/features/comment/thread';
+import {EntryHistory, EntryHistoryProvider, type JournaledEntry} from '@/features/journal/entry-history';
 import {HardwareList, fileSizeText, releaseDateText, releaseEditPath, type ReleaseFile, ReleaseFilesProvider, ScreenshotsProvider, type SoftwareCredit, SoftwareCreditList, SoftwareDetailsProvider, softwarePath, SoftwareReleasesProvider, SoftwareScreenshots, useSoftwareDetails, useReleaseFiles, useSoftwareReleases} from '@/entities/software';
 import {authorPath} from '@/entities/authors';
 import {groupPath} from '@/entities/groups';
@@ -125,6 +126,7 @@ function LoadedView({softwareId, releaseId}: ReleaseViewProps) {
                     <ReleaseScreenshots softwareId={softwareId} releaseId={releaseId} title={release.title} canChange={release.canChange}/>
                     <AdditionNote addition={release.added}/>
                     <Comments target={{type: 'release', id: releaseId}}/>
+                    <History entry={{type: 'release', id: releaseId}}/>
                 </Stack>
             </PageLayout>
         </ReleaseFilesProvider>
@@ -221,4 +223,10 @@ function ReleaseScreenshots({softwareId, releaseId, title, canChange}: ReleaseVi
 function Comments({target}: {readonly target: CommentTarget}) {
     const [ref, visible] = useInViewport();
     return <CommentThreadProvider target={target} enabled={visible}><CommentThread viewportRef={ref}/></CommentThreadProvider>;
+}
+
+/** Who touched the entry, when and how, asked for once the block comes into view. */
+function History({entry}: {readonly entry: JournaledEntry}) {
+    const [ref, visible] = useInViewport();
+    return <EntryHistoryProvider entry={entry} enabled={visible}><EntryHistory viewportRef={ref}/></EntryHistoryProvider>;
 }

@@ -1,5 +1,6 @@
 package com.archive.backend.author.app;
 
+import static com.archive.backend.journal.JournalTesting.NOW;
 import static com.archive.backend.user.TestActors.BY_OTHER;
 
 import com.archive.backend.author.domain.Author;
@@ -34,9 +35,10 @@ final class AuthorFixtures {
                 ZED,
                 null,
                 null,
-                OwnLabels.restore(List.of(new OwnLabel(ZED_LABEL, new LabelName("Zed"), BY_OTHER)), ZED_LABEL),
+                OwnLabels.restore(List.of(new OwnLabel(ZED_LABEL, new LabelName("Zed"), BY_OTHER, NOW)), ZED_LABEL),
                 new Locations(List.of()),
-                BY_OTHER);
+                BY_OTHER,
+                NOW);
     }
 
     /** Finland with Helsinki, Norway without cities. */

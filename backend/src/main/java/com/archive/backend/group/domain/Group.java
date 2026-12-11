@@ -11,6 +11,7 @@ import com.archive.backend.shared.domain.ddd.AggregateRoot;
 import com.archive.backend.shared.domain.ddd.DomainEvent;
 import com.archive.backend.user.domain.Actor;
 import com.archive.backend.user.domain.AddedBy;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -36,6 +37,8 @@ public final class Group {
     private GroupMembers members;
     /** Whoever added the group may change it (docs/domain/users.md). */
     private final AddedBy addedBy;
+    /** When the group was last changed (docs/domain/journal.md). */
+    private Instant modifiedAt;
 
     @Getter(lombok.AccessLevel.NONE)
     private final List<DomainEvent> events = new ArrayList<>();
@@ -48,8 +51,10 @@ public final class Group {
             UnmarkedLabels labels,
             Locations locations,
             GroupMembers members,
-            AddedBy addedBy) {
+            AddedBy addedBy,
+            Instant modifiedAt) {
         this.id = Objects.requireNonNull(id, "id");
+        this.modifiedAt = Objects.requireNonNull(modifiedAt, "modifiedAt");
         this.name = Objects.requireNonNull(name, "name");
         this.notes = notes;
         this.types = Objects.requireNonNull(types, "types");
@@ -67,9 +72,10 @@ public final class Group {
             List<UnmarkedLabelDraft> labels,
             Locations locations,
             GroupMembers members,
-            AddedBy addedBy) {
-        Group group =
-                new Group(id, name, notes, types, UnmarkedLabels.of(labels, addedBy), locations, members, addedBy);
+            AddedBy addedBy,
+            Instant now) {
+        Group group = new Group(
+                id, name, notes, types, UnmarkedLabels.of(labels, addedBy, now), locations, members, addedBy, now);
         group.markChanged();
         return group;
     }
@@ -88,8 +94,10 @@ public final class Group {
             GroupTypeSet types,
             List<UnmarkedLabelDraft> labels,
             Locations locations,
-            AddedBy editor) {
-        UnmarkedLabels edited = this.labels.replace(labels, editor);
+            AddedBy editor,
+            Instant now) {
+        UnmarkedLabels edited = this.labels.replace(labels, editor, now);
+        this.modifiedAt = Objects.requireNonNull(now, "now");
         events.add(labelsChanged());
         markChanged();
         this.name = Objects.requireNonNull(name, "name");
@@ -100,7 +108,8 @@ public final class Group {
     }
 
     /** Fills what the group lacks from an import, never rewriting what it has (docs/domain/imports.md#authors). */
-    public void supplement(Locations locations) {
+    public void supplement(Locations locations, Instant now) {
+        this.modifiedAt = Objects.requireNonNull(now, "now");
         if (this.locations.all().isEmpty()) {
             this.locations = Objects.requireNonNull(locations, "locations");
         }
@@ -108,7 +117,8 @@ public final class Group {
     }
 
     /** Replaces the complete roster of this group. */
-    public void changeMembers(GroupMembers members) {
+    public void changeMembers(GroupMembers members, Instant now) {
+        this.modifiedAt = Objects.requireNonNull(now, "now");
         this.members = Objects.requireNonNull(members, "members");
         markChanged();
     }
@@ -117,24 +127,26 @@ public final class Group {
      * Takes a label of nobody found out to be the group's; only its works change their owner, and the label's credits
      * take in the group's own on the same works.
      */
-    public void adopt(Label label) {
-        labels = labels.adopt(new OwnLabel(label.getId(), label.getName(), label.getAddedBy()));
+    public void adopt(Label label, Instant now) {
+        labels = labels.adopt(new OwnLabel(label.getId(), label.getName(), label.getAddedBy(), now));
+        this.modifiedAt = Objects.requireNonNull(now, "now");
         events.add(new OwnerOfLabelsChanged(Set.of(label.getId())));
         events.add(new LabelAdoptedByGroup(label.getId(), id));
         markChanged();
     }
 
     /** A new group replacing a label under its name, of the types chosen, located where the label was. */
-    public static Group replacing(GroupId id, Label label, GroupTypeSet types, AddedBy addedBy) {
+    public static Group replacing(GroupId id, Label label, GroupTypeSet types, AddedBy addedBy, Instant now) {
         Group group = new Group(
                 id,
                 new GroupName(label.getName().value()),
                 null,
                 types,
-                UnmarkedLabels.of(List.of(), addedBy),
+                UnmarkedLabels.of(List.of(), addedBy, now),
                 label.getLocations(),
                 GroupMembers.EMPTY,
-                addedBy);
+                addedBy,
+                now);
         group.events.add(new LabelReplacedByGroup(label.getId(), id));
         group.events.add(new OwnerOfLabelsChanged(Set.of(label.getId())));
         group.markChanged();
@@ -145,7 +157,8 @@ public final class Group {
      * Takes in a label found out to be a duplicate of the group: its places are added to the group's, and its credits,
      * memberships and remembered origin become the group's before it goes.
      */
-    public void absorb(Label label) {
+    public void absorb(Label label, Instant now) {
+        this.modifiedAt = Objects.requireNonNull(now, "now");
         events.add(new LabelReplacedByGroup(label.getId(), id));
         events.add(new OwnerOfLabelsChanged(Set.of(label.getId())));
         locations = locations.with(label.getLocations());
@@ -153,8 +166,9 @@ public final class Group {
     }
 
     /** Gives up a label that turned out to be somebody else's; only its works change their owner. */
-    public void release(LabelId label) {
+    public void release(LabelId label, Instant now) {
         labels = labels.release(label);
+        this.modifiedAt = Objects.requireNonNull(now, "now");
         events.add(new OwnerOfLabelsChanged(Set.of(label)));
         markChanged();
     }

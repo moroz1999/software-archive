@@ -5,6 +5,8 @@ import static com.archive.backend.group.app.GroupFixtures.LABEL;
 import static com.archive.backend.group.app.GroupFixtures.NORWAY;
 import static com.archive.backend.group.app.GroupFixtures.groupTypes;
 import static com.archive.backend.group.app.GroupFixtures.places;
+import static com.archive.backend.journal.JournalTesting.CLOCK;
+import static com.archive.backend.journal.JournalTesting.NO_JOURNAL;
 import static com.archive.backend.user.TestActors.ADMIN;
 import static com.archive.backend.user.TestActors.MEMBER;
 import static com.archive.backend.user.TestActors.MEMBER_ID;
@@ -34,7 +36,7 @@ class CreateGroupHandlerTest {
 
     private final InMemoryGroupRepository repository = new InMemoryGroupRepository();
     private final CreateGroupHandler handler = new CreateGroupHandler(
-            repository, groupTypes(), places(), new GroupMemberSets(reference -> true), event -> {});
+            repository, groupTypes(), places(), new GroupMemberSets(reference -> true), event -> {}, NO_JOURNAL, CLOCK);
 
     @Test
     void storesANewGroupUnderANewId() {

@@ -13,6 +13,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.archive.backend.TestcontainersConfiguration;
 import com.archive.backend.TypesenseTestConfiguration;
 import com.archive.backend.hardware.domain.Platform;
+import com.archive.backend.journal.JournalReads;
 import com.archive.backend.software.app.CreateReleaseCommand;
 import com.archive.backend.software.app.CreateReleaseHandler;
 import com.archive.backend.software.app.ReparseReleaseFileOnRequestCommand;
@@ -34,6 +35,7 @@ import com.archive.backend.software.domain.SoftwareTitle;
 import com.archive.backend.software.read.ReleaseArchiveFileSource;
 import com.archive.backend.user.TestActors;
 import com.archive.backend.user.domain.ChangeForbiddenException;
+import com.archive.backend.user.domain.session.AccessTokens;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.nio.charset.Charset;
@@ -99,6 +101,9 @@ class ReleaseFileStructureIT {
 
     @Autowired
     private MockMvc mvc;
+
+    @Autowired
+    private AccessTokens accessTokens;
 
     @BeforeEach
     void software() {
@@ -289,6 +294,37 @@ class ReleaseFileStructureIT {
                 .andExpect(jsonPath("$.root.children[0].name").value("ELITE.ROM"))
                 .andExpect(jsonPath("$.root.children[0].executable").value(true));
         files(lost).andExpect(status().isOk()).andExpect(jsonPath("$.root").value((Object) null));
+    }
+
+    @Test
+    void writesTheFileOfAnAddedReleaseToTheJournalByItsNameAndSizeWithoutItsContent() throws Exception {
+        byte[] archive = zip(Map.of("ELITE.ROM", ROM));
+
+        ReleaseId release = create("elite.zip", archive);
+
+        JournalReads.journal(mvc, accessTokens)
+                .andExpect(jsonPath("$.content[0].action").value("release.create"))
+                .andExpect(jsonPath("$.content[0].subject.id")
+                        .value(release.value().toString()))
+                .andExpect(jsonPath("$.content[0].parameters.archive.name").value("elite.zip"))
+                .andExpect(jsonPath("$.content[0].parameters.archive.size").value(archive.length))
+                .andExpect(jsonPath("$.content[0].parameters.archive.content").doesNotExist());
+    }
+
+    @Test
+    void writesAParseAskedForByAUserToTheJournal() throws Exception {
+        ReleaseId release = create("elite.zip", zip(Map.of("ELITE.ROM", ROM)));
+
+        reparseOnRequest.handle(new ReparseReleaseFileOnRequestCommand(ADMIN, SOFTWARE, release));
+
+        JournalReads.journal(mvc, accessTokens)
+                .andExpect(jsonPath("$.content[0].user").value("TestAdmin"))
+                .andExpect(jsonPath("$.content[0].action").value("release.reparse-files"))
+                .andExpect(jsonPath("$.content[0].subject.type").value("release"))
+                .andExpect(jsonPath("$.content[0].subject.id")
+                        .value(release.value().toString()))
+                .andExpect(jsonPath("$.content[0].target.id")
+                        .value(SOFTWARE.value().toString()));
     }
 
     @Test

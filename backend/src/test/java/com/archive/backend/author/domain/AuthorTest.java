@@ -1,5 +1,6 @@
 package com.archive.backend.author.domain;
 
+import static com.archive.backend.journal.JournalTesting.NOW;
 import static com.archive.backend.user.TestActors.BY_OTHER;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -29,7 +30,7 @@ class AuthorTest {
             new Locations(List.of(new Location(Place.restore(new CountryId(UUID.randomUUID()), null), true)));
 
     private static Author johnDoe() {
-        return Author.create(ID, new RealName("John Doe"), null, List.of(), NOWHERE, BY_OTHER);
+        return Author.create(ID, new RealName("John Doe"), null, List.of(), NOWHERE, BY_OTHER, NOW);
     }
 
     private static Author zed() {
@@ -37,9 +38,10 @@ class AuthorTest {
                 ID,
                 null,
                 null,
-                OwnLabels.restore(List.of(new OwnLabel(ZED, new LabelName("Zed"), BY_OTHER)), ZED),
+                OwnLabels.restore(List.of(new OwnLabel(ZED, new LabelName("Zed"), BY_OTHER, NOW)), ZED),
                 NOWHERE,
-                BY_OTHER);
+                BY_OTHER,
+                NOW);
     }
 
     @Test
@@ -50,7 +52,8 @@ class AuthorTest {
                 new AuthorNotes("Coder since 1984"),
                 List.of(new LabelDraft(null, new LabelName("Zed"), true)),
                 NORWAY,
-                BY_OTHER);
+                BY_OTHER,
+                NOW);
 
         assertThat(author.getId()).isEqualTo(ID);
         assertThat(author.getRealName()).isEqualTo(new RealName("John Doe"));
@@ -71,7 +74,7 @@ class AuthorTest {
 
     @Test
     void cannotBeCreatedWithoutAnyName() {
-        assertThatThrownBy(() -> Author.create(ID, null, null, List.of(), NOWHERE, BY_OTHER))
+        assertThatThrownBy(() -> Author.create(ID, null, null, List.of(), NOWHERE, BY_OTHER, NOW))
                 .isInstanceOfSatisfying(RuleViolationException.class, e -> {
                     assertThat(e.code()).isEqualTo("author.nameless");
                     assertThat(e.field()).isEqualTo("realName");
@@ -87,7 +90,8 @@ class AuthorTest {
                 new AuthorNotes("Retired"),
                 List.of(new LabelDraft(null, new LabelName("Axe"), true)),
                 NORWAY,
-                BY_OTHER);
+                BY_OTHER,
+                NOW);
 
         assertThat(author.getRealName()).isEqualTo(new RealName("John Doe"));
         assertThat(author.getNotes()).isEqualTo(new AuthorNotes("Retired"));
@@ -101,9 +105,9 @@ class AuthorTest {
     void keepsTheIdsOfTheLabelsItRenames() {
         Author author = zed();
 
-        author.edit(null, null, List.of(new LabelDraft(ZED, new LabelName("Zed II"), true)), NOWHERE, BY_OTHER);
+        author.edit(null, null, List.of(new LabelDraft(ZED, new LabelName("Zed II"), true)), NOWHERE, BY_OTHER, NOW);
 
-        assertThat(author.getLabels().all()).containsExactly(new OwnLabel(ZED, new LabelName("Zed II"), BY_OTHER));
+        assertThat(author.getLabels().all()).containsExactly(new OwnLabel(ZED, new LabelName("Zed II"), BY_OTHER, NOW));
     }
 
     @Test
@@ -115,7 +119,8 @@ class AuthorTest {
                         null,
                         List.of(new LabelDraft(new LabelId(UUID.randomUUID()), new LabelName("Bob"), true)),
                         NOWHERE,
-                        BY_OTHER))
+                        BY_OTHER,
+                        NOW))
                 .isInstanceOfSatisfying(
                         RuleViolationException.class, e -> assertThat(e.code()).isEqualTo("label.not-own"));
         assertThat(author.getLabels().all()).extracting(OwnLabel::id).containsExactly(ZED);
@@ -125,7 +130,7 @@ class AuthorTest {
     void cannotBeEditedIntoHavingNoName() {
         Author author = zed();
 
-        assertThatThrownBy(() -> author.edit(null, new AuthorNotes("Gone"), List.of(), NORWAY, BY_OTHER))
+        assertThatThrownBy(() -> author.edit(null, new AuthorNotes("Gone"), List.of(), NORWAY, BY_OTHER, NOW))
                 .isInstanceOfSatisfying(
                         RuleViolationException.class, e -> assertThat(e.code()).isEqualTo("author.nameless"));
         assertThat(author.getLabels().all()).extracting(OwnLabel::id).containsExactly(ZED);
@@ -142,7 +147,7 @@ class AuthorTest {
     void tellsItWasEdited() {
         Author author = zed();
 
-        author.edit(new RealName("John Doe"), null, List.of(), NOWHERE, BY_OTHER);
+        author.edit(new RealName("John Doe"), null, List.of(), NOWHERE, BY_OTHER, NOW);
 
         assertThat(author.pullEvents()).contains(new AuthorChanged(ID));
     }
@@ -162,11 +167,12 @@ class AuthorTest {
                 ID,
                 new RealName("John Doe"),
                 null,
-                OwnLabels.restore(List.of(new OwnLabel(ZED, new LabelName("Zed"), BY_OTHER)), ZED),
+                OwnLabels.restore(List.of(new OwnLabel(ZED, new LabelName("Zed"), BY_OTHER, NOW)), ZED),
                 NOWHERE,
-                BY_OTHER);
+                BY_OTHER,
+                NOW);
 
-        author.release(ZED);
+        author.release(ZED, NOW);
 
         assertThat(author.getLabels().isEmpty()).isTrue();
         assertThat(author.pullEvents())
@@ -177,7 +183,7 @@ class AuthorTest {
     void keepsTheOnlyLabelOfAPersonWithoutARealName() {
         Author author = zed();
 
-        assertThatThrownBy(() -> author.release(ZED))
+        assertThatThrownBy(() -> author.release(ZED, NOW))
                 .isInstanceOfSatisfying(
                         RuleViolationException.class, e -> assertThat(e.code()).isEqualTo("author.nameless"));
         assertThat(author.getLabels().isEmpty()).isFalse();

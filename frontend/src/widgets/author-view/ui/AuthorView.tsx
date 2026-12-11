@@ -1,6 +1,7 @@
 import type {ReactNode} from 'react';
 import {useTranslation} from 'react-i18next';
 import {type CommentTarget, CommentThread, CommentThreadProvider} from '@/features/comment/thread';
+import {EntryHistory, EntryHistoryProvider, type JournaledEntry} from '@/features/journal/entry-history';
 import {useInViewport} from '@/shared/lib/screen';
 import {type AuthorDetails, AuthorDetailsProvider, authorEditPath, AUTHORS_PATH, useAuthorDetails} from '@/entities/authors';
 import {locationText, primaryFirst} from '@/entities/locations';
@@ -59,6 +60,7 @@ function LoadedView() {
                 <CreditedReleaseList owner={{kind: 'authors', id: query.data.id}}/>
                 <AdditionNote addition={query.data.added}/>
                 <Comments target={{type: 'author', id: query.data.id}}/>
+                <History entry={{type: 'person', id: query.data.id}}/>
             </Stack>
         </PageLayout>
     );
@@ -128,4 +130,10 @@ function ItemList({label, children}: {readonly label: string; readonly children:
 function Comments({target}: {readonly target: CommentTarget}) {
     const [ref, visible] = useInViewport();
     return <CommentThreadProvider target={target} enabled={visible}><CommentThread viewportRef={ref}/></CommentThreadProvider>;
+}
+
+/** Who touched the entry, when and how, asked for once the block comes into view. */
+function History({entry}: {readonly entry: JournaledEntry}) {
+    const [ref, visible] = useInViewport();
+    return <EntryHistoryProvider entry={entry} enabled={visible}><EntryHistory viewportRef={ref}/></EntryHistoryProvider>;
 }

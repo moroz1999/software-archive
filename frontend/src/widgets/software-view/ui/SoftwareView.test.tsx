@@ -80,6 +80,7 @@ interface Galleries {
     readonly vote?: () => Response;
     readonly comments?: () => Response;
     readonly results?: () => Response;
+    readonly history?: () => Response;
 }
 
 const RATED = {rating: 4.0769, votesAmount: 3, myVote: null};
@@ -102,6 +103,7 @@ function stubFetch(details: () => Response, releases: () => Response = json([AY_
         [`/api/software/${ID}/vote`, galleries.vote ?? json(RATED)],
         [`/api/software/${ID}/comments`, galleries.comments ?? json([])],
         [`/api/software/${ID}/compo-entries`, galleries.results ?? json([])],
+        [`/api/journal/software/${ID}`, galleries.history ?? json([])],
         ['/api/auth/me', me],
     ]));
 }
@@ -187,7 +189,7 @@ describe(SoftwareView, () => {
 
         const skeleton = screen.getByTestId('software-view-skeleton');
 
-        expect(['software-rating-skeleton', 'software-screenshots-skeleton', 'software-releases-skeleton', 'software-votes-skeleton', 'comments-skeleton'].map((block) => within(skeleton).queryAllByTestId(block).length)).toStrictEqual([1, 1, 1, 1, 1]);
+        expect(['software-rating-skeleton', 'software-screenshots-skeleton', 'software-releases-skeleton', 'software-votes-skeleton', 'comments-skeleton', 'entry-history-skeleton'].map((block) => within(skeleton).queryAllByTestId(block).length)).toStrictEqual([1, 1, 1, 1, 1, 1]);
         expect(screen.getByTestId('breadcrumbs-skeleton')).toBeInTheDocument();
         expect(skeleton.textContent).toBe('');
         await expect(screen.findByRole('heading', {level: 1, name: 'Elite'})).resolves.toBeInTheDocument();
@@ -841,6 +843,30 @@ describe(SoftwareView, () => {
         await vi.waitFor(() => {
             expect(within(releases).queryByRole('link', {name: 'Add release'})).not.toBeInTheDocument();
         });
+    });
+
+    it('shows who touched the software, when and how, the latest first', async () => {
+        stubFetch(json(ELITE), json([AY_MOD]), json(MEMBER), json([]), {history: json([
+            {at: '2026-12-03T10:00:00Z', user: 'Zork', action: 'software.update'},
+            {at: '2026-03-04T05:06:07Z', user: null, action: 'software.create'},
+        ])});
+        renderView(ID);
+
+        const history = await screen.findByRole('region', {name: 'History'});
+
+        await waitFor(() => {
+            expect(within(history).getAllByRole('listitem').map((item) => item.textContent.replaceAll(/\s+/gu, ' ').trim()))
+                .toStrictEqual(['3 December 2026 Zork Edited the software', '4 March 2026 Added the software']);
+        });
+    });
+
+    it('tells that nothing is recorded of software nobody touched since the archive began to record', async () => {
+        stubFetch(json(ELITE));
+        renderView(ID);
+
+        const history = await screen.findByRole('region', {name: 'History'});
+
+        await expect(within(history).findByText('No changes recorded yet.')).resolves.toBeInTheDocument();
     });
 
     it('tells who added the software and when', async () => {

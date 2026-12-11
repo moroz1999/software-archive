@@ -1,5 +1,6 @@
 package com.archive.backend.label.infra;
 
+import static com.archive.backend.journal.JournalTesting.NOW;
 import static com.archive.backend.user.TestActors.MEMBER;
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -37,7 +38,8 @@ class JpaLabelRepositoryIT {
 
     @Test
     void storesALabelOfNobodyAtOnceForPlainSqlInTheSameTransaction() {
-        repository.save(Label.create(new LabelId(ID), new LabelName("Графов А."), new Locations(List.of()), MEMBER));
+        repository.save(
+                Label.create(new LabelId(ID), new LabelName("Графов А."), new Locations(List.of()), MEMBER, NOW));
 
         Map<String, Object> row = jdbc.queryForMap("SELECT name, person_id, group_id FROM label WHERE id = ?", ID);
         assertThat(row.get("name")).isEqualTo("Графов А.");

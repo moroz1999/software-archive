@@ -1,5 +1,8 @@
 package com.archive.backend.software.app;
 
+import static com.archive.backend.journal.JournalTesting.CLOCK;
+import static com.archive.backend.journal.JournalTesting.NOW;
+import static com.archive.backend.journal.JournalTesting.NO_JOURNAL;
 import static com.archive.backend.software.app.ReleaseFixtures.ARCADE;
 import static com.archive.backend.software.app.ReleaseFixtures.AY;
 import static com.archive.backend.software.app.ReleaseFixtures.BK;
@@ -53,7 +56,9 @@ class UpdateSoftwareHandlerTest {
             categorySets(),
             KnownReferences.creditSets(reference -> true),
             org.mockito.Mockito.mock(SoftwareCompilationSets.class),
-            event -> {});
+            event -> {},
+            NO_JOURNAL,
+            CLOCK);
 
     @Test
     void storesTheEditedSoftware() {
@@ -166,7 +171,8 @@ class UpdateSoftwareHandlerTest {
                 vector(AY),
                 CategorySet.EMPTY,
                 SoftwareCredits.EMPTY,
-                BY_OTHER));
+                BY_OTHER,
+                NOW));
 
         handler.handle(new UpdateSoftwareCommand(
                 ADMIN, ELITE, new SoftwareTitle("Elite"), null, null, BK, Set.of(BK0011M), Set.of()));
@@ -198,7 +204,8 @@ class UpdateSoftwareHandlerTest {
                 vector(AY),
                 CategorySet.EMPTY,
                 SoftwareCredits.EMPTY,
-                BY_OTHER));
+                BY_OTHER,
+                NOW));
 
         assertThatThrownBy(() -> handler.handle(new UpdateSoftwareCommand(
                         ADMIN, ELITE, new SoftwareTitle("Elite"), null, null, VECTOR, Set.of(BK0011M), Set.of())))
@@ -212,7 +219,15 @@ class UpdateSoftwareHandlerTest {
     @Test
     void replacesTheCategoriesOfTheSoftware() {
         repository.save(Software.create(
-                ELITE, new SoftwareTitle("Elite"), null, null, vector(), in(GAMES), SoftwareCredits.EMPTY, BY_OTHER));
+                ELITE,
+                new SoftwareTitle("Elite"),
+                null,
+                null,
+                vector(),
+                in(GAMES),
+                SoftwareCredits.EMPTY,
+                BY_OTHER,
+                NOW));
 
         handler.handle(new UpdateSoftwareCommand(
                 ADMIN, ELITE, new SoftwareTitle("Elite"), null, null, VECTOR, Set.of(), Set.of(ARCADE)));
@@ -225,7 +240,15 @@ class UpdateSoftwareHandlerTest {
     @Test
     void takesTheSoftwareOutOfACategoryAboveAnotherOfIts() {
         repository.save(Software.create(
-                ELITE, new SoftwareTitle("Elite"), null, null, vector(), in(GAMES), SoftwareCredits.EMPTY, BY_OTHER));
+                ELITE,
+                new SoftwareTitle("Elite"),
+                null,
+                null,
+                vector(),
+                in(GAMES),
+                SoftwareCredits.EMPTY,
+                BY_OTHER,
+                NOW));
 
         handler.handle(new UpdateSoftwareCommand(
                 ADMIN, ELITE, new SoftwareTitle("Elite"), null, null, VECTOR, Set.of(), Set.of(GAMES, ARCADE)));
@@ -238,7 +261,15 @@ class UpdateSoftwareHandlerTest {
     @Test
     void takesTheSoftwareOutOfEveryCategory() {
         repository.save(Software.create(
-                ELITE, new SoftwareTitle("Elite"), null, null, vector(), in(GAMES), SoftwareCredits.EMPTY, BY_OTHER));
+                ELITE,
+                new SoftwareTitle("Elite"),
+                null,
+                null,
+                vector(),
+                in(GAMES),
+                SoftwareCredits.EMPTY,
+                BY_OTHER,
+                NOW));
 
         handler.handle(new UpdateSoftwareCommand(
                 ADMIN, ELITE, new SoftwareTitle("Elite"), null, null, VECTOR, Set.of(), Set.of()));
@@ -251,7 +282,15 @@ class UpdateSoftwareHandlerTest {
     @Test
     void refusesACategoryNotInTheArchiveAndKeepsTheOldOnes() {
         repository.save(Software.create(
-                ELITE, new SoftwareTitle("Elite"), null, null, vector(), in(GAMES), SoftwareCredits.EMPTY, BY_OTHER));
+                ELITE,
+                new SoftwareTitle("Elite"),
+                null,
+                null,
+                vector(),
+                in(GAMES),
+                SoftwareCredits.EMPTY,
+                BY_OTHER,
+                NOW));
 
         assertThatThrownBy(() -> handler.handle(new UpdateSoftwareCommand(
                         ADMIN, ELITE, new SoftwareTitle("Elite"), null, null, VECTOR, Set.of(), Set.of(GONE))))

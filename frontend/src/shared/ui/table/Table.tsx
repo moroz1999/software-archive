@@ -26,6 +26,8 @@ interface TableRowProps extends TableSectionProps {
 export interface TableCellProps {
     readonly children?: ReactNode;
     readonly align?: TableAlign;
+    /** Columns the cell spans, as of a line under its row. */
+    readonly colSpan?: number;
 }
 
 export interface TableHeaderCellProps extends TableCellProps {
@@ -83,6 +85,6 @@ export function TableHeaderCell({children, align = 'start', sort, onSort, classN
     );
 }
 
-export function TableCell({children, align = 'start'}: TableCellProps) {
-    return <td className={classNames(styles.cell, alignClass[align])}>{children}</td>;
+export function TableCell({children, align = 'start', colSpan}: TableCellProps) {
+    return <td colSpan={colSpan} className={classNames(styles.cell, alignClass[align])}>{children}</td>;
 }

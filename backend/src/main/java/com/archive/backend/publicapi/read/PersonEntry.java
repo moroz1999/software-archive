@@ -16,7 +16,8 @@ public record PersonEntry(
         List<Reference> groups,
         List<Location> locations,
         List<ExternalOrigin> origins,
-        Instant addedAt) {
+        Instant addedAt,
+        Instant modifiedAt) {
 
     public record PersonLabel(UUID id, String name, boolean displayName) {}
 }

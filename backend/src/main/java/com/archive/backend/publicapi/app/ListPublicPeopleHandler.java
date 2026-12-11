@@ -15,6 +15,6 @@ public class ListPublicPeopleHandler {
 
     @Transactional(readOnly = true)
     public Page<ListedAuthor> handle(ListPublicPeopleQuery q) {
-        return reads.findPeople(q.page().number(), q.page().size());
+        return reads.findPeople(q.modifiedSince(), q.page().number(), q.page().size());
     }
 }

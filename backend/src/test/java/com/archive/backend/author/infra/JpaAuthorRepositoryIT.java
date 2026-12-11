@@ -2,6 +2,7 @@ package com.archive.backend.author.infra;
 
 import static com.archive.backend.geo.GeoTestRows.city;
 import static com.archive.backend.geo.GeoTestRows.country;
+import static com.archive.backend.journal.JournalTesting.NOW;
 import static com.archive.backend.user.TestActors.BY_OTHER;
 import static com.archive.backend.user.TestActors.MEMBER_ID;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -80,7 +81,8 @@ class JpaAuthorRepositoryIT {
                         new LabelDraft(null, new LabelName("Zed"), true),
                         new LabelDraft(null, new LabelName("Axe"), false)),
                 HELSINKI_AND_NORWAY,
-                BY_OTHER));
+                BY_OTHER,
+                NOW));
         return reload();
     }
 
@@ -106,7 +108,8 @@ class JpaAuthorRepositoryIT {
 
     @Test
     void writesAtOnceForPlainSqlInTheSameTransaction() {
-        repository.save(Author.create(ID, new RealName("John Doe"), null, List.of(), HELSINKI_AND_NORWAY, BY_OTHER));
+        repository.save(
+                Author.create(ID, new RealName("John Doe"), null, List.of(), HELSINKI_AND_NORWAY, BY_OTHER, NOW));
         assertThat(count("SELECT count(*) FROM person WHERE id = ?", ID.value()))
                 .isEqualTo(1);
 
@@ -119,7 +122,7 @@ class JpaAuthorRepositoryIT {
     @Test
     void storesALocationInACityOfNoKnownCountryWithNoCountry() {
         Locations kovrov = new Locations(List.of(new Location(Place.restore(null, KOVROV), true)));
-        repository.save(Author.create(ID, new RealName("John Doe"), null, List.of(), kovrov, BY_OTHER));
+        repository.save(Author.create(ID, new RealName("John Doe"), null, List.of(), kovrov, BY_OTHER, NOW));
         entityManager.flush();
         entityManager.clear();
 
@@ -160,7 +163,8 @@ class JpaAuthorRepositoryIT {
                         new LabelDraft(zed, new LabelName("Zed II"), false),
                         new LabelDraft(null, new LabelName("Bob"), true)),
                 new Locations(List.of(new Location(Place.restore(NORWAY, null), true))),
-                BY_OTHER);
+                BY_OTHER,
+                NOW);
         repository.save(author);
         Author edited = reload();
 
@@ -183,7 +187,8 @@ class JpaAuthorRepositoryIT {
                 null,
                 List.of(new LabelDraft(label(author, "Zed"), new LabelName("Zed"), true)),
                 HELSINKI_AND_NORWAY,
-                BY_OTHER);
+                BY_OTHER,
+                NOW);
         repository.save(author);
         reload();
 
@@ -268,7 +273,7 @@ class JpaAuthorRepositoryIT {
     @Test
     void remembersWhoAddedThePerson() {
         repository.save(Author.create(
-                ID, new RealName("John Doe"), null, List.of(), HELSINKI_AND_NORWAY, new AddedBy(MEMBER_ID)));
+                ID, new RealName("John Doe"), null, List.of(), HELSINKI_AND_NORWAY, new AddedBy(MEMBER_ID), NOW));
 
         assertThat(reload().getAddedBy()).isEqualTo(new AddedBy(MEMBER_ID));
     }

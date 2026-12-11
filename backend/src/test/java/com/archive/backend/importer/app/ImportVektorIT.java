@@ -277,6 +277,7 @@ class ImportVektorIT {
         run(command);
         UUID deleted = jdbc.queryForObject(
                 "SELECT entity_id FROM external_origin WHERE kind = 'SOFTWARE' AND external_id = '753'", UUID.class);
+        TestActors.store(jdbc);
 
         deleteSoftware.handle(new DeleteSoftwareCommand(TestActors.ADMIN, new SoftwareId(deleted)));
 

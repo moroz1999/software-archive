@@ -34,4 +34,5 @@ public record PublicReleaseDto(
         @Nullable
         PublicReleaseFileDto files,
 
-        Instant addedAt) {}
+        Instant addedAt,
+        Instant modifiedAt) {}

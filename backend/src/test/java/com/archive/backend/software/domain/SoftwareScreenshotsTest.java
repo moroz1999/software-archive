@@ -1,5 +1,6 @@
 package com.archive.backend.software.domain;
 
+import static com.archive.backend.journal.JournalTesting.NOW;
 import static com.archive.backend.software.domain.ScreenshotsTest.shot;
 import static com.archive.backend.user.TestActors.ADMIN;
 import static com.archive.backend.user.TestActors.MEMBER;
@@ -42,16 +43,17 @@ class SoftwareScreenshotsTest {
                 NO_HARDWARE,
                 CategorySet.EMPTY,
                 SoftwareCredits.EMPTY,
-                new AddedBy(MEMBER_ID));
-        software.addRelease(RELEASE, CONTENT, NO_HARDWARE, new AddedBy(OTHER_ID));
+                new AddedBy(MEMBER_ID),
+                NOW);
+        software.addRelease(RELEASE, CONTENT, NO_HARDWARE, new AddedBy(OTHER_ID), NOW);
         software.pullEvents();
         return software;
     }
 
     private static Software withShots() {
         Software software = software();
-        software.addScreenshots(null, List.of(shot(1), shot(2)), MEMBER);
-        software.addScreenshots(RELEASE, List.of(shot(3), shot(4)), OTHER);
+        software.addScreenshots(null, List.of(shot(1), shot(2)), MEMBER, NOW);
+        software.addScreenshots(RELEASE, List.of(shot(3), shot(4)), OTHER, NOW);
         software.pullEvents();
         return software;
     }
@@ -60,8 +62,8 @@ class SoftwareScreenshotsTest {
     void addsScreenshotsToTheSoftwareAfterThoseThereAre() {
         Software software = software();
 
-        software.addScreenshots(null, List.of(shot(1)), MEMBER);
-        software.addScreenshots(null, List.of(shot(2), shot(3)), MEMBER);
+        software.addScreenshots(null, List.of(shot(1)), MEMBER, NOW);
+        software.addScreenshots(null, List.of(shot(2), shot(3)), MEMBER, NOW);
 
         assertThat(software.screenshots(null).all()).containsExactly(shot(1), shot(2), shot(3));
         assertThat(software.screenshots(RELEASE).all()).isEmpty();
@@ -72,7 +74,7 @@ class SoftwareScreenshotsTest {
     void addsScreenshotsToARelease() {
         Software software = software();
 
-        software.addScreenshots(RELEASE, List.of(shot(1)), OTHER);
+        software.addScreenshots(RELEASE, List.of(shot(1)), OTHER, NOW);
 
         assertThat(software.screenshots(RELEASE).all()).containsExactly(shot(1));
         assertThat(software.screenshots(null).all()).isEmpty();
@@ -84,7 +86,7 @@ class SoftwareScreenshotsTest {
     void failsForAReleaseItDoesNotHave() {
         Software software = software();
 
-        assertThatThrownBy(() -> software.addScreenshots(UNKNOWN, List.of(shot(1)), ADMIN))
+        assertThatThrownBy(() -> software.addScreenshots(UNKNOWN, List.of(shot(1)), ADMIN, NOW))
                 .isInstanceOf(ReleaseNotFoundException.class);
         assertThatThrownBy(() -> software.screenshots(UNKNOWN)).isInstanceOf(ReleaseNotFoundException.class);
     }
@@ -93,8 +95,8 @@ class SoftwareScreenshotsTest {
     void removesAScreenshotAndTellsItsPictureIsDiscarded() {
         Software software = withShots();
 
-        software.removeScreenshot(null, shot(1).id(), MEMBER);
-        software.removeScreenshot(RELEASE, shot(4).id(), OTHER);
+        software.removeScreenshot(null, shot(1).id(), MEMBER, NOW);
+        software.removeScreenshot(RELEASE, shot(4).id(), OTHER, NOW);
 
         assertThat(software.screenshots(null).all()).containsExactly(shot(2));
         assertThat(software.screenshots(RELEASE).all()).containsExactly(shot(3));
@@ -109,9 +111,9 @@ class SoftwareScreenshotsTest {
     void doesNotRemoveAScreenshotOfAnotherPlace() {
         Software software = withShots();
 
-        assertThatThrownBy(() -> software.removeScreenshot(null, shot(3).id(), ADMIN))
+        assertThatThrownBy(() -> software.removeScreenshot(null, shot(3).id(), ADMIN, NOW))
                 .isInstanceOf(ScreenshotNotFoundException.class);
-        assertThatThrownBy(() -> software.removeScreenshot(RELEASE, shot(1).id(), ADMIN))
+        assertThatThrownBy(() -> software.removeScreenshot(RELEASE, shot(1).id(), ADMIN, NOW))
                 .isInstanceOf(ScreenshotNotFoundException.class);
     }
 
@@ -119,8 +121,8 @@ class SoftwareScreenshotsTest {
     void reordersTheScreenshots() {
         Software software = withShots();
 
-        software.reorderScreenshots(null, List.of(shot(2).id(), shot(1).id()), MEMBER);
-        software.reorderScreenshots(RELEASE, List.of(shot(4).id(), shot(3).id()), OTHER);
+        software.reorderScreenshots(null, List.of(shot(2).id(), shot(1).id()), MEMBER, NOW);
+        software.reorderScreenshots(RELEASE, List.of(shot(4).id(), shot(3).id()), OTHER, NOW);
 
         assertThat(software.screenshots(null).all()).containsExactly(shot(2), shot(1));
         assertThat(software.screenshots(RELEASE).all()).containsExactly(shot(4), shot(3));
@@ -131,7 +133,7 @@ class SoftwareScreenshotsTest {
     void refusesAnOutdatedOrder() {
         Software software = withShots();
 
-        assertThatThrownBy(() -> software.reorderScreenshots(null, List.of(shot(2).id()), MEMBER))
+        assertThatThrownBy(() -> software.reorderScreenshots(null, List.of(shot(2).id()), MEMBER, NOW))
                 .isInstanceOf(ScreenshotOrderOutdatedException.class);
         assertThat(software.screenshots(null).all()).containsExactly(shot(1), shot(2));
     }
@@ -140,16 +142,16 @@ class SoftwareScreenshotsTest {
     void screenshotsOfTheSoftwareAreChangedByWhoeverMayChangeTheSoftware() {
         Software software = withShots();
 
-        assertThatThrownBy(() -> software.addScreenshots(null, List.of(shot(5)), OTHER))
+        assertThatThrownBy(() -> software.addScreenshots(null, List.of(shot(5)), OTHER, NOW))
                 .isInstanceOf(ChangeForbiddenException.class);
-        assertThatThrownBy(() -> software.removeScreenshot(null, shot(1).id(), OTHER))
+        assertThatThrownBy(() -> software.removeScreenshot(null, shot(1).id(), OTHER, NOW))
                 .isInstanceOf(ChangeForbiddenException.class);
-        assertThatThrownBy(() -> software.reorderScreenshots(null, List.of(shot(2).id(), shot(1).id()), OTHER))
+        assertThatThrownBy(() -> software.reorderScreenshots(null, List.of(shot(2).id(), shot(1).id()), OTHER, NOW))
                 .isInstanceOf(ChangeForbiddenException.class);
-        assertThatThrownBy(() -> software.addScreenshots(null, List.of(shot(5)), Actor.anonymous()))
+        assertThatThrownBy(() -> software.addScreenshots(null, List.of(shot(5)), Actor.anonymous(), NOW))
                 .isInstanceOf(SignInRequiredException.class);
 
-        software.addScreenshots(null, List.of(shot(5)), ADMIN);
+        software.addScreenshots(null, List.of(shot(5)), ADMIN, NOW);
         assertThat(software.screenshots(null).all()).containsExactly(shot(1), shot(2), shot(5));
     }
 
@@ -159,15 +161,16 @@ class SoftwareScreenshotsTest {
         Actor stranger = new Actor(
                 new UserId(UUID.fromString("00000000-0000-0000-00aa-000000000009")), Set.of(UserGroup.MEMBER));
 
-        assertThatThrownBy(() -> software.addScreenshots(RELEASE, List.of(shot(5)), stranger))
+        assertThatThrownBy(() -> software.addScreenshots(RELEASE, List.of(shot(5)), stranger, NOW))
                 .isInstanceOf(ChangeForbiddenException.class);
-        assertThatThrownBy(() -> software.removeScreenshot(RELEASE, shot(3).id(), stranger))
+        assertThatThrownBy(() -> software.removeScreenshot(RELEASE, shot(3).id(), stranger, NOW))
                 .isInstanceOf(ChangeForbiddenException.class);
-        assertThatThrownBy(() -> software.reorderScreenshots(RELEASE, List.of(shot(4).id(), shot(3).id()), stranger))
+        assertThatThrownBy(
+                        () -> software.reorderScreenshots(RELEASE, List.of(shot(4).id(), shot(3).id()), stranger, NOW))
                 .isInstanceOf(ChangeForbiddenException.class);
 
         // Whoever added the software changes its releases too.
-        software.addScreenshots(RELEASE, List.of(shot(5)), MEMBER);
+        software.addScreenshots(RELEASE, List.of(shot(5)), MEMBER, NOW);
         assertThat(software.screenshots(RELEASE).all()).containsExactly(shot(3), shot(4), shot(5));
     }
 
@@ -175,7 +178,7 @@ class SoftwareScreenshotsTest {
     void removingAReleaseDiscardsItsScreenshots() {
         Software software = withShots();
 
-        software.removeRelease(RELEASE, OTHER);
+        software.removeRelease(RELEASE, OTHER, NOW);
 
         assertThat(software.pullEvents())
                 .containsExactlyInAnyOrder(
@@ -218,7 +221,8 @@ class SoftwareScreenshotsTest {
                         ScreenshotFormat.VECTOR_256,
                         new ScreenshotFileName("elite.v6c"),
                         32786)),
-                MEMBER);
+                MEMBER,
+                NOW);
 
         assertThat(software.screenshotsOfNewSizes(List.of(ScreenshotImages.image(ScreenshotImages.pngOf(500)))))
                 .isEmpty();

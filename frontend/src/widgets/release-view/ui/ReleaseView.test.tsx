@@ -47,6 +47,7 @@ const FIRST_SHOT = {id: '00000000-0000-0000-0055-000000000001', url: '/api/scree
 const AROUND: readonly (readonly [string, () => Response])[] = [
     ['/api/auth/me', noContent()],
     [`/api/releases/${RELEASE}/comments`, json([])],
+    [`/api/journal/release/${RELEASE}`, json([])],
 ];
 const SECOND_SHOT = {id: '00000000-0000-0000-0055-000000000002', url: '/api/screenshots/00000000-0000-0000-0055-000000000002'};
 
@@ -155,6 +156,26 @@ describe(ReleaseView, () => {
 
         await expect(screen.findByRole('heading', {level: 1, name: 'Elite AY'})).resolves.toBeInTheDocument();
         expect(screen.queryByRole('list', {name: 'Credits'})).not.toBeInTheDocument();
+    });
+
+    it('shows who touched the release, when and how, the latest first', async () => {
+        stubFetchRoutes(new Map([...AROUND,
+            [`/api/software/${ID}`, json(ELITE)],
+            [`/api/software/${ID}/releases`, json([AY_MOD])],
+            [`/api/software/${ID}/releases/${RELEASE}/screenshots`, json([])],
+            [`/api/journal/release/${RELEASE}`, json([
+                {at: '2026-12-03T10:00:00Z', user: 'Zork', action: 'pictures.add'},
+                {at: '2026-03-04T05:06:07Z', user: null, action: 'release.create'},
+            ])],
+        ]));
+        renderWithQueries(<CurrentUserProvider><MemoryRouter><ReleaseView softwareId={ID} releaseId={RELEASE}/></MemoryRouter></CurrentUserProvider>);
+
+        const history = await screen.findByRole('region', {name: 'History'});
+
+        await waitFor(() => {
+            expect(within(history).getAllByRole('listitem').map((item) => item.textContent.replaceAll(/\s+/gu, ' ').trim()))
+                .toStrictEqual(['3 December 2026 Zork Added pictures', '4 March 2026 Added the release']);
+        });
     });
 
     it('tells who added the release and when', async () => {

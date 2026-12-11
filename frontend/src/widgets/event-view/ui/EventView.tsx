@@ -1,4 +1,6 @@
 import {type ReactNode, useEffect, useId} from 'react';
+import {useInViewport} from '@/shared/lib/screen';
+import {EntryHistory, EntryHistoryProvider, type JournaledEntry} from '@/features/journal/entry-history';
 import {useTranslation} from 'react-i18next';
 import {useLocation} from 'react-router';
 import {
@@ -66,6 +68,7 @@ function LoadedView({id}: EventViewProps) {
             <Stack gap="xl">
                 <Header event={event}/>
                 <EventCompoResultsProvider event={id}><Compos event={id} canChange={event.canChange}/></EventCompoResultsProvider>
+                <History entry={{type: 'event', id}}/>
             </Stack>
         </PageLayout>
     );
@@ -194,4 +197,10 @@ function Compo({event, compo, canChange}: {readonly event: string; readonly comp
             </Stack>
         </section>
     );
+}
+
+/** Who touched the entry, when and how, asked for once the block comes into view. */
+function History({entry}: {readonly entry: JournaledEntry}) {
+    const [ref, visible] = useInViewport();
+    return <EntryHistoryProvider entry={entry} enabled={visible}><EntryHistory viewportRef={ref}/></EntryHistoryProvider>;
 }

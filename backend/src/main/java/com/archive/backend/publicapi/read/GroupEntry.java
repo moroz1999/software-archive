@@ -21,7 +21,8 @@ public record GroupEntry(
         List<Reference> groups,
         List<Location> locations,
         List<ExternalOrigin> origins,
-        Instant addedAt) {
+        Instant addedAt,
+        Instant modifiedAt) {
 
     /** A member: a person, or a label with the person it belongs to once that is found out. */
     public record Member(

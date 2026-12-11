@@ -1,5 +1,6 @@
 package com.archive.backend.author.domain;
 
+import static com.archive.backend.journal.JournalTesting.NOW;
 import static com.archive.backend.user.TestActors.ADMIN;
 import static com.archive.backend.user.TestActors.MEMBER;
 import static com.archive.backend.user.TestActors.MEMBER_ID;
@@ -27,7 +28,8 @@ class AuthorPermissionsTest {
                 null,
                 List.of(),
                 new Locations(List.of()),
-                addedBy);
+                addedBy,
+                NOW);
     }
 
     @Test

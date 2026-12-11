@@ -1,4 +1,7 @@
 import type {ReactNode} from 'react';
+import {Stack} from '@/shared/ui/stack';
+import {useInViewport} from '@/shared/lib/screen';
+import {EntryHistory, EntryHistoryProvider, type JournaledEntry} from '@/features/journal/entry-history';
 import {useTranslation} from 'react-i18next';
 import {CATEGORIES_PATH, CategoryDetailsProvider, CategoryForm, CategoryFormSkeleton, CategoryTreeProvider, useCategoryDetails} from '@/entities/categories';
 import {DeleteCategoryButton} from '@/features/category/delete';
@@ -28,7 +31,7 @@ export function CategoryEditor(props: CategoryEditorProps) {
     );
 }
 
-function LoadedEditor({onSaved, onDeleted, navigation}: CategoryEditorProps) {
+function LoadedEditor({id, onSaved, onDeleted, navigation}: CategoryEditorProps) {
     const {t} = useTranslation();
     const query = useCategoryDetails();
     const skeleton = useSkeleton(query);
@@ -48,12 +51,21 @@ function LoadedEditor({onSaved, onDeleted, navigation}: CategoryEditorProps) {
     return (
         <PageLayout title={t('actions.editCategory')} actions={<DeleteCategoryButton category={query.data} onDeleted={onDeleted}/>}>
             {navigation}
-            <EditCategoryProvider category={query.data} onSaved={onSaved}>
-                <CategoryForm
-                    submitLabel={t('actions.save')}
-                    actions={<Button href={CATEGORIES_PATH} color="secondary">{t('actions.cancel')}</Button>}
-                />
-            </EditCategoryProvider>
+            <Stack gap="xl">
+                <EditCategoryProvider category={query.data} onSaved={onSaved}>
+                    <CategoryForm
+                        submitLabel={t('actions.save')}
+                        actions={<Button href={CATEGORIES_PATH} color="secondary">{t('actions.cancel')}</Button>}
+                    />
+                </EditCategoryProvider>
+                <History entry={{type: 'category', id}}/>
+            </Stack>
         </PageLayout>
     );
+}
+
+/** Who touched the entry, when and how, asked for once the block comes into view. */
+function History({entry}: {readonly entry: JournaledEntry}) {
+    const [ref, visible] = useInViewport();
+    return <EntryHistoryProvider entry={entry} enabled={visible}><EntryHistory viewportRef={ref}/></EntryHistoryProvider>;
 }

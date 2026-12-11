@@ -2,6 +2,10 @@ package com.archive.backend.software.app;
 
 import com.archive.backend.category.domain.CategoryId;
 import com.archive.backend.category.domain.CategorySets;
+import com.archive.backend.journal.domain.EntryRef;
+import com.archive.backend.journal.domain.JournalAction;
+import com.archive.backend.journal.domain.JournalEntry;
+import com.archive.backend.journal.domain.JournalRepository;
 import com.archive.backend.software.domain.Screenshot;
 import com.archive.backend.software.domain.ScreenshotId;
 import com.archive.backend.software.domain.ScreenshotImage;
@@ -11,6 +15,8 @@ import com.archive.backend.software.domain.SoftwareCreditSets;
 import com.archive.backend.software.domain.SoftwareNotFoundException;
 import com.archive.backend.software.domain.SoftwareRepository;
 import com.archive.backend.software.domain.SoftwareSupplement;
+import java.time.Clock;
+import java.time.Instant;
 import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.List;
@@ -35,6 +41,8 @@ public class SupplementSoftwareHandler {
     private final SoftwareCreditSets creditSets;
     private final ScreenshotPictureRepository files;
     private final ApplicationEventPublisher events;
+    private final JournalRepository journal;
+    private final Clock clock;
 
     @Transactional
     public Set<SoftwareSupplement> handle(SupplementSoftwareCommand c) {
@@ -42,30 +50,34 @@ public class SupplementSoftwareHandler {
         software.requireChangeableBy(c.actor());
         Set<CategoryId> categories = new HashSet<>(software.getCategories().ids());
         categories.addAll(c.categories());
+        Instant now = clock.instant();
         Set<SoftwareSupplement> supplements = EnumSet.noneOf(SoftwareSupplement.class);
         supplements.addAll(software.supplement(
                 c.description(),
                 c.releaseDate(),
                 c.preservation(),
                 categorySets.of(categories),
-                creditSets.of(c.credits())));
-        if (software.supplementLineage(c.lineage())) {
+                creditSets.of(c.credits()),
+                now));
+        if (software.supplementLineage(c.lineage(), now)) {
             supplements.add(SoftwareSupplement.LINEAGE);
         }
-        c.links().forEach(software::addLink);
+        c.links().forEach(link -> software.addLink(link, now));
         List<ScreenshotImage> images = software.screenshotsOfNewSizes(c.screenshots());
         List<Screenshot> added = images.stream()
                 .map(image ->
                         new Screenshot(new ScreenshotId(UUID.randomUUID()), image.format(), image.name(), image.size()))
                 .toList();
         if (!added.isEmpty()) {
-            software.addScreenshots(null, added, c.actor());
+            software.addScreenshots(null, added, c.actor(), now);
             supplements.add(SoftwareSupplement.SCREENSHOTS);
             for (int i = 0; i < added.size(); i++) {
                 files.store(added.get(i).id(), images.get(i));
             }
         }
         repository.save(software);
+        journal.save(
+                JournalEntry.of(c.actor(), now, JournalAction.SOFTWARE_SUPPLEMENT, EntryRef.of(software.getId()), c));
         software.pullEvents().forEach(events::publishEvent);
         return supplements;
     }

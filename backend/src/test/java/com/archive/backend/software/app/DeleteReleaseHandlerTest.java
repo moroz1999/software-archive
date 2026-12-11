@@ -1,5 +1,7 @@
 package com.archive.backend.software.app;
 
+import static com.archive.backend.journal.JournalTesting.CLOCK;
+import static com.archive.backend.journal.JournalTesting.NO_JOURNAL;
 import static com.archive.backend.software.app.ReleaseFixtures.AY_MOD;
 import static com.archive.backend.software.app.ReleaseFixtures.ELITE;
 import static com.archive.backend.software.app.ReleaseFixtures.UNKNOWN;
@@ -16,7 +18,7 @@ import org.junit.jupiter.api.Test;
 class DeleteReleaseHandlerTest {
 
     private final InMemorySoftwareRepository repository = new InMemorySoftwareRepository();
-    private final DeleteReleaseHandler handler = new DeleteReleaseHandler(repository, event -> {});
+    private final DeleteReleaseHandler handler = new DeleteReleaseHandler(repository, event -> {}, NO_JOURNAL, CLOCK);
 
     @Test
     void removesTheReleaseFromItsSoftware() {

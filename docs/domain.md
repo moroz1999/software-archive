@@ -59,6 +59,10 @@ Detailed logic and structure: [domain/imports.md](domain/imports.md)
 Read-only access for outside readers to everything the archive keeps, except users.
 Detailed logic and structure: [domain/public-api.md](domain/public-api.md)
 
+### journal
+Who did what to the entries of the archive and when, and when every entry was last changed.
+Detailed logic and structure: [domain/journal.md](domain/journal.md)
+
 ### ai-assistant
 The chat assistant of trusted editors: it researches the archive and proposes plans of changes that the editor approves.
 Detailed logic and structure: [domain/ai-assistant.md](domain/ai-assistant.md)

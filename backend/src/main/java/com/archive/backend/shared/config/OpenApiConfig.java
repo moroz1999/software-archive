@@ -24,6 +24,8 @@ import com.archive.backend.importer.domain.run.ImportRunState;
 import com.archive.backend.importer.domain.run.SkipReason;
 import com.archive.backend.importer.domain.run.TakenAuthor;
 import com.archive.backend.importer.domain.source.SourceWarning;
+import com.archive.backend.journal.domain.EntryType;
+import com.archive.backend.journal.domain.JournalAction;
 import com.archive.backend.search.domain.CatalogOrder;
 import com.archive.backend.search.domain.FoundKind;
 import com.archive.backend.shared.domain.Language;
@@ -143,7 +145,9 @@ class OpenApiConfig {
             entry("PlanStatus", codes(PlanStatus.values(), PlanStatus::code)),
             entry("PlanActionStatus", codes(PlanActionStatus.values(), PlanActionStatus::code)),
             entry("RunType", codes(RunType.values(), RunType::code)),
-            entry("RunStatus", codes(RunStatus.values(), RunStatus::code))));
+            entry("RunStatus", codes(RunStatus.values(), RunStatus::code)),
+            entry("JournalAction", codes(JournalAction.values(), JournalAction::code)),
+            entry("JournalEntryType", codes(EntryType.values(), EntryType::code))));
 
     private static <E> List<String> codes(E[] values, Function<E, String> code) {
         return Arrays.stream(values).map(code).toList();

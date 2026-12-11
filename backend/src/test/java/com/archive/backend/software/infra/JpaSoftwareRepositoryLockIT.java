@@ -1,5 +1,6 @@
 package com.archive.backend.software.infra;
 
+import static com.archive.backend.journal.JournalTesting.NOW;
 import static com.archive.backend.user.TestActors.BY_OTHER;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -66,7 +67,8 @@ class JpaSoftwareRepositoryLockIT {
                 HardwareSet.restore(Platform.VECTOR, Set.of()),
                 CategorySet.EMPTY,
                 SoftwareCredits.EMPTY,
-                BY_OTHER)));
+                BY_OTHER,
+                NOW)));
     }
 
     @AfterEach

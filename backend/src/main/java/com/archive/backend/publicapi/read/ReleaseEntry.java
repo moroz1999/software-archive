@@ -22,7 +22,8 @@ public record ReleaseEntry(
         List<Picture> pictures,
         @Nullable Archive archive,
         @Nullable ReleaseFile files,
-        Instant addedAt) {
+        Instant addedAt,
+        Instant modifiedAt) {
 
     public record Archive(String fileName, long size) {}
 

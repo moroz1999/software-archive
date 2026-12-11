@@ -3,6 +3,9 @@ package com.archive.backend.author.app;
 import static com.archive.backend.author.app.AuthorFixtures.ZED;
 import static com.archive.backend.author.app.AuthorFixtures.ZED_LABEL;
 import static com.archive.backend.author.app.AuthorFixtures.zed;
+import static com.archive.backend.journal.JournalTesting.CLOCK;
+import static com.archive.backend.journal.JournalTesting.NOW;
+import static com.archive.backend.journal.JournalTesting.NO_JOURNAL;
 import static com.archive.backend.user.TestActors.ADMIN;
 import static com.archive.backend.user.TestActors.BY_OTHER;
 import static com.archive.backend.user.TestActors.MEMBER;
@@ -38,12 +41,13 @@ class AttachLabelToAuthorHandlerTest {
     private final InMemoryAuthorRepository authors = new InMemoryAuthorRepository();
     private final InMemoryLabelRepository labels = new InMemoryLabelRepository();
     private final List<Object> events = new ArrayList<>();
-    private final AttachLabelToAuthorHandler handler = new AttachLabelToAuthorHandler(authors, labels, events::add);
+    private final AttachLabelToAuthorHandler handler =
+            new AttachLabelToAuthorHandler(authors, labels, events::add, NO_JOURNAL, CLOCK);
 
     @BeforeEach
     void storeZedAndALabelOfNobody() {
         authors.save(zed());
-        labels.save(Label.restore(BOB, new LabelName("Bob"), new Locations(List.of()), BY_OTHER));
+        labels.save(Label.restore(BOB, new LabelName("Bob"), new Locations(List.of()), BY_OTHER, NOW));
     }
 
     @Test
@@ -53,8 +57,8 @@ class AttachLabelToAuthorHandlerTest {
         assertThat(authors.findById(ZED)).hasValueSatisfying(author -> {
             assertThat(author.getLabels().all())
                     .containsExactly(
-                            new OwnLabel(ZED_LABEL, new LabelName("Zed"), BY_OTHER),
-                            new OwnLabel(BOB, new LabelName("Bob"), BY_OTHER));
+                            new OwnLabel(ZED_LABEL, new LabelName("Zed"), BY_OTHER, NOW),
+                            new OwnLabel(BOB, new LabelName("Bob"), BY_OTHER, NOW));
             assertThat(author.getLabels().display()).isEqualTo(ZED_LABEL);
         });
     }

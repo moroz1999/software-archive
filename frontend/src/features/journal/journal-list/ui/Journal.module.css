@@ -1,0 +1,7 @@
+.parameters {
+    margin: 0;
+    font-family: var(--journal-parameters-font-family);
+    font-size: var(--journal-parameters-font-size);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}

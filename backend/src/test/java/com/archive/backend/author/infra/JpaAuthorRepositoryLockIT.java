@@ -1,5 +1,6 @@
 package com.archive.backend.author.infra;
 
+import static com.archive.backend.journal.JournalTesting.NOW;
 import static com.archive.backend.user.TestActors.BY_OTHER;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -50,7 +51,7 @@ class JpaAuthorRepositoryLockIT {
         another = new TransactionTemplate(transactions);
         another.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
         transaction.executeWithoutResult(status -> repository.save(
-                Author.create(ID, new RealName("John Doe"), null, List.of(), new Locations(List.of()), BY_OTHER)));
+                Author.create(ID, new RealName("John Doe"), null, List.of(), new Locations(List.of()), BY_OTHER, NOW)));
     }
 
     @AfterEach

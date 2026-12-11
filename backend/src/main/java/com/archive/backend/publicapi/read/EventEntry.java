@@ -1,5 +1,6 @@
 package com.archive.backend.publicapi.read;
 
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
@@ -17,7 +18,8 @@ public record EventEntry(
         @Nullable String description,
         @Nullable String website,
         List<Location> locations,
-        List<Compo> compos) {
+        List<Compo> compos,
+        Instant modifiedAt) {
 
     public record Compo(
             UUID id,

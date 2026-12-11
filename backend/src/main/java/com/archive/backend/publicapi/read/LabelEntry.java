@@ -15,7 +15,8 @@ public record LabelEntry(
         List<Reference> groups,
         List<Location> locations,
         List<ExternalOrigin> origins,
-        Instant addedAt) {
+        Instant addedAt,
+        Instant modifiedAt) {
 
     /** The {@code person} or the {@code group} the label belongs to, under its main name. */
     public record Owner(String type, UUID id, String name) {}

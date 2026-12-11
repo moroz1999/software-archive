@@ -46,7 +46,9 @@ const NO_RELEASES: readonly [string, () => Response] = [RELEASES_URL, json([])];
 const ME: readonly [string, () => Response] = ['/api/auth/me', noContent()];
 /** The discussion of the group, empty, asked by every view of it. */
 const NO_COMMENTS: readonly [string, () => Response] = [`/api/groups/${ID}/comments`, json([])];
-const NO_SOFTWARE = new Map([NO_COMMENTS, ME, [SOFTWARE_URL, json([])], NO_RELEASES]);
+/** The history of the group, empty, asked by every view of it. */
+const NO_HISTORY: readonly [string, () => Response] = [`/api/journal/group/${ID}`, json([])];
+const NO_SOFTWARE = new Map([NO_COMMENTS, ME, NO_HISTORY, [SOFTWARE_URL, json([])], NO_RELEASES, NO_HISTORY]);
 const RELEASE_SOFTWARE = '00000000-0000-0000-0001-000000000031';
 const RELEASE = '00000000-0000-0000-0007-000000000031';
 const ELITE = '00000000-0000-0000-0001-000000000001';
@@ -94,7 +96,7 @@ describe(GroupView, () => {
 
 
     it('lists the releases the group is credited on as cards with its roles', async () => {
-        stubFetchAround(new Map([NO_COMMENTS, ME, [SOFTWARE_URL, json([])], [RELEASES_URL, json([
+        stubFetchAround(new Map([NO_COMMENTS, ME, NO_HISTORY, [SOFTWARE_URL, json([])], [RELEASES_URL, json([
             {
                 id: RELEASE, softwareId: RELEASE_SOFTWARE, softwareTitle: 'Elite', title: 'Elite AY', version: '1.1', type: 'adaptation',
                 releaseDate: '1987', screenshots: [], credits: [{as: 'CRW', roles: ['release', 'unknown']}],
@@ -123,7 +125,7 @@ describe(GroupView, () => {
     });
 
     it('lists the software the group is credited on as cards with its roles', async () => {
-        stubFetchAround(new Map([NO_COMMENTS, ME, NO_RELEASES, [SOFTWARE_URL, json([
+        stubFetchAround(new Map([NO_COMMENTS, ME, NO_HISTORY, NO_RELEASES, [SOFTWARE_URL, json([
             {id: ELITE, title: 'Elite', releaseDate: '1985', screenshots: [], madeBy: ['Crew'], credits: [{as: null, roles: ['developer']}]},
             {id: TETRIS, title: 'Tetris', releaseDate: null, screenshots: [], madeBy: [], credits: [{as: 'CRW', roles: ['publisher']}]},
         ])]]), json(CREW));
@@ -264,6 +266,22 @@ describe(GroupView, () => {
         await screen.findByRole('heading', {level: 1, name: 'Crew Ltd'});
 
         expect(screen.queryByRole('button', {name: 'Actions'})).not.toBeInTheDocument();
+    });
+
+    it('shows who touched the group, when and how, the latest first', async () => {
+        stubFetchAround(new Map([...NO_SOFTWARE, [`/api/journal/group/${ID}`, json([
+            {at: '2026-12-03T10:00:00Z', user: 'Zork', action: 'group.update'},
+            {at: '2026-11-01T10:00:00Z', user: 'Zed', action: 'label.merge-into-group'},
+            {at: '2026-03-04T05:06:07Z', user: null, action: 'group.create'},
+        ])]]), json(CREW));
+        renderView();
+
+        const history = await screen.findByRole('region', {name: 'History'});
+
+        await waitFor(() => {
+            expect(within(history).getAllByRole('listitem').map((item) => item.textContent.replaceAll(/\s+/gu, ' ').trim()))
+                .toStrictEqual(['3 December 2026 Zork Edited the group', '1 November 2026 Zed Merged a label into the group', '4 March 2026 Added the group']);
+        });
     });
 
     it('tells who added the group and when', async () => {

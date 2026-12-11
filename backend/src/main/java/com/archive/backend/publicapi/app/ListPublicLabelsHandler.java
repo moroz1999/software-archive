@@ -15,6 +15,6 @@ public class ListPublicLabelsHandler {
 
     @Transactional(readOnly = true)
     public Page<ListedAuthor> handle(ListPublicLabelsQuery q) {
-        return reads.findLabels(q.page().number(), q.page().size());
+        return reads.findLabels(q.modifiedSince(), q.page().number(), q.page().size());
     }
 }

@@ -23,4 +23,5 @@ public record PublicLabelDto(
 
         List<PublicLocationDto> locations,
         List<PublicOriginDto> origins,
-        Instant addedAt) {}
+        Instant addedAt,
+        Instant modifiedAt) {}

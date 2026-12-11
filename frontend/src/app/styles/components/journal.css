@@ -1,0 +1,5 @@
+:root {
+    /* The command an action was done with, as JSON. */
+    --journal-parameters-font-family: var(--font-family-mono);
+    --journal-parameters-font-size: var(--font-size-sm);
+}

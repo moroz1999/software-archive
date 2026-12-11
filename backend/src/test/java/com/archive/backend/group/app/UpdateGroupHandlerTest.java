@@ -8,6 +8,8 @@ import static com.archive.backend.group.app.GroupFixtures.NORWAY;
 import static com.archive.backend.group.app.GroupFixtures.crew;
 import static com.archive.backend.group.app.GroupFixtures.groupTypes;
 import static com.archive.backend.group.app.GroupFixtures.places;
+import static com.archive.backend.journal.JournalTesting.CLOCK;
+import static com.archive.backend.journal.JournalTesting.NO_JOURNAL;
 import static com.archive.backend.user.TestActors.ADMIN;
 import static com.archive.backend.user.TestActors.MEMBER;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -35,7 +37,7 @@ class UpdateGroupHandlerTest {
 
     private final InMemoryGroupRepository repository = new InMemoryGroupRepository();
     private final UpdateGroupHandler handler = new UpdateGroupHandler(
-            repository, groupTypes(), places(), new GroupMemberSets(reference -> true), event -> {});
+            repository, groupTypes(), places(), new GroupMemberSets(reference -> true), event -> {}, NO_JOURNAL, CLOCK);
 
     @Test
     void storesTheEditedGroup() {

@@ -2,6 +2,7 @@ package com.archive.backend.label.domain;
 
 import com.archive.backend.shared.domain.ddd.ValueObject;
 import com.archive.backend.user.domain.AddedBy;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -30,8 +31,8 @@ public final class OwnLabels {
     /**
      * The labels of a new owner, the new ones added by {@code adder}.
      */
-    public static OwnLabels of(List<LabelDraft> drafts, AddedBy adder) {
-        return new OwnLabels(List.of(), null).replace(drafts, adder);
+    public static OwnLabels of(List<LabelDraft> drafts, AddedBy adder, Instant now) {
+        return new OwnLabels(List.of(), null).replace(drafts, adder, now);
     }
 
     /**
@@ -49,10 +50,10 @@ public final class OwnLabels {
      * The labels the drafts give: drafted labels of its own are renamed and marked, new ones are added by
      * {@code adder}, the rest are dropped.
      */
-    public OwnLabels replace(List<LabelDraft> drafts, AddedBy adder) {
+    public OwnLabels replace(List<LabelDraft> drafts, AddedBy adder, Instant now) {
         Map<LabelId, OwnLabel> own = all.stream().collect(Collectors.toMap(OwnLabel::id, Function.identity()));
         List<OwnLabel> labels =
-                drafts.stream().map(draft -> renamed(draft, own, adder)).toList();
+                drafts.stream().map(draft -> renamed(draft, own, adder, now)).toList();
         if (drafts.stream().filter(LabelDraft::display).count() > 1) {
             throw new LabelDisplayNameException();
         }
@@ -65,16 +66,17 @@ public final class OwnLabels {
         return new OwnLabels(labels, marked);
     }
 
-    private static OwnLabel renamed(LabelDraft draft, Map<LabelId, OwnLabel> own, AddedBy adder) {
+    private static OwnLabel renamed(LabelDraft draft, Map<LabelId, OwnLabel> own, AddedBy adder, Instant now) {
         LabelId id = draft.id();
         if (id == null) {
-            return new OwnLabel(new LabelId(UUID.randomUUID()), draft.name(), adder);
+            return new OwnLabel(new LabelId(UUID.randomUUID()), draft.name(), adder, now);
         }
         OwnLabel label = own.get(id);
         if (label == null) {
             throw new LabelNotOwnException();
         }
-        return new OwnLabel(id, draft.name(), label.addedBy());
+        // A label kept under its name is not changed by its owner's edit.
+        return draft.name().equals(label.name()) ? label : new OwnLabel(id, draft.name(), label.addedBy(), now);
     }
 
     /**

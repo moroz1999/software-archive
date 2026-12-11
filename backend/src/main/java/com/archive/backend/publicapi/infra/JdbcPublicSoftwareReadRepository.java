@@ -18,6 +18,8 @@ import com.archive.backend.publicapi.read.SoftwareReference;
 import com.archive.backend.software.read.ReleaseDateSql;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Timestamp;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -39,16 +41,17 @@ public class JdbcPublicSoftwareReadRepository implements PublicSoftwareReadRepos
     private final JdbcClient jdbc;
 
     @Override
-    public Page<SoftwareItem> findSoftware(@Nullable String platform, int page, int size) {
+    public Page<SoftwareItem> findSoftware(@Nullable String platform, @Nullable Instant since, int page, int size) {
         Map<String, Object> params = new HashMap<>();
-        String from = "software s";
+        String from = PublicSql.changedSince("software s", "s.modified_at", since, params);
         if (platform != null) {
-            from += " WHERE s.platform_code = :platform";
+            from += (since == null ? " WHERE " : " AND ") + "s.platform_code = :platform";
             params.put("platform", platform);
         }
         return PublicSql.page(
                 jdbc,
-                "s.id, s.title, s.platform_code, " + ReleaseDateSql.of("s") + " AS release_date, s.created_at",
+                "s.id, s.title, s.platform_code, " + ReleaseDateSql.of("s")
+                        + " AS release_date, s.created_at, s.modified_at",
                 from,
                 "s.id",
                 params,
@@ -59,7 +62,8 @@ public class JdbcPublicSoftwareReadRepository implements PublicSoftwareReadRepos
                         rs.getString("title"),
                         rs.getString("platform_code"),
                         rs.getString("release_date"),
-                        instant(rs, "created_at")));
+                        instant(rs, "created_at"),
+                        instant(rs, "modified_at")));
     }
 
     @Override
@@ -67,7 +71,7 @@ public class JdbcPublicSoftwareReadRepository implements PublicSoftwareReadRepos
         return jdbc.sql("""
                         SELECT s.id, s.title, s.description, s.instructions, %s AS release_date, s.preservation,
                                s.platform_code, %s AS platform_names, s.lineage_kind, s.lineage_reliability,
-                               s.lineage_rework, s.lineage_source, s.created_at
+                               s.lineage_rework, s.lineage_source, s.created_at, s.modified_at
                         FROM software s
                         WHERE s.id = :id
                         """.formatted(ReleaseDateSql.of("s"), PLATFORM_NAMES))
@@ -96,14 +100,20 @@ public class JdbcPublicSoftwareReadRepository implements PublicSoftwareReadRepos
                         PublicSql.origins(jdbc, "SOFTWARE", id),
                         pictures(id),
                         releasesOf(id),
-                        instant(rs, "created_at")))
+                        instant(rs, "created_at"),
+                        instant(rs, "modified_at")))
                 .optional();
     }
 
     @Override
-    public Page<ReleaseItem> findReleases(@Nullable UUID software, @Nullable String platform, int page, int size) {
+    public Page<ReleaseItem> findReleases(
+            @Nullable UUID software, @Nullable String platform, @Nullable Instant since, int page, int size) {
         Map<String, Object> params = new HashMap<>();
         List<String> conditions = new ArrayList<>();
+        if (since != null) {
+            conditions.add("r.modified_at >= :since");
+            params.put("since", Timestamp.from(since));
+        }
         if (software != null) {
             conditions.add("r.software_id = :software");
             params.put("software", software);
@@ -121,7 +131,8 @@ public class JdbcPublicSoftwareReadRepository implements PublicSoftwareReadRepos
     public Optional<ReleaseEntry> findRelease(UUID id) {
         return jdbc.sql("""
                         SELECT r.id, r.software_id, s.title AS software_title, r.title, r.version, r.type,
-                               %s AS release_date, r.description, r.archive_file_name, r.archive_size, r.created_at
+                               %s AS release_date, r.description, r.archive_file_name, r.archive_size, r.created_at,
+                               r.modified_at
                         FROM software_release r
                         JOIN software s ON s.id = r.software_id
                         WHERE r.id = :id
@@ -143,13 +154,14 @@ public class JdbcPublicSoftwareReadRepository implements PublicSoftwareReadRepos
                             releasePictures(id),
                             archive == null ? null : new ReleaseEntry.Archive(archive, rs.getLong("archive_size")),
                             archive == null ? null : files(id),
-                            instant(rs, "created_at"));
+                            instant(rs, "created_at"),
+                            instant(rs, "modified_at"));
                 })
                 .optional();
     }
 
     private static final String RELEASE_ITEM = "r.id, r.software_id, r.title, r.version, r.type, "
-            + ReleaseDateSql.of("r") + " AS release_date, r.created_at";
+            + ReleaseDateSql.of("r") + " AS release_date, r.created_at, r.modified_at";
 
     private static ReleaseItem releaseItem(ResultSet rs) throws SQLException {
         return new ReleaseItem(
@@ -159,7 +171,8 @@ public class JdbcPublicSoftwareReadRepository implements PublicSoftwareReadRepos
                 rs.getString("version"),
                 rs.getString("type"),
                 rs.getString("release_date"),
-                instant(rs, "created_at"));
+                instant(rs, "created_at"),
+                instant(rs, "modified_at"));
     }
 
     private List<ReleaseItem> releasesOf(UUID software) {

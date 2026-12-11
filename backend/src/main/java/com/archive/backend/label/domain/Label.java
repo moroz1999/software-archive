@@ -5,6 +5,7 @@ import com.archive.backend.shared.domain.ddd.AggregateRoot;
 import com.archive.backend.shared.domain.ddd.DomainEvent;
 import com.archive.backend.user.domain.Actor;
 import com.archive.backend.user.domain.AddedBy;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -24,30 +25,33 @@ public final class Label {
     private Locations locations;
     /** Whoever added the label may change it (docs/domain/users.md). */
     private final AddedBy addedBy;
+    /** When the label was last changed (docs/domain/journal.md). */
+    private Instant modifiedAt;
 
     @Getter(lombok.AccessLevel.NONE)
     private final List<DomainEvent> events = new ArrayList<>();
 
-    private Label(LabelId id, LabelName name, Locations locations, AddedBy addedBy) {
+    private Label(LabelId id, LabelName name, Locations locations, AddedBy addedBy, Instant modifiedAt) {
         this.id = Objects.requireNonNull(id, "id");
         this.name = Objects.requireNonNull(name, "name");
         this.locations = Objects.requireNonNull(locations, "locations");
         this.addedBy = Objects.requireNonNull(addedBy, "addedBy");
+        this.modifiedAt = Objects.requireNonNull(modifiedAt, "modifiedAt");
     }
 
     /**
      * A label read back from storage.
      */
-    public static Label restore(LabelId id, LabelName name, Locations locations, AddedBy addedBy) {
-        return new Label(id, name, locations, addedBy);
+    public static Label restore(LabelId id, LabelName name, Locations locations, AddedBy addedBy, Instant modifiedAt) {
+        return new Label(id, name, locations, addedBy, modifiedAt);
     }
 
     /**
      * A new label of nobody with its locations, added by the signed-in user who gives it.
      */
-    public static Label create(LabelId id, LabelName name, Locations locations, Actor actor) {
+    public static Label create(LabelId id, LabelName name, Locations locations, Actor actor, Instant now) {
         actor.requireAllowed(actor.mayAddEntries());
-        Label label = new Label(id, name, locations, AddedBy.of(actor));
+        Label label = new Label(id, name, locations, AddedBy.of(actor), now);
         label.events.add(new LabelCreated(id));
         return label;
     }
@@ -65,8 +69,9 @@ public final class Label {
     /**
      * Renames and relocates the label; it stays the same label, with its credits and memberships.
      */
-    public void edit(LabelName name, Locations locations, Actor actor) {
+    public void edit(LabelName name, Locations locations, Actor actor, Instant now) {
         requireChangeableBy(actor);
+        this.modifiedAt = Objects.requireNonNull(now, "now");
         this.name = Objects.requireNonNull(name, "name");
         this.locations = Objects.requireNonNull(locations, "locations");
         events.add(new LabelChanged(id));
@@ -76,7 +81,8 @@ public final class Label {
      * Takes in a label found out to be a duplicate of this one: its places are added to these, and its credits,
      * memberships and remembered origin become this label's before it goes.
      */
-    public void absorb(Label label) {
+    public void absorb(Label label, Instant now) {
+        this.modifiedAt = Objects.requireNonNull(now, "now");
         events.add(new LabelMergedIntoLabel(label.getId(), id));
         events.add(new OwnerOfLabelsChanged(Set.of(label.getId())));
         locations = locations.with(label.getLocations());

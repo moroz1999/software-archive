@@ -1,5 +1,6 @@
 package com.archive.backend.software.app;
 
+import static com.archive.backend.journal.JournalTesting.NOW;
 import static com.archive.backend.software.app.ReleaseFixtures.ARCADE;
 import static com.archive.backend.software.app.ReleaseFixtures.ELITE;
 import static com.archive.backend.software.app.ReleaseFixtures.elite;
@@ -44,7 +45,8 @@ class RecategorizeSoftwareHandlerTest {
                 vector(),
                 CategorySet.EMPTY,
                 SoftwareCredits.EMPTY,
-                BY_OTHER));
+                BY_OTHER,
+                NOW));
         stored.clear();
         RecategorizeSoftwareHandler handler =
                 new RecategorizeSoftwareHandler(repository, moved -> moved.equals(ARCADE) ? List.of(ELITE) : List.of());

@@ -28,9 +28,11 @@ import java.util.Arrays;
 import java.util.Set;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
+import org.springframework.context.event.EventListener;
 import org.springframework.data.repository.Repository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.event.TransactionalEventListener;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
@@ -42,6 +44,7 @@ class ArchitectureTest {
     private static final String AGGREGATE_ROOT = "com.archive.backend.shared.domain.ddd.AggregateRoot";
     private static final String VALUE_OBJECT = "com.archive.backend.shared.domain.ddd.ValueObject";
     private static final String SHARED_KERNEL = "com.archive.backend.shared.domain";
+    private static final String JOURNAL = "com.archive.backend.journal.domain.JournalRepository";
     private static final Set<String> KIND_PACKAGES = Set.of(
             "exception",
             "exceptions",
@@ -387,6 +390,45 @@ class ArchitectureTest {
             .allowEmptyShould(true)
             .because("a command changes an aggregate, never its internals through another service (docs/backend.md)");
 
+    /** The modules of the entries the public API gives: their changes are written to the journal. */
+    private static final Set<String> JOURNALED_MODULES =
+            Set.of("software", "author", "group", "label", "category", "event");
+
+    /** Commands of those modules that no user asks for: answers to a change of another, upkeep of stored files. */
+    private static final Set<String> UNJOURNALED_COMMANDS =
+            Set.of("ReparseReleaseFileHandler", "ReparseReleaseFilesHandler");
+
+    private static final DescribedPredicate<JavaClass> ACTIONS_ON_ENTRIES =
+            new DescribedPredicate<>("handle a command of a user on an entry") {
+                @Override
+                public boolean test(JavaClass type) {
+                    return COMMAND_HANDLERS.test(type)
+                            && JOURNALED_MODULES.stream()
+                                    .anyMatch(module ->
+                                            type.getPackageName().equals("com.archive.backend." + module + ".app"))
+                            && !UNJOURNALED_COMMANDS.contains(type.getSimpleName())
+                            && type.getMethods().stream()
+                                    .noneMatch(method -> method.isAnnotatedWith(EventListener.class)
+                                            || method.isAnnotatedWith(TransactionalEventListener.class));
+                }
+            };
+
+    private static final ArchRule actionsOnEntriesAreJournaled = classes()
+            .that(ACTIONS_ON_ENTRIES)
+            .should(new ArchCondition<JavaClass>("write to the journal") {
+                @Override
+                public void check(JavaClass handler, ConditionEvents events) {
+                    boolean writes = handler.getDirectDependenciesFromSelf().stream()
+                            .anyMatch(dependency ->
+                                    dependency.getTargetClass().getName().equals(JOURNAL));
+                    if (!writes) {
+                        events.add(SimpleConditionEvent.violated(
+                                handler, handler.getName() + " does not write to the journal"));
+                    }
+                }
+            })
+            .because("every action of a user on an entry is written to the journal (docs/domain/journal.md)");
+
     private static final ArchRule aggregateRootsAreDomainEntities = classes()
             .that()
             .areAnnotatedWith(AGGREGATE_ROOT)
@@ -411,6 +453,11 @@ class ArchitectureTest {
     @Test
     void queriesAreReadOnly() {
         queriesAreReadOnly.check(CLASSES);
+    }
+
+    @Test
+    void actionsOnEntriesAreJournaled() {
+        actionsOnEntriesAreJournaled.check(CLASSES);
     }
 
     @Test

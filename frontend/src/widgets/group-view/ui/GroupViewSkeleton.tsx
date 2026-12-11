@@ -1,4 +1,5 @@
 import {CommentThreadSkeleton} from '@/features/comment/thread';
+import {EntryHistorySkeleton} from '@/features/journal/entry-history';
 import {CreditedReleasesSkeleton, CreditedSoftwareSkeleton} from '@/entities/software';
 import {TextSkeleton} from '@/shared/ui/skeleton';
 import {Stack} from '@/shared/ui/stack';
@@ -19,6 +20,7 @@ export function GroupViewSkeleton() {
             <CreditedReleasesSkeleton/>
             <TextSkeleton variant="bodySm" width="lg"/>
             <CommentThreadSkeleton/>
+            <EntryHistorySkeleton/>
         </Stack>
     );
 }

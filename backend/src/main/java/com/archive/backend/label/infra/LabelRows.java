@@ -41,6 +41,7 @@ public final class LabelRows {
                     row.setName(label.name().value());
                     row.setDisplay(label.id().equals(display));
                     row.setAddedBy(AddedByRows.fromAddedBy(label.addedBy()));
+                    row.setModifiedAt(label.modifiedAt());
                     return row;
                 })
                 .collect(Collectors.toCollection(ArrayList::new));
@@ -53,7 +54,10 @@ public final class LabelRows {
 
     private static OwnLabel toLabel(LabelEntity row) {
         return new OwnLabel(
-                new LabelId(row.getId()), new LabelName(row.getName()), AddedByRows.toAddedBy(row.getAddedBy()));
+                new LabelId(row.getId()),
+                new LabelName(row.getName()),
+                AddedByRows.toAddedBy(row.getAddedBy()),
+                row.getModifiedAt());
     }
 
     public static List<LabelEntity> fromUnmarked(UnmarkedLabels labels) {
@@ -64,6 +68,7 @@ public final class LabelRows {
                     row.setName(label.name().value());
                     row.setDisplay(false);
                     row.setAddedBy(AddedByRows.fromAddedBy(label.addedBy()));
+                    row.setModifiedAt(label.modifiedAt());
                     return row;
                 })
                 .collect(Collectors.toCollection(ArrayList::new));

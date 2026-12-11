@@ -15,6 +15,6 @@ public class ListPublicEventsHandler {
 
     @Transactional(readOnly = true)
     public Page<EventItem> handle(ListPublicEventsQuery q) {
-        return reads.findEvents(q.page().number(), q.page().size());
+        return reads.findEvents(q.modifiedSince(), q.page().number(), q.page().size());
     }
 }

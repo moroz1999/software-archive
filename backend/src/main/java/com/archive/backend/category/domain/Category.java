@@ -3,6 +3,7 @@ package com.archive.backend.category.domain;
 import com.archive.backend.shared.domain.ddd.AggregateRoot;
 import com.archive.backend.shared.domain.ddd.DomainEvent;
 import com.archive.backend.user.domain.Actor;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -20,18 +21,21 @@ public final class Category {
     private final CategoryId id;
     private CategoryTitles titles;
     private @Nullable CategoryParent parent;
+    /** When the category was last changed (docs/domain/journal.md). */
+    private Instant modifiedAt;
 
     @Getter(lombok.AccessLevel.NONE)
     private final List<DomainEvent> events = new ArrayList<>();
 
-    public Category(CategoryId id, CategoryTitles titles, @Nullable CategoryParent parent) {
+    public Category(CategoryId id, CategoryTitles titles, @Nullable CategoryParent parent, Instant modifiedAt) {
         this.id = Objects.requireNonNull(id, "id");
         this.titles = Objects.requireNonNull(titles, "titles");
         this.parent = checkedFor(id, parent);
+        this.modifiedAt = Objects.requireNonNull(modifiedAt, "modifiedAt");
     }
 
-    public static Category create(CategoryId id, CategoryTitles titles, @Nullable CategoryParent parent) {
-        return new Category(id, titles, parent);
+    public static Category create(CategoryId id, CategoryTitles titles, @Nullable CategoryParent parent, Instant now) {
+        return new Category(id, titles, parent, now);
     }
 
     /** Categories are kept by administrators only (docs/domain/users.md). */
@@ -42,8 +46,9 @@ public final class Category {
     /**
      * A category put under another parent, or to or from the top, tells it moved.
      */
-    public void edit(CategoryTitles titles, @Nullable CategoryParent parent) {
+    public void edit(CategoryTitles titles, @Nullable CategoryParent parent, Instant now) {
         this.titles = Objects.requireNonNull(titles, "titles");
+        this.modifiedAt = Objects.requireNonNull(now, "now");
         CategoryParent checked = checkedFor(id, parent);
         if (!Objects.equals(parentId(this.parent), parentId(checked))) {
             events.add(new CategoryMoved(id));

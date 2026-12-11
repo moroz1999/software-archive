@@ -1,5 +1,7 @@
 package com.archive.backend.software.app;
 
+import static com.archive.backend.journal.JournalTesting.CLOCK;
+import static com.archive.backend.journal.JournalTesting.NO_JOURNAL;
 import static com.archive.backend.software.app.ReleaseFixtures.ARCADE;
 import static com.archive.backend.software.app.ReleaseFixtures.AY;
 import static com.archive.backend.software.app.ReleaseFixtures.BK0011M;
@@ -50,7 +52,9 @@ class CreateSoftwareHandlerTest {
             categorySets(),
             KnownReferences.creditSets(reference -> true),
             org.mockito.Mockito.mock(SoftwareCompilationSets.class),
-            event -> {});
+            event -> {},
+            NO_JOURNAL,
+            CLOCK);
 
     @Test
     void storesNewSoftwareUnderANewId() {

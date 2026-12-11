@@ -23,9 +23,12 @@ import com.archive.backend.publicapi.web.dto.PublicPersonDto;
 import com.archive.backend.publicapi.web.mapper.PublicWebMapper;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
+import java.time.Instant;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
+import org.jspecify.annotations.Nullable;
 import org.springframework.data.domain.Page;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -49,12 +52,17 @@ public class PublicAuthorController {
     @Operation(summary = "All people, in the order of ids, under their main names")
     @GetMapping("/people")
     public Page<PublicAuthorItemDto> listPeople(
+            @Parameter(description = "Only the entries changed at this moment or later, as 2024-01-01T00:00:00Z")
+                    @RequestParam(required = false)
+                    @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME)
+                    @Nullable
+                    Instant modifiedSince,
             @Parameter(description = "The number of the page, from 0") @RequestParam(defaultValue = "0") int page,
             @Parameter(description = "Entries on a page, at most 100")
                     @RequestParam(defaultValue = "" + PublicPage.DEFAULT_SIZE)
                     int size) {
         return listPeople
-                .handle(new ListPublicPeopleQuery(new PublicPage(page, size)))
+                .handle(new ListPublicPeopleQuery(modifiedSince, new PublicPage(page, size)))
                 .map(mapper::toAuthorItem);
     }
 
@@ -67,12 +75,17 @@ public class PublicAuthorController {
     @Operation(summary = "All groups, in the order of ids")
     @GetMapping("/groups")
     public Page<PublicAuthorItemDto> listGroups(
+            @Parameter(description = "Only the entries changed at this moment or later, as 2024-01-01T00:00:00Z")
+                    @RequestParam(required = false)
+                    @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME)
+                    @Nullable
+                    Instant modifiedSince,
             @Parameter(description = "The number of the page, from 0") @RequestParam(defaultValue = "0") int page,
             @Parameter(description = "Entries on a page, at most 100")
                     @RequestParam(defaultValue = "" + PublicPage.DEFAULT_SIZE)
                     int size) {
         return listGroups
-                .handle(new ListPublicGroupsQuery(new PublicPage(page, size)))
+                .handle(new ListPublicGroupsQuery(modifiedSince, new PublicPage(page, size)))
                 .map(mapper::toAuthorItem);
     }
 
@@ -85,12 +98,17 @@ public class PublicAuthorController {
     @Operation(summary = "All labels, in the order of ids")
     @GetMapping("/labels")
     public Page<PublicAuthorItemDto> listLabels(
+            @Parameter(description = "Only the entries changed at this moment or later, as 2024-01-01T00:00:00Z")
+                    @RequestParam(required = false)
+                    @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME)
+                    @Nullable
+                    Instant modifiedSince,
             @Parameter(description = "The number of the page, from 0") @RequestParam(defaultValue = "0") int page,
             @Parameter(description = "Entries on a page, at most 100")
                     @RequestParam(defaultValue = "" + PublicPage.DEFAULT_SIZE)
                     int size) {
         return listLabels
-                .handle(new ListPublicLabelsQuery(new PublicPage(page, size)))
+                .handle(new ListPublicLabelsQuery(modifiedSince, new PublicPage(page, size)))
                 .map(mapper::toAuthorItem);
     }
 

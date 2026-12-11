@@ -1,5 +1,7 @@
 package com.archive.backend.software.app;
 
+import static com.archive.backend.journal.JournalTesting.CLOCK;
+import static com.archive.backend.journal.JournalTesting.NO_JOURNAL;
 import static com.archive.backend.software.app.ReleaseFixtures.AY_MOD;
 import static com.archive.backend.software.app.ReleaseFixtures.ELITE;
 import static com.archive.backend.software.app.ReleaseFixtures.UNKNOWN;
@@ -39,9 +41,10 @@ class ScreenshotHandlersTest {
     private final InMemorySoftwareRepository repository = new InMemorySoftwareRepository();
     private final RecordingScreenshotFiles files = new RecordingScreenshotFiles();
     private final RecordingEvents events = new RecordingEvents(files);
-    private final AddScreenshotsHandler add = new AddScreenshotsHandler(repository, files, events);
-    private final DeleteScreenshotHandler delete = new DeleteScreenshotHandler(repository, events);
-    private final ReorderScreenshotsHandler reorder = new ReorderScreenshotsHandler(repository, events);
+    private final AddScreenshotsHandler add = new AddScreenshotsHandler(repository, files, events, NO_JOURNAL, CLOCK);
+    private final DeleteScreenshotHandler delete = new DeleteScreenshotHandler(repository, events, NO_JOURNAL, CLOCK);
+    private final ReorderScreenshotsHandler reorder =
+            new ReorderScreenshotsHandler(repository, events, NO_JOURNAL, CLOCK);
 
     private Software stored() {
         return repository.findById(ELITE).orElseThrow();
@@ -211,7 +214,8 @@ class ScreenshotHandlersTest {
         repository.save(eliteWithAyMod());
         List<ScreenshotId> ids = added(AY_MOD, PNG, GIF);
 
-        new DeleteReleaseHandler(repository, events).handle(new DeleteReleaseCommand(ADMIN, ELITE, AY_MOD));
+        new DeleteReleaseHandler(repository, events, NO_JOURNAL, CLOCK)
+                .handle(new DeleteReleaseCommand(ADMIN, ELITE, AY_MOD));
 
         assertThat(files.discarded).containsExactlyElementsOf(ids);
         assertThat(events.published).contains(new SoftwareChanged(ELITE));
@@ -223,7 +227,7 @@ class ScreenshotHandlersTest {
         List<ScreenshotId> own = added(null, PNG);
         List<ScreenshotId> ofRelease = added(AY_MOD, GIF);
 
-        new DeleteSoftwareHandler(repository, software -> false, events)
+        new DeleteSoftwareHandler(repository, software -> false, events, NO_JOURNAL, CLOCK)
                 .handle(new DeleteSoftwareCommand(ADMIN, ELITE));
 
         assertThat(files.discarded).containsExactlyInAnyOrder(own.get(0), ofRelease.get(0));

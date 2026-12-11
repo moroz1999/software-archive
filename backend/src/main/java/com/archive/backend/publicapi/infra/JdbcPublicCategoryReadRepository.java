@@ -48,7 +48,8 @@ public class JdbcPublicCategoryReadRepository implements PublicCategoryReadRepos
 
     @Override
     public Optional<CategoryEntry> findCategory(UUID id) {
-        return jdbc.sql("SELECT c.id, c.parent_id, %s AS names FROM category c WHERE c.id = :id".formatted(NAMES))
+        return jdbc.sql("SELECT c.id, c.parent_id, %s AS names, c.modified_at FROM category c WHERE c.id = :id"
+                        .formatted(NAMES))
                 .param("id", id)
                 .query((rs, row) -> new CategoryEntry(
                         id,
@@ -61,7 +62,8 @@ public class JdbcPublicCategoryReadRepository implements PublicCategoryReadRepos
                                 .param("id", id)
                                 .query((child, n) ->
                                         new CategoryReference(child.getObject("id", UUID.class), names(child, "names")))
-                                .list()))
+                                .list(),
+                        PublicSql.instant(rs, "modified_at")))
                 .optional();
     }
 

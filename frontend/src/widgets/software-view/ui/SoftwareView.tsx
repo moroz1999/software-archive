@@ -1,6 +1,7 @@
 import {Fragment, type ReactNode, type Ref, useId} from 'react';
 import {useTranslation} from 'react-i18next';
 import {type CommentTarget, CommentThread, CommentThreadProvider} from '@/features/comment/thread';
+import {EntryHistory, EntryHistoryProvider, type JournaledEntry} from '@/features/journal/entry-history';
 import {authorPath} from '@/entities/authors';
 import {labelPath} from '@/entities/labels';
 import {SoftwareCompoEntriesProvider, SoftwareCompoResults} from '@/entities/events';
@@ -71,6 +72,7 @@ function LoadedView({id}: SoftwareViewProps) {
                 <Votes id={id}/>
                 <AdditionNote addition={query.data.added}/>
                 <Comments target={{type: 'software', id}}/>
+                <History entry={{type: 'software', id}}/>
             </Stack>
         </PageLayout>
     );
@@ -411,4 +413,10 @@ function CompilationCards({viewportRef, programs}: {readonly viewportRef: Ref<HT
 function Comments({target}: {readonly target: CommentTarget}) {
     const [ref, visible] = useInViewport();
     return <CommentThreadProvider target={target} enabled={visible}><CommentThread viewportRef={ref}/></CommentThreadProvider>;
+}
+
+/** Who touched the entry, when and how, asked for once the block comes into view. */
+function History({entry}: {readonly entry: JournaledEntry}) {
+    const [ref, visible] = useInViewport();
+    return <EntryHistoryProvider entry={entry} enabled={visible}><EntryHistory viewportRef={ref}/></EntryHistoryProvider>;
 }

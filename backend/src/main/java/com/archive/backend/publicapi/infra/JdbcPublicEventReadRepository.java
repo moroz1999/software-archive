@@ -6,7 +6,9 @@ import com.archive.backend.publicapi.read.PublicEventReadRepository;
 import com.archive.backend.publicapi.read.SoftwareReference;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.time.Instant;
 import java.time.LocalDate;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -24,13 +26,14 @@ public class JdbcPublicEventReadRepository implements PublicEventReadRepository 
     private final JdbcClient jdbc;
 
     @Override
-    public Page<EventItem> findEvents(int page, int size) {
+    public Page<EventItem> findEvents(@Nullable Instant since, int page, int size) {
+        Map<String, Object> params = new HashMap<>();
         return PublicSql.page(
                 jdbc,
-                "e.id, e.name, e.type, e.date_start, e.date_end, e.year",
-                "event e",
+                "e.id, e.name, e.type, e.date_start, e.date_end, e.year, e.modified_at",
+                PublicSql.changedSince("event e", "e.modified_at", since, params),
                 "e.id",
-                Map.of(),
+                params,
                 page,
                 size,
                 (rs, row) -> new EventItem(
@@ -39,13 +42,15 @@ public class JdbcPublicEventReadRepository implements PublicEventReadRepository 
                         rs.getString("type"),
                         date(rs, "date_start"),
                         date(rs, "date_end"),
-                        rs.getObject("year", Integer.class)));
+                        rs.getObject("year", Integer.class),
+                        PublicSql.instant(rs, "modified_at")));
     }
 
     @Override
     public Optional<EventEntry> findEvent(UUID id) {
         return jdbc.sql("""
-                        SELECT e.name, e.type, e.format, e.date_start, e.date_end, e.year, e.description, e.website
+                        SELECT e.name, e.type, e.format, e.date_start, e.date_end, e.year, e.description, e.website,
+                               e.modified_at
                         FROM event e WHERE e.id = :id
                         """)
                 .param("id", id)
@@ -60,7 +65,8 @@ public class JdbcPublicEventReadRepository implements PublicEventReadRepository 
                         rs.getString("description"),
                         rs.getString("website"),
                         PublicSql.locations(jdbc, "EVENT", id),
-                        compos(id)))
+                        compos(id),
+                        PublicSql.instant(rs, "modified_at")))
                 .optional();
     }
 

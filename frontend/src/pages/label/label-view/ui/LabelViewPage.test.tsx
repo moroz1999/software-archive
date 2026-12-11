@@ -15,7 +15,7 @@ describe('LabelViewPage', () => {
     });
 
     it('appears with the label when the preload makes it in time', async () => {
-        const fetchMock = stubFetchAround(new Map([['/api/auth/me', noContent()], [`/api/labels/${ID}/comments`, json([])], [`/api/labels/${ID}/software`, json([])], [`/api/labels/${ID}/releases`, json([])]]), json(GHOST));
+        const fetchMock = stubFetchAround(new Map([['/api/auth/me', noContent()], [`/api/labels/${ID}/comments`, json([])], [`/api/labels/${ID}/software`, json([])], [`/api/labels/${ID}/releases`, json([])], [`/api/journal/label/${ID}`, json([])]]), json(GHOST));
         const queryClient = createQueryClient();
         const router = createMemoryRouter([
             {path: '/labels/:id', loader: preloadLabelViewPage(queryClient), lazy: {Component: loadLabelViewPage}, HydrateFallback: () => null},

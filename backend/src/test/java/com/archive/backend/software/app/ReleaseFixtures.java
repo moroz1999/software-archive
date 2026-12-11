@@ -1,5 +1,6 @@
 package com.archive.backend.software.app;
 
+import static com.archive.backend.journal.JournalTesting.NOW;
 import static com.archive.backend.user.TestActors.BY_OTHER;
 
 import com.archive.backend.category.domain.CategoryId;
@@ -64,13 +65,14 @@ final class ReleaseFixtures {
                 vector(),
                 CategorySet.EMPTY,
                 SoftwareCredits.EMPTY,
-                BY_OTHER);
+                BY_OTHER,
+                NOW);
     }
 
     /** Elite with its AY mod, which has the AY chip. */
     static Software eliteWithAyMod() {
         Software software = elite();
-        software.addRelease(AY_MOD, AY_MOD_CONTENT, vector(AY), BY_OTHER);
+        software.addRelease(AY_MOD, AY_MOD_CONTENT, vector(AY), BY_OTHER, NOW);
         return software;
     }
 

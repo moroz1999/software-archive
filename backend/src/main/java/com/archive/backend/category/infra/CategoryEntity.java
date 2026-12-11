@@ -8,6 +8,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.MapKeyColumn;
 import jakarta.persistence.Table;
+import java.time.Instant;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -42,4 +43,7 @@ public class CategoryEntity {
      */
     @Column(nullable = false)
     private int position;
+
+    @Column(name = "modified_at", nullable = false)
+    private Instant modifiedAt;
 }

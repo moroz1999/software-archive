@@ -1,5 +1,6 @@
 package com.archive.backend.group.domain;
 
+import static com.archive.backend.journal.JournalTesting.NOW;
 import static com.archive.backend.user.TestActors.ADMIN;
 import static com.archive.backend.user.TestActors.MEMBER;
 import static com.archive.backend.user.TestActors.MEMBER_ID;
@@ -30,7 +31,8 @@ class GroupPermissionsTest {
                 List.of(),
                 new Locations(List.of()),
                 GroupMembers.EMPTY,
-                addedBy);
+                addedBy,
+                NOW);
     }
 
     @Test

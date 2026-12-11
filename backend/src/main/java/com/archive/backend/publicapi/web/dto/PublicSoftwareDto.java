@@ -34,4 +34,5 @@ public record PublicSoftwareDto(
         List<PublicOriginDto> origins,
         List<PublicPictureDto> pictures,
         List<PublicReleaseItemDto> releases,
-        Instant addedAt) {}
+        Instant addedAt,
+        Instant modifiedAt) {}

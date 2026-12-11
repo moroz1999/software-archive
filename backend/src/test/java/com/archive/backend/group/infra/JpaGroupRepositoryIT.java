@@ -1,6 +1,7 @@
 package com.archive.backend.group.infra;
 
 import static com.archive.backend.geo.GeoTestRows.country;
+import static com.archive.backend.journal.JournalTesting.NOW;
 import static com.archive.backend.user.TestActors.BY_OTHER;
 import static com.archive.backend.user.TestActors.MEMBER_ID;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -77,7 +78,8 @@ class JpaGroupRepositoryIT {
                         new UnmarkedLabelDraft(null, new LabelName("CRW"))),
                 IN_NORWAY,
                 GroupMembers.EMPTY,
-                BY_OTHER));
+                BY_OTHER,
+                NOW));
         return reload();
     }
 
@@ -111,7 +113,8 @@ class JpaGroupRepositoryIT {
                 List.of(),
                 IN_NORWAY,
                 GroupMembers.EMPTY,
-                BY_OTHER));
+                BY_OTHER,
+                NOW));
         assertThat(count("SELECT count(*) FROM \"group\" WHERE id = ?", ID.value()))
                 .isEqualTo(1);
 
@@ -151,14 +154,15 @@ class JpaGroupRepositoryIT {
                 GroupTypeSet.restore(Set.of(new GroupTypeCode("crack group"))),
                 List.of(new UnmarkedLabelDraft(crw, new LabelName("CRW!"))),
                 new Locations(List.of()),
-                BY_OTHER);
+                BY_OTHER,
+                NOW);
         repository.save(group);
         Group edited = reload();
 
         assertThat(edited.getName()).isEqualTo(new GroupName("Crew"));
         assertThat(edited.getNotes()).isNull();
         assertThat(edited.getTypes().codes()).containsExactly(new GroupTypeCode("crack group"));
-        assertThat(edited.getLabels().all()).containsExactly(new OwnLabel(crw, new LabelName("CRW!"), BY_OTHER));
+        assertThat(edited.getLabels().all()).containsExactly(new OwnLabel(crw, new LabelName("CRW!"), BY_OTHER, NOW));
         assertThat(edited.getLocations().all()).isEmpty();
     }
 
@@ -193,7 +197,8 @@ class JpaGroupRepositoryIT {
                 group.getTypes(),
                 List.of(new UnmarkedLabelDraft(label(group, "Crew"), new LabelName("Crew"))),
                 IN_NORWAY,
-                BY_OTHER);
+                BY_OTHER,
+                NOW);
         repository.save(group);
         reload();
 
@@ -290,7 +295,8 @@ class JpaGroupRepositoryIT {
                 List.of(new UnmarkedLabelDraft(null, new LabelName("Crew"))),
                 IN_NORWAY,
                 GroupMembers.EMPTY,
-                new AddedBy(MEMBER_ID)));
+                new AddedBy(MEMBER_ID),
+                NOW));
 
         assertThat(reload().getAddedBy()).isEqualTo(new AddedBy(MEMBER_ID));
     }

@@ -39,7 +39,8 @@ public interface GroupMapper {
                 LocationRows.toLocations(entity.getLocations()),
                 GroupMembers.restore(
                         entity.getMembers().stream().map(GroupMapper::toMember).toList()),
-                AddedByRows.toAddedBy(entity.getAddedBy()));
+                AddedByRows.toAddedBy(entity.getAddedBy()),
+                entity.getModifiedAt());
     }
 
     default GroupEntity toEntity(Group group) {
@@ -52,6 +53,7 @@ public interface GroupMapper {
                 .map(GroupTypeCode::value)
                 .collect(Collectors.toCollection(HashSet::new)));
         entity.setAddedBy(AddedByRows.fromAddedBy(group.getAddedBy()));
+        entity.setModifiedAt(group.getModifiedAt());
         entity.setLabels(LabelRows.fromUnmarked(group.getLabels()));
         entity.setLocations(LocationRows.fromLocations(group.getLocations(), GroupLocationEntity::new));
         entity.setMembers(group.getMembers().all().stream()

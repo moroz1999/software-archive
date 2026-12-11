@@ -1,5 +1,6 @@
 package com.archive.backend.software.domain;
 
+import static com.archive.backend.journal.JournalTesting.NOW;
 import static com.archive.backend.user.TestActors.BY_OTHER;
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -35,13 +36,15 @@ class SoftwareSupplementTest {
                 ReleaseDate.ofYear(Year.of(1990)),
                 PreservationStatus.UNKNOWN,
                 GAMES,
-                SoftwareCredits.EMPTY);
+                SoftwareCredits.EMPTY,
+                NOW);
         empty.supplement(
                 new SoftwareDescription("Theirs"),
                 ReleaseDate.ofYear(Year.of(1990)),
                 PreservationStatus.UNKNOWN,
                 GAMES,
-                SoftwareCredits.EMPTY);
+                SoftwareCredits.EMPTY,
+                NOW);
 
         assertThat(described.getDescription()).isEqualTo(new SoftwareDescription("Ours"));
         assertThat(described.getReleaseDate()).isEqualTo(ReleaseDate.ofYear(Year.of(1987)));
@@ -53,13 +56,13 @@ class SoftwareSupplementTest {
     void fillsThePreservationStatusOnlyWhileItIsUnknown() {
         Software unknown = software(null, null);
         Software known = software(null, null);
-        known.changePreservation(PreservationStatus.IN_SALES);
+        known.changePreservation(PreservationStatus.IN_SALES, NOW);
 
-        unknown.supplement(null, null, PreservationStatus.MISSING_IN_ACTION, GAMES, SoftwareCredits.EMPTY);
-        known.supplement(null, null, PreservationStatus.MISSING_IN_ACTION, GAMES, SoftwareCredits.EMPTY);
+        unknown.supplement(null, null, PreservationStatus.MISSING_IN_ACTION, GAMES, SoftwareCredits.EMPTY, NOW);
+        known.supplement(null, null, PreservationStatus.MISSING_IN_ACTION, GAMES, SoftwareCredits.EMPTY, NOW);
         Software kept = software(null, null);
-        kept.changePreservation(PreservationStatus.DONATIONWARE);
-        kept.supplement(null, null, PreservationStatus.UNKNOWN, GAMES, SoftwareCredits.EMPTY);
+        kept.changePreservation(PreservationStatus.DONATIONWARE, NOW);
+        kept.supplement(null, null, PreservationStatus.UNKNOWN, GAMES, SoftwareCredits.EMPTY, NOW);
 
         assertThat(unknown.getPreservation()).isEqualTo(PreservationStatus.MISSING_IN_ACTION);
         assertThat(known.getPreservation()).isEqualTo(PreservationStatus.IN_SALES);
@@ -77,7 +80,8 @@ class SoftwareSupplementTest {
                 GAMES_AND_DEMOS,
                 SoftwareCredits.restore(List.of(
                         new SoftwareCreditDraft(IVAN, List.of("unknown")),
-                        new SoftwareCreditDraft(ZORK, List.of("unknown")))));
+                        new SoftwareCreditDraft(ZORK, List.of("unknown")))),
+                NOW);
 
         assertThat(software.getCredits().all())
                 .containsExactly(
@@ -95,7 +99,8 @@ class SoftwareSupplementTest {
                 ReleaseDate.ofYear(Year.of(1990)),
                 PreservationStatus.MISSING_IN_ACTION,
                 GAMES_AND_DEMOS,
-                SoftwareCredits.restore(List.of(new SoftwareCreditDraft(ZORK, List.of("unknown")))));
+                SoftwareCredits.restore(List.of(new SoftwareCreditDraft(ZORK, List.of("unknown")))),
+                NOW);
 
         assertThat(added)
                 .containsExactlyInAnyOrder(
@@ -109,14 +114,15 @@ class SoftwareSupplementTest {
     @Test
     void tellsNothingAddedWhenTheSoftwareLackedNothingTheSourceHas() {
         Software software = software(new SoftwareDescription("Ours"), ReleaseDate.ofYear(Year.of(1987)));
-        software.changePreservation(PreservationStatus.IN_SALES);
+        software.changePreservation(PreservationStatus.IN_SALES, NOW);
 
         Set<SoftwareSupplement> added = software.supplement(
                 new SoftwareDescription("Theirs"),
                 ReleaseDate.ofYear(Year.of(1990)),
                 PreservationStatus.MISSING_IN_ACTION,
                 GAMES,
-                SoftwareCredits.restore(List.of(new SoftwareCreditDraft(IVAN, List.of("unknown")))));
+                SoftwareCredits.restore(List.of(new SoftwareCreditDraft(IVAN, List.of("unknown")))),
+                NOW);
 
         assertThat(added).isEmpty();
     }
@@ -130,7 +136,8 @@ class SoftwareSupplementTest {
                 NO_HARDWARE,
                 GAMES,
                 SoftwareCredits.restore(List.of(new SoftwareCreditDraft(IVAN, List.of("code")))),
-                BY_OTHER);
+                BY_OTHER,
+                NOW);
         software.pullEvents();
         return software;
     }

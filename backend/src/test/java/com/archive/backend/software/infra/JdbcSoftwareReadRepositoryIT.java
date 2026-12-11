@@ -1,5 +1,6 @@
 package com.archive.backend.software.infra;
 
+import static com.archive.backend.journal.JournalTesting.NOW;
 import static com.archive.backend.user.TestActors.ADDED;
 import static com.archive.backend.user.TestActors.MEMBER_ID;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -460,11 +461,13 @@ class JdbcSoftwareReadRepositoryIT {
     @Test
     void readsTheLineageOfSoftwareByItsCodesAndAnUnknownOneAsEmpty() {
         Software elite = softwareRepository.findById(new SoftwareId(ELITE)).orElseThrow();
-        elite.changeLineage(new SoftwareLineage(
-                LineageKind.PORT_WITH_CHANGES,
-                LineageReliability.RELIABLE,
-                Set.of(LineageRework.GRAPHICS_AND_SOUND_CHANGED, LineageRework.ORIGINAL_MATERIAL_USED),
-                new LineageSource("Elite (Acornsoft, 1984), BBC Micro, https://www.mobygames.com/game/elite")));
+        elite.changeLineage(
+                new SoftwareLineage(
+                        LineageKind.PORT_WITH_CHANGES,
+                        LineageReliability.RELIABLE,
+                        Set.of(LineageRework.GRAPHICS_AND_SOUND_CHANGED, LineageRework.ORIGINAL_MATERIAL_USED),
+                        new LineageSource("Elite (Acornsoft, 1984), BBC Micro, https://www.mobygames.com/game/elite")),
+                NOW);
         softwareRepository.save(elite);
 
         assertThat(reads.findById(ELITE, "en")).hasValueSatisfying(details -> {

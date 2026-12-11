@@ -48,6 +48,10 @@ public class GroupEntity {
     @Column(name = "created_at", columnDefinition = "timestamptz", insertable = false, updatable = false)
     private Instant createdAt;
 
+    /** When it was last changed: written by the domain (docs/domain/journal.md). */
+    @Column(name = "modified_at", columnDefinition = "timestamptz", nullable = false)
+    private Instant modifiedAt;
+
     @ElementCollection
     @CollectionTable(name = "group_group_type", joinColumns = @JoinColumn(name = "group_id"))
     @Column(name = "group_type_code")

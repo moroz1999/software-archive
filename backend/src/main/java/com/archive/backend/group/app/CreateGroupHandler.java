@@ -6,7 +6,13 @@ import com.archive.backend.group.domain.GroupId;
 import com.archive.backend.group.domain.GroupMemberSets;
 import com.archive.backend.group.domain.GroupRepository;
 import com.archive.backend.group.domain.GroupTypes;
+import com.archive.backend.journal.domain.EntryRef;
+import com.archive.backend.journal.domain.JournalAction;
+import com.archive.backend.journal.domain.JournalEntry;
+import com.archive.backend.journal.domain.JournalRepository;
 import com.archive.backend.user.domain.AddedBy;
+import java.time.Clock;
+import java.time.Instant;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.ApplicationEventPublisher;
@@ -22,11 +28,14 @@ public class CreateGroupHandler {
     private final Places places;
     private final GroupMemberSets memberSets;
     private final ApplicationEventPublisher events;
+    private final JournalRepository journal;
+    private final Clock clock;
 
     @Transactional
     public GroupId handle(CreateGroupCommand c) {
         AddedBy addedBy = AddedBy.of(c.actor());
         GroupId id = new GroupId(UUID.randomUUID());
+        Instant now = clock.instant();
         Group group = Group.create(
                 id,
                 c.name(),
@@ -35,8 +44,10 @@ public class CreateGroupHandler {
                 c.labels(),
                 places.locations(c.locations()),
                 memberSets.of(c.members()),
-                addedBy);
+                addedBy,
+                now);
         repository.save(group);
+        journal.save(JournalEntry.of(c.actor(), now, JournalAction.GROUP_CREATE, EntryRef.of(group.getId()), c));
         group.pullEvents().forEach(events::publishEvent);
         return group.getId();
     }

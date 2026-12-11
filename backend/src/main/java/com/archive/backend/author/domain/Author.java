@@ -11,6 +11,7 @@ import com.archive.backend.shared.domain.ddd.AggregateRoot;
 import com.archive.backend.shared.domain.ddd.DomainEvent;
 import com.archive.backend.user.domain.Actor;
 import com.archive.backend.user.domain.AddedBy;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -33,6 +34,8 @@ public final class Author {
     private Locations locations;
     /** Whoever added the person may change them (docs/domain/users.md). */
     private final AddedBy addedBy;
+    /** When the person was last changed (docs/domain/journal.md). */
+    private Instant modifiedAt;
 
     @Getter(lombok.AccessLevel.NONE)
     private final List<DomainEvent> events = new ArrayList<>();
@@ -43,8 +46,10 @@ public final class Author {
             @Nullable AuthorNotes notes,
             OwnLabels labels,
             Locations locations,
-            AddedBy addedBy) {
+            AddedBy addedBy,
+            Instant modifiedAt) {
         this.id = Objects.requireNonNull(id, "id");
+        this.modifiedAt = Objects.requireNonNull(modifiedAt, "modifiedAt");
         this.realName = realName;
         this.notes = notes;
         this.labels = requireNamed(realName, Objects.requireNonNull(labels, "labels"));
@@ -58,8 +63,9 @@ public final class Author {
             @Nullable AuthorNotes notes,
             List<LabelDraft> labels,
             Locations locations,
-            AddedBy addedBy) {
-        Author author = new Author(id, realName, notes, OwnLabels.of(labels, addedBy), locations, addedBy);
+            AddedBy addedBy,
+            Instant now) {
+        Author author = new Author(id, realName, notes, OwnLabels.of(labels, addedBy, now), locations, addedBy, now);
         author.events.add(new AuthorChanged(id));
         return author;
     }
@@ -77,8 +83,10 @@ public final class Author {
             @Nullable AuthorNotes notes,
             List<LabelDraft> labels,
             Locations locations,
-            AddedBy editor) {
-        OwnLabels edited = requireNamed(realName, this.labels.replace(labels, editor));
+            AddedBy editor,
+            Instant now) {
+        OwnLabels edited = requireNamed(realName, this.labels.replace(labels, editor, now));
+        this.modifiedAt = Objects.requireNonNull(now, "now");
         events.add(labelsChanged());
         events.add(new AuthorChanged(id));
         this.realName = realName;
@@ -98,15 +106,17 @@ public final class Author {
      * Takes a label of nobody found out to be the person's, as their display name when the person attaching it says
      * so; only its works change their owner, and the label's credits take in the person's own on the same works.
      */
-    public void adopt(Label label, boolean display) {
-        labels = labels.adopt(new OwnLabel(label.getId(), label.getName(), label.getAddedBy()), display);
+    public void adopt(Label label, boolean display, Instant now) {
+        labels = labels.adopt(new OwnLabel(label.getId(), label.getName(), label.getAddedBy(), now), display);
+        this.modifiedAt = Objects.requireNonNull(now, "now");
         events.add(new OwnerOfLabelsChanged(Set.of(label.getId())));
         events.add(new LabelAdoptedByAuthor(label.getId(), id));
         events.add(new AuthorChanged(id));
     }
 
     /** Fills what the person lacks from an import, never rewriting what they have (docs/domain/imports.md#authors). */
-    public void supplement(@Nullable RealName realName, Locations locations) {
+    public void supplement(@Nullable RealName realName, Locations locations, Instant now) {
+        this.modifiedAt = Objects.requireNonNull(now, "now");
         if (this.realName == null) {
             this.realName = realName;
         }
@@ -117,14 +127,15 @@ public final class Author {
     }
 
     /** A new person replacing a label under the same name, located where the label was. */
-    public static Author replacing(AuthorId id, Label label, AddedBy addedBy) {
+    public static Author replacing(AuthorId id, Label label, AddedBy addedBy, Instant now) {
         Author author = new Author(
                 id,
                 new RealName(label.getName().value()),
                 null,
-                OwnLabels.of(List.of(), addedBy),
+                OwnLabels.of(List.of(), addedBy, now),
                 label.getLocations(),
-                addedBy);
+                addedBy,
+                now);
         author.events.add(new LabelReplacedByAuthor(label.getId(), id));
         author.events.add(new OwnerOfLabelsChanged(Set.of(label.getId())));
         author.events.add(new AuthorChanged(id));
@@ -135,7 +146,8 @@ public final class Author {
      * Takes in a label found out to be a duplicate of the person: its places are added to the person's, and its
      * credits, memberships and remembered origin become the person's before it goes.
      */
-    public void absorb(Label label) {
+    public void absorb(Label label, Instant now) {
+        this.modifiedAt = Objects.requireNonNull(now, "now");
         events.add(new LabelReplacedByAuthor(label.getId(), id));
         events.add(new OwnerOfLabelsChanged(Set.of(label.getId())));
         locations = locations.with(label.getLocations());
@@ -145,8 +157,9 @@ public final class Author {
     /**
      * Gives up a label that turned out to be somebody else's. The person needs a real name or another label.
      */
-    public void release(LabelId label) {
+    public void release(LabelId label, Instant now) {
         labels = requireNamed(realName, labels.release(label));
+        this.modifiedAt = Objects.requireNonNull(now, "now");
         events.add(new OwnerOfLabelsChanged(Set.of(label)));
         events.add(new AuthorChanged(id));
     }

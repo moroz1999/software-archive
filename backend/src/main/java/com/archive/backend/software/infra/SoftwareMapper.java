@@ -87,7 +87,8 @@ public interface SoftwareMapper {
                         entity.getCompilationItems().stream()
                                 .map(SoftwareId::new)
                                 .collect(Collectors.toSet())),
-                toLineage(entity));
+                toLineage(entity),
+                entity.getModifiedAt());
     }
 
     private static SoftwareLineage toLineage(SoftwareEntity entity) {
@@ -136,6 +137,7 @@ public interface SoftwareMapper {
                 .map(SoftwareId::value)
                 .collect(Collectors.toSet()));
         entity.setAddedBy(AddedByRows.fromAddedBy(software.getAddedBy()));
+        entity.setModifiedAt(software.getModifiedAt());
         entity.setReleases(software.getReleases().stream()
                 .map(SoftwareMapper::fromRelease)
                 .collect(Collectors.toCollection(ArrayList::new)));
@@ -222,7 +224,8 @@ public interface SoftwareMapper {
                 AddedByRows.toAddedBy(entity.getAddedBy()),
                 toScreenshots(entity.getScreenshots()),
                 toArchive(entity),
-                toCredits(entity.getCredits()));
+                toCredits(entity.getCredits()),
+                entity.getModifiedAt());
     }
 
     private static SoftwareReleaseEntity fromRelease(Release release) {
@@ -241,6 +244,7 @@ public interface SoftwareMapper {
         entity.setDescription(description == null ? null : description.value());
         entity.setHardware(fromHardware(release.hardware()));
         entity.setAddedBy(AddedByRows.fromAddedBy(release.addedBy()));
+        entity.setModifiedAt(release.modifiedAt());
         entity.setScreenshots(fromScreenshots(release.screenshots()));
         entity.setCredits(fromCredits(release.credits(), SoftwareReleaseCreditEntity::new));
         ReleaseArchive archive = release.archive();

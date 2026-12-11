@@ -11,7 +11,7 @@ import org.jspecify.annotations.Nullable;
 public record UpdateCompoCommand(
         Actor actor,
         EventId event,
-        CompoId id,
+        CompoId compo,
         CompoTitle title,
         @Nullable CompoType type,
         @Nullable ResultsUrl resultsUrl) {}

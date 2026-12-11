@@ -90,6 +90,13 @@ class FixturesIT {
     }
 
     @Test
+    void fixtureJournalIsServedByTheApi() throws Exception {
+        mvc.perform(get("/api/journal/{type}/{id}", "software", ELITE))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[*].action").value(hasItems("software.update", "software.create")));
+    }
+
+    @Test
     void fixtureReleaseFileStructureIsServedByTheApi() throws Exception {
         mvc.perform(get(
                         "/api/software/{softwareId}/releases/{releaseId}/files",

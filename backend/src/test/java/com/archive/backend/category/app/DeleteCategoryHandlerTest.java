@@ -6,6 +6,8 @@ import static com.archive.backend.category.app.CategoryFixtures.GAMES;
 import static com.archive.backend.category.app.CategoryFixtures.SHOOTERS;
 import static com.archive.backend.category.app.CategoryFixtures.id;
 import static com.archive.backend.category.app.CategoryFixtures.tree;
+import static com.archive.backend.journal.JournalTesting.CLOCK;
+import static com.archive.backend.journal.JournalTesting.NO_JOURNAL;
 import static com.archive.backend.user.TestActors.ADMIN;
 import static com.archive.backend.user.TestActors.MEMBER;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -18,7 +20,7 @@ import org.junit.jupiter.api.Test;
 class DeleteCategoryHandlerTest {
 
     private final InMemoryCategoryRepository repository = tree();
-    private final DeleteCategoryHandler handler = new DeleteCategoryHandler(repository, event -> {});
+    private final DeleteCategoryHandler handler = new DeleteCategoryHandler(repository, event -> {}, NO_JOURNAL, CLOCK);
 
     @Test
     void removesTheCategoryWithItsSubtree() {

@@ -27,7 +27,8 @@ public record SoftwareEntry(
         List<ExternalOrigin> origins,
         List<Picture> pictures,
         List<ReleaseItem> releases,
-        Instant addedAt) {
+        Instant addedAt,
+        Instant modifiedAt) {
 
     public record AlternativeTitle(String title, @Nullable String language) {}
 

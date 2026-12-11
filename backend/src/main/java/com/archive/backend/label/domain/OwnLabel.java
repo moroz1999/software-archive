@@ -2,6 +2,7 @@ package com.archive.backend.label.domain;
 
 import com.archive.backend.shared.domain.ddd.ValueObject;
 import com.archive.backend.user.domain.AddedBy;
+import java.time.Instant;
 import java.util.Objects;
 
 /**
@@ -9,11 +10,12 @@ import java.util.Objects;
  * (docs/domain/authors.md#label).
  */
 @ValueObject
-public record OwnLabel(LabelId id, LabelName name, AddedBy addedBy) {
+public record OwnLabel(LabelId id, LabelName name, AddedBy addedBy, Instant modifiedAt) {
 
     public OwnLabel {
         Objects.requireNonNull(id, "id");
         Objects.requireNonNull(name, "name");
         Objects.requireNonNull(addedBy, "addedBy");
+        Objects.requireNonNull(modifiedAt, "modifiedAt");
     }
 }

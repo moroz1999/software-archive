@@ -2,6 +2,8 @@ package com.archive.backend.author.app;
 
 import static com.archive.backend.author.app.AuthorFixtures.ZED;
 import static com.archive.backend.author.app.AuthorFixtures.zed;
+import static com.archive.backend.journal.JournalTesting.CLOCK;
+import static com.archive.backend.journal.JournalTesting.NO_JOURNAL;
 import static com.archive.backend.user.TestActors.ADMIN;
 import static com.archive.backend.user.TestActors.MEMBER;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -14,7 +16,7 @@ import org.junit.jupiter.api.Test;
 class DeleteAuthorHandlerTest {
 
     private final InMemoryAuthorRepository repository = new InMemoryAuthorRepository();
-    private final DeleteAuthorHandler handler = new DeleteAuthorHandler(repository, event -> {});
+    private final DeleteAuthorHandler handler = new DeleteAuthorHandler(repository, event -> {}, NO_JOURNAL, CLOCK);
 
     @Test
     void removesTheAuthor() {

@@ -1,5 +1,5 @@
 import {afterEach, describe, expect, it, vi} from 'vitest';
-import {screen, within} from '@testing-library/react';
+import {screen, waitFor, within} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {createMemoryRouter, RouterProvider} from 'react-router';
 import {createQueryClient} from '@/shared/api';
@@ -9,8 +9,9 @@ import {loadCategoryEditPage, preloadCategoryEditPage} from '../index';
 const GAMES = '00000000-0000-0000-0006-000000000001';
 const ACTION = '00000000-0000-0000-0006-000000000002';
 
-/** What the page loads besides the category: the tree to choose the parent from. */
-const AROUND = new Map([['/api/categories', json([{id: GAMES, title: 'Games', children: [{id: ACTION, title: 'Action', children: []}]}])]]);
+const TREE: readonly [string, () => Response] = ['/api/categories', json([{id: GAMES, title: 'Games', children: [{id: ACTION, title: 'Action', children: []}]}])];
+/** What the page loads besides the category: the tree to choose the parent from, and its history, empty. */
+const AROUND = new Map([TREE, [`/api/journal/category/${ACTION}`, json([])]]);
 
 function renderRoute(path = `/management/categories/${ACTION}/edit`) {
     const queryClient = createQueryClient();
@@ -45,6 +46,21 @@ describe('CategoryEditPage', () => {
         expect(screen.getByRole('textbox', {name: 'Title in Russian'})).toHaveValue('Экшен');
         expect(screen.getByRole('option', {name: 'Games', selected: true})).toBeInTheDocument();
         expect(screen.queryByTestId('category-editor-skeleton')).not.toBeInTheDocument();
+    });
+
+    it('shows who touched the category, when and how, the latest first', async () => {
+        stubFetchAround(new Map([TREE, [`/api/journal/category/${ACTION}`, json([
+            {at: '2026-12-03T10:00:00Z', user: 'Zork', action: 'category.update'},
+            {at: '2026-03-04T05:06:07Z', user: 'Zed', action: 'category.create'},
+        ])]]), json({id: ACTION, titles: {ru: 'Экшен', en: 'Action'}, parentId: GAMES}));
+        renderRoute();
+
+        const history = await screen.findByRole('region', {name: 'History'});
+
+        await waitFor(() => {
+            expect(within(history).getAllByRole('listitem').map((item) => item.textContent.replaceAll(/\s+/gu, ' ').trim()))
+                .toStrictEqual(['3 December 2026 Zork Edited the category', '4 March 2026 Zed Added the category']);
+        });
     });
 
     it('returns to the categories after saving', async () => {

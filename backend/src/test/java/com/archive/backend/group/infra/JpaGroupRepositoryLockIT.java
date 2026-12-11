@@ -1,5 +1,6 @@
 package com.archive.backend.group.infra;
 
+import static com.archive.backend.journal.JournalTesting.NOW;
 import static com.archive.backend.user.TestActors.BY_OTHER;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -61,7 +62,8 @@ class JpaGroupRepositoryLockIT {
                 List.of(),
                 new Locations(List.of()),
                 GroupMembers.EMPTY,
-                BY_OTHER)));
+                BY_OTHER,
+                NOW)));
     }
 
     @AfterEach

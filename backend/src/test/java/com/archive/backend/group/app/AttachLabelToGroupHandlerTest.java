@@ -3,6 +3,9 @@ package com.archive.backend.group.app;
 import static com.archive.backend.group.app.GroupFixtures.CREW;
 import static com.archive.backend.group.app.GroupFixtures.CRW;
 import static com.archive.backend.group.app.GroupFixtures.crew;
+import static com.archive.backend.journal.JournalTesting.CLOCK;
+import static com.archive.backend.journal.JournalTesting.NOW;
+import static com.archive.backend.journal.JournalTesting.NO_JOURNAL;
 import static com.archive.backend.user.TestActors.ADMIN;
 import static com.archive.backend.user.TestActors.BY_OTHER;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -34,12 +37,13 @@ class AttachLabelToGroupHandlerTest {
     private final InMemoryGroupRepository groups = new InMemoryGroupRepository();
     private final InMemoryLabelRepository labels = new InMemoryLabelRepository();
     private final List<Object> events = new ArrayList<>();
-    private final AttachLabelToGroupHandler handler = new AttachLabelToGroupHandler(groups, labels, events::add);
+    private final AttachLabelToGroupHandler handler =
+            new AttachLabelToGroupHandler(groups, labels, events::add, NO_JOURNAL, CLOCK);
 
     @BeforeEach
     void storeCrewAndALabelOfNobody() {
         groups.save(crew());
-        labels.save(Label.restore(SOL, new LabelName("Sol"), new Locations(List.of()), BY_OTHER));
+        labels.save(Label.restore(SOL, new LabelName("Sol"), new Locations(List.of()), BY_OTHER, NOW));
     }
 
     @Test
@@ -49,8 +53,8 @@ class AttachLabelToGroupHandlerTest {
         assertThat(groups.findById(CREW))
                 .hasValueSatisfying(group -> assertThat(group.getLabels().all())
                         .containsExactly(
-                                new OwnLabel(CRW, new LabelName("CRW"), BY_OTHER),
-                                new OwnLabel(SOL, new LabelName("Sol"), BY_OTHER)));
+                                new OwnLabel(CRW, new LabelName("CRW"), BY_OTHER, NOW),
+                                new OwnLabel(SOL, new LabelName("Sol"), BY_OTHER, NOW)));
         assertThat(events)
                 .containsExactlyInAnyOrder(
                         new LabelAdoptedByGroup(SOL, CREW),

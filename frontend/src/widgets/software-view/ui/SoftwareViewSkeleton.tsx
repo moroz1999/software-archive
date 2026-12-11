@@ -1,4 +1,5 @@
 import {CommentThreadSkeleton} from '@/features/comment/thread';
+import {EntryHistorySkeleton} from '@/features/journal/entry-history';
 import {SoftwareRatingSkeleton, SoftwareVotesSkeleton} from '@/features/software/vote';
 import {SoftwareScreenshotsSkeleton} from '@/entities/software';
 import {ChipSkeleton} from '@/shared/ui/chip';
@@ -40,6 +41,7 @@ export function SoftwareViewSkeleton() {
             <SoftwareVotesSkeleton/>
             <TextSkeleton variant="bodySm" width="lg"/>
             <CommentThreadSkeleton/>
+            <EntryHistorySkeleton/>
         </Stack>
     );
 }

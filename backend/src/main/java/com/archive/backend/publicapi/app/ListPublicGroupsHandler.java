@@ -15,6 +15,6 @@ public class ListPublicGroupsHandler {
 
     @Transactional(readOnly = true)
     public Page<ListedAuthor> handle(ListPublicGroupsQuery q) {
-        return reads.findGroups(q.page().number(), q.page().size());
+        return reads.findGroups(q.modifiedSince(), q.page().number(), q.page().size());
     }
 }

@@ -2,6 +2,7 @@ package com.archive.backend.label.domain;
 
 import com.archive.backend.shared.domain.ddd.ValueObject;
 import com.archive.backend.user.domain.AddedBy;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -25,8 +26,8 @@ public final class UnmarkedLabels {
     }
 
     /** The labels of a new group, the new ones added by {@code adder}. */
-    public static UnmarkedLabels of(List<UnmarkedLabelDraft> drafts, AddedBy adder) {
-        return new UnmarkedLabels(List.of()).replace(drafts, adder);
+    public static UnmarkedLabels of(List<UnmarkedLabelDraft> drafts, AddedBy adder, Instant now) {
+        return new UnmarkedLabels(List.of()).replace(drafts, adder, now);
     }
 
     /** Labels read back from storage. */
@@ -38,22 +39,23 @@ public final class UnmarkedLabels {
      * The labels the drafts give: drafted labels of its own are renamed, new ones are added by {@code adder}, the rest
      * are dropped.
      */
-    public UnmarkedLabels replace(List<UnmarkedLabelDraft> drafts, AddedBy adder) {
+    public UnmarkedLabels replace(List<UnmarkedLabelDraft> drafts, AddedBy adder, Instant now) {
         Map<LabelId, OwnLabel> own = all.stream().collect(Collectors.toMap(OwnLabel::id, Function.identity()));
         return new UnmarkedLabels(
-                drafts.stream().map(draft -> renamed(draft, own, adder)).toList());
+                drafts.stream().map(draft -> renamed(draft, own, adder, now)).toList());
     }
 
-    private static OwnLabel renamed(UnmarkedLabelDraft draft, Map<LabelId, OwnLabel> own, AddedBy adder) {
+    private static OwnLabel renamed(UnmarkedLabelDraft draft, Map<LabelId, OwnLabel> own, AddedBy adder, Instant now) {
         LabelId id = draft.id();
         if (id == null) {
-            return new OwnLabel(new LabelId(UUID.randomUUID()), draft.name(), adder);
+            return new OwnLabel(new LabelId(UUID.randomUUID()), draft.name(), adder, now);
         }
         OwnLabel label = own.get(id);
         if (label == null) {
             throw new LabelNotOwnException();
         }
-        return new OwnLabel(id, draft.name(), label.addedBy());
+        // A label kept under its name is not changed by its owner's edit.
+        return draft.name().equals(label.name()) ? label : new OwnLabel(id, draft.name(), label.addedBy(), now);
     }
 
     /** The labels with a label of nobody given to the group. */

@@ -1,6 +1,7 @@
 package com.archive.backend.publicapi.web.dto;
 
 import io.swagger.v3.oas.annotations.media.Schema;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
@@ -22,4 +23,5 @@ public record PublicEventDto(
         @Nullable String description,
         @Nullable String website,
         List<PublicLocationDto> locations,
-        List<PublicCompoDto> compos) {}
+        List<PublicCompoDto> compos,
+        Instant modifiedAt) {}

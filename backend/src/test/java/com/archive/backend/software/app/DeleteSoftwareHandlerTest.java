@@ -1,5 +1,8 @@
 package com.archive.backend.software.app;
 
+import static com.archive.backend.journal.JournalTesting.CLOCK;
+import static com.archive.backend.journal.JournalTesting.NOW;
+import static com.archive.backend.journal.JournalTesting.NO_JOURNAL;
 import static com.archive.backend.user.TestActors.ADMIN;
 import static com.archive.backend.user.TestActors.BY_OTHER;
 import static com.archive.backend.user.TestActors.MEMBER;
@@ -26,7 +29,8 @@ class DeleteSoftwareHandlerTest {
     private static final Platform VECTOR = Platform.VECTOR;
 
     private final InMemorySoftwareRepository repository = new InMemorySoftwareRepository();
-    private final DeleteSoftwareHandler handler = new DeleteSoftwareHandler(repository, software -> false, event -> {});
+    private final DeleteSoftwareHandler handler =
+            new DeleteSoftwareHandler(repository, software -> false, event -> {}, NO_JOURNAL, CLOCK);
 
     @Test
     void removesTheSoftware() {
@@ -38,7 +42,8 @@ class DeleteSoftwareHandlerTest {
                 HardwareSet.restore(VECTOR, Set.of()),
                 CategorySet.EMPTY,
                 SoftwareCredits.EMPTY,
-                BY_OTHER));
+                BY_OTHER,
+                NOW));
 
         handler.handle(new DeleteSoftwareCommand(ADMIN, ID));
 
@@ -55,8 +60,10 @@ class DeleteSoftwareHandlerTest {
                 HardwareSet.restore(VECTOR, Set.of()),
                 CategorySet.EMPTY,
                 SoftwareCredits.EMPTY,
-                BY_OTHER));
-        DeleteSoftwareHandler withResults = new DeleteSoftwareHandler(repository, ID::equals, event -> {});
+                BY_OTHER,
+                NOW));
+        DeleteSoftwareHandler withResults =
+                new DeleteSoftwareHandler(repository, ID::equals, event -> {}, NO_JOURNAL, CLOCK);
 
         assertThatThrownBy(() -> withResults.handle(new DeleteSoftwareCommand(ADMIN, ID)))
                 .isInstanceOfSatisfying(
@@ -82,7 +89,8 @@ class DeleteSoftwareHandlerTest {
                 HardwareSet.restore(VECTOR, Set.of()),
                 CategorySet.EMPTY,
                 SoftwareCredits.EMPTY,
-                BY_OTHER));
+                BY_OTHER,
+                NOW));
 
         assertThatThrownBy(() -> handler.handle(new DeleteSoftwareCommand(MEMBER, ID)))
                 .isInstanceOf(ChangeForbiddenException.class);

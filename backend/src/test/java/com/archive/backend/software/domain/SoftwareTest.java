@@ -1,5 +1,6 @@
 package com.archive.backend.software.domain;
 
+import static com.archive.backend.journal.JournalTesting.NOW;
 import static com.archive.backend.user.TestActors.ADMIN;
 import static com.archive.backend.user.TestActors.BY_OTHER;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -58,12 +59,13 @@ class SoftwareTest {
                 NO_VECTOR_HARDWARE,
                 CategorySet.EMPTY,
                 SoftwareCredits.EMPTY,
-                BY_OTHER);
+                BY_OTHER,
+                NOW);
     }
 
     private static Software eliteWithAyMod() {
         Software software = elite();
-        software.addRelease(AY_MOD, AY_MOD_CONTENT, VECTOR_AY, BY_OTHER);
+        software.addRelease(AY_MOD, AY_MOD_CONTENT, VECTOR_AY, BY_OTHER, NOW);
         return software;
     }
 
@@ -77,7 +79,8 @@ class SoftwareTest {
                 NO_VECTOR_HARDWARE,
                 CategorySet.EMPTY,
                 SoftwareCredits.EMPTY,
-                BY_OTHER);
+                BY_OTHER,
+                NOW);
 
         assertThat(software.getId()).isEqualTo(ID);
         assertThat(software.getTitle()).isEqualTo(new SoftwareTitle("Elite"));
@@ -96,7 +99,8 @@ class SoftwareTest {
                 VECTOR_06C_SET,
                 CategorySet.EMPTY,
                 SoftwareCredits.EMPTY,
-                BY_OTHER);
+                BY_OTHER,
+                NOW);
 
         assertThat(software.getPlatform()).isEqualTo(VECTOR);
         assertThat(software.getHardware()).isEqualTo(VECTOR_06C_SET);
@@ -117,9 +121,10 @@ class SoftwareTest {
                 VECTOR_06C_SET,
                 CategorySet.EMPTY,
                 SoftwareCredits.EMPTY,
-                BY_OTHER);
+                BY_OTHER,
+                NOW);
 
-        software.edit(new SoftwareTitle("Elite Plus"), null, null, VECTOR_AY, CategorySet.EMPTY);
+        software.edit(new SoftwareTitle("Elite Plus"), null, null, VECTOR_AY, CategorySet.EMPTY, NOW);
 
         assertThat(software.getId()).isEqualTo(ID);
         assertThat(software.getTitle()).isEqualTo(new SoftwareTitle("Elite Plus"));
@@ -147,10 +152,10 @@ class SoftwareTest {
                 Set.of(LineageRework.GRAPHICS_AND_SOUND_CHANGED),
                 new LineageSource("Elite (Acornsoft, 1984), BBC Micro"));
 
-        software.changeLineage(port);
+        software.changeLineage(port, NOW);
         assertThat(software.getLineage()).isEqualTo(port);
 
-        software.changeLineage(SoftwareLineage.UNKNOWN);
+        software.changeLineage(SoftwareLineage.UNKNOWN, NOW);
         assertThat(software.getLineage()).isEqualTo(SoftwareLineage.UNKNOWN);
     }
 
@@ -158,7 +163,7 @@ class SoftwareTest {
     void changesItsPreservationStatus() {
         Software software = elite();
 
-        software.changePreservation(PreservationStatus.MISSING_IN_ACTION);
+        software.changePreservation(PreservationStatus.MISSING_IN_ACTION, NOW);
 
         assertThat(software.getPreservation()).isEqualTo(PreservationStatus.MISSING_IN_ACTION);
     }
@@ -167,8 +172,8 @@ class SoftwareTest {
     void addsReleasesWithWhatTheyStateAndTheirHardware() {
         Software software = elite();
 
-        software.addRelease(ORIGINAL, ORIGINAL_CONTENT, NO_VECTOR_HARDWARE, BY_OTHER);
-        software.addRelease(AY_MOD, AY_MOD_CONTENT, VECTOR_AY, BY_OTHER);
+        software.addRelease(ORIGINAL, ORIGINAL_CONTENT, NO_VECTOR_HARDWARE, BY_OTHER, NOW);
+        software.addRelease(AY_MOD, AY_MOD_CONTENT, VECTOR_AY, BY_OTHER, NOW);
 
         assertThat(software.getReleases()).extracting(Release::id).containsExactly(ORIGINAL, AY_MOD);
         assertThat(software.release(AY_MOD)).hasValueSatisfying(release -> {
@@ -181,7 +186,7 @@ class SoftwareTest {
     void editsARelease() {
         Software software = eliteWithAyMod();
 
-        software.editRelease(AY_MOD, content(ReleaseType.BUGFIX), NO_VECTOR_HARDWARE, ADMIN);
+        software.editRelease(AY_MOD, content(ReleaseType.BUGFIX), NO_VECTOR_HARDWARE, ADMIN, NOW);
 
         assertThat(software.release(AY_MOD)).hasValueSatisfying(release -> {
             assertThat(release.content()).isEqualTo(content(ReleaseType.BUGFIX));
@@ -192,9 +197,9 @@ class SoftwareTest {
     @Test
     void removesARelease() {
         Software software = eliteWithAyMod();
-        software.addRelease(ORIGINAL, ORIGINAL_CONTENT, NO_VECTOR_HARDWARE, BY_OTHER);
+        software.addRelease(ORIGINAL, ORIGINAL_CONTENT, NO_VECTOR_HARDWARE, BY_OTHER, NOW);
 
-        software.removeRelease(ORIGINAL, ADMIN);
+        software.removeRelease(ORIGINAL, ADMIN, NOW);
 
         assertThat(software.getReleases()).extracting(Release::id).containsExactly(AY_MOD);
         assertThat(software.release(ORIGINAL)).isEmpty();
@@ -203,12 +208,12 @@ class SoftwareTest {
     @Test
     void doesNotKnowAnyOtherRelease() {
         Software software = elite();
-        software.addRelease(ORIGINAL, ORIGINAL_CONTENT, NO_VECTOR_HARDWARE, BY_OTHER);
+        software.addRelease(ORIGINAL, ORIGINAL_CONTENT, NO_VECTOR_HARDWARE, BY_OTHER, NOW);
 
-        assertThatThrownBy(() -> software.editRelease(AY_MOD, AY_MOD_CONTENT, VECTOR_AY, ADMIN))
+        assertThatThrownBy(() -> software.editRelease(AY_MOD, AY_MOD_CONTENT, VECTOR_AY, ADMIN, NOW))
                 .isInstanceOfSatisfying(
                         NotFoundException.class, e -> assertThat(e.code()).isEqualTo("release.not-found"));
-        assertThatThrownBy(() -> software.removeRelease(AY_MOD, ADMIN))
+        assertThatThrownBy(() -> software.removeRelease(AY_MOD, ADMIN, NOW))
                 .isInstanceOfSatisfying(
                         NotFoundException.class, e -> assertThat(e.code()).isEqualTo("release.not-found"));
         assertThat(software.getReleases()).extracting(Release::id).containsExactly(ORIGINAL);
@@ -218,7 +223,7 @@ class SoftwareTest {
     void refusesAReleaseWithHardwareOfAnotherPlatform() {
         Software software = elite();
 
-        assertThatThrownBy(() -> software.addRelease(AY_MOD, AY_MOD_CONTENT, BK_0011M, BY_OTHER))
+        assertThatThrownBy(() -> software.addRelease(AY_MOD, AY_MOD_CONTENT, BK_0011M, BY_OTHER, NOW))
                 .isInstanceOfSatisfying(RuleViolationException.class, e -> {
                     assertThat(e.code()).isEqualTo("hardware.unknown");
                     assertThat(e.field()).isEqualTo("hardware");
@@ -230,7 +235,7 @@ class SoftwareTest {
     void refusesToEditAReleaseToHardwareOfAnotherPlatform() {
         Software software = eliteWithAyMod();
 
-        assertThatThrownBy(() -> software.editRelease(AY_MOD, content(ReleaseType.BUGFIX), BK_0011M, ADMIN))
+        assertThatThrownBy(() -> software.editRelease(AY_MOD, content(ReleaseType.BUGFIX), BK_0011M, ADMIN, NOW))
                 .isInstanceOfSatisfying(
                         RuleViolationException.class, e -> assertThat(e.code()).isEqualTo("hardware.unknown"));
         assertThat(software.release(AY_MOD)).hasValueSatisfying(release -> {
@@ -243,7 +248,7 @@ class SoftwareTest {
     void takesAReleaseWithoutHardwareWhateverPlatformItsEmptySetNames() {
         Software software = elite();
 
-        software.addRelease(ORIGINAL, ORIGINAL_CONTENT, NO_BK_HARDWARE, BY_OTHER);
+        software.addRelease(ORIGINAL, ORIGINAL_CONTENT, NO_BK_HARDWARE, BY_OTHER, NOW);
 
         assertThat(software.getReleases()).extracting(Release::id).containsExactly(ORIGINAL);
     }
@@ -258,8 +263,17 @@ class SoftwareTest {
                         NO_VECTOR_HARDWARE,
                         CategorySet.EMPTY,
                         SoftwareCredits.EMPTY,
-                        List.of(new Release(AY_MOD, AY_MOD_CONTENT, BK_0011M, BY_OTHER)),
-                        BY_OTHER))
+                        List.of(new Release(
+                                AY_MOD,
+                                AY_MOD_CONTENT,
+                                BK_0011M,
+                                BY_OTHER,
+                                Screenshots.EMPTY,
+                                null,
+                                SoftwareCredits.EMPTY,
+                                NOW)),
+                        BY_OTHER,
+                        NOW))
                 .isInstanceOfSatisfying(
                         RuleViolationException.class, e -> assertThat(e.code()).isEqualTo("hardware.unknown"));
     }
@@ -267,9 +281,9 @@ class SoftwareTest {
     @Test
     void changesThePlatformWhileNoReleaseHasHardware() {
         Software software = elite();
-        software.addRelease(ORIGINAL, ORIGINAL_CONTENT, NO_VECTOR_HARDWARE, BY_OTHER);
+        software.addRelease(ORIGINAL, ORIGINAL_CONTENT, NO_VECTOR_HARDWARE, BY_OTHER, NOW);
 
-        software.edit(new SoftwareTitle("Elite"), null, null, NO_BK_HARDWARE, CategorySet.EMPTY);
+        software.edit(new SoftwareTitle("Elite"), null, null, NO_BK_HARDWARE, CategorySet.EMPTY, NOW);
 
         assertThat(software.getPlatform()).isEqualTo(BK);
     }
@@ -284,9 +298,10 @@ class SoftwareTest {
                 VECTOR_06C_SET,
                 CategorySet.EMPTY,
                 SoftwareCredits.EMPTY,
-                BY_OTHER);
+                BY_OTHER,
+                NOW);
 
-        software.edit(new SoftwareTitle("Elite"), null, null, BK_0011M, CategorySet.EMPTY);
+        software.edit(new SoftwareTitle("Elite"), null, null, BK_0011M, CategorySet.EMPTY, NOW);
 
         assertThat(software.getPlatform()).isEqualTo(BK);
         assertThat(software.getHardware()).isEqualTo(BK_0011M);
@@ -296,8 +311,8 @@ class SoftwareTest {
     void keepsThePlatformWhileAReleaseHasHardware() {
         Software software = eliteWithAyMod();
 
-        assertThatThrownBy(() ->
-                        software.edit(new SoftwareTitle("Elite Plus"), null, null, NO_BK_HARDWARE, CategorySet.EMPTY))
+        assertThatThrownBy(() -> software.edit(
+                        new SoftwareTitle("Elite Plus"), null, null, NO_BK_HARDWARE, CategorySet.EMPTY, NOW))
                 .isInstanceOfSatisfying(RuleViolationException.class, e -> {
                     assertThat(e.code()).isEqualTo("software.platform-locked");
                     assertThat(e.field()).isEqualTo("platform");
@@ -310,7 +325,7 @@ class SoftwareTest {
     void editsTheRestOfSoftwareWhoseReleasesHaveHardwareOnTheSamePlatform() {
         Software software = eliteWithAyMod();
 
-        software.edit(new SoftwareTitle("Elite Plus"), null, null, VECTOR_06C_SET, CategorySet.EMPTY);
+        software.edit(new SoftwareTitle("Elite Plus"), null, null, VECTOR_06C_SET, CategorySet.EMPTY, NOW);
 
         assertThat(software.getTitle()).isEqualTo(new SoftwareTitle("Elite Plus"));
         assertThat(software.getHardware()).isEqualTo(VECTOR_06C_SET);
@@ -320,11 +335,19 @@ class SoftwareTest {
     void isCreatedInItsCategoriesAndEditingReplacesThem() {
         CategorySet games = CategorySet.restore(List.of(new CategoryLine(new CategoryId(ORIGINAL.value()), List.of())));
         Software software = Software.create(
-                ID, new SoftwareTitle("Elite"), null, null, NO_VECTOR_HARDWARE, games, SoftwareCredits.EMPTY, BY_OTHER);
+                ID,
+                new SoftwareTitle("Elite"),
+                null,
+                null,
+                NO_VECTOR_HARDWARE,
+                games,
+                SoftwareCredits.EMPTY,
+                BY_OTHER,
+                NOW);
 
         assertThat(software.getCategories()).isEqualTo(games);
 
-        software.edit(new SoftwareTitle("Elite"), null, null, NO_VECTOR_HARDWARE, CategorySet.EMPTY);
+        software.edit(new SoftwareTitle("Elite"), null, null, NO_VECTOR_HARDWARE, CategorySet.EMPTY, NOW);
 
         assertThat(software.getCategories()).isEqualTo(CategorySet.EMPTY);
     }

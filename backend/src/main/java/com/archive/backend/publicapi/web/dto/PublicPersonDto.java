@@ -17,4 +17,5 @@ public record PublicPersonDto(
         List<PublicReferenceDto> groups,
         List<PublicLocationDto> locations,
         List<PublicOriginDto> origins,
-        Instant addedAt) {}
+        Instant addedAt,
+        Instant modifiedAt) {}

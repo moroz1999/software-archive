@@ -1,5 +1,6 @@
 package com.archive.backend.group.app;
 
+import static com.archive.backend.journal.JournalTesting.NOW;
 import static com.archive.backend.user.TestActors.BY_OTHER;
 
 import com.archive.backend.geo.domain.CityId;
@@ -41,10 +42,11 @@ final class GroupFixtures {
                 new GroupName("Crew Ltd"),
                 null,
                 GroupTypeSet.restore(Set.of(DEMOGROUP)),
-                UnmarkedLabels.restore(List.of(new OwnLabel(CRW, new LabelName("CRW"), BY_OTHER))),
+                UnmarkedLabels.restore(List.of(new OwnLabel(CRW, new LabelName("CRW"), BY_OTHER, NOW))),
                 new Locations(List.of()),
                 GroupMembers.EMPTY,
-                BY_OTHER);
+                BY_OTHER,
+                NOW);
     }
 
     /** Demogroup and label. */

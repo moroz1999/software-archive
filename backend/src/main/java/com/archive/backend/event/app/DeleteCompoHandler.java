@@ -4,6 +4,11 @@ import com.archive.backend.event.domain.Event;
 import com.archive.backend.event.domain.compo.Compo;
 import com.archive.backend.event.domain.compo.CompoNotFoundException;
 import com.archive.backend.event.domain.compo.CompoRepository;
+import com.archive.backend.journal.domain.EntryRef;
+import com.archive.backend.journal.domain.JournalAction;
+import com.archive.backend.journal.domain.JournalEntry;
+import com.archive.backend.journal.domain.JournalRepository;
+import java.time.Clock;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -13,12 +18,16 @@ import org.springframework.transaction.annotation.Transactional;
 public class DeleteCompoHandler {
 
     private final CompoRepository repository;
+    private final JournalRepository journal;
+    private final Clock clock;
 
     @Transactional
     public void handle(DeleteCompoCommand c) {
         Event.requireKeptBy(c.actor());
-        Compo compo = repository.lock(c.event(), c.id()).orElseThrow(CompoNotFoundException::new);
+        Compo compo = repository.lock(c.event(), c.compo()).orElseThrow(CompoNotFoundException::new);
         compo.delete();
         repository.delete(compo);
+        journal.save(JournalEntry.of(
+                c.actor(), clock.instant(), JournalAction.COMPO_DELETE, EntryRef.of(compo.getEvent()), c));
     }
 }

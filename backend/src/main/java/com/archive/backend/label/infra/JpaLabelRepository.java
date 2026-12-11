@@ -32,6 +32,7 @@ public class JpaLabelRepository implements LabelRepository {
                     return created;
                 });
         row.setName(label.getName().value());
+        row.setModifiedAt(label.getModifiedAt());
         springDataLabelRepository.saveAndFlush(row);
         springDataLabelLocationRepository.deleteOfLabel(label.getId().value());
         springDataLabelLocationRepository.saveAllAndFlush(
@@ -71,6 +72,7 @@ public class JpaLabelRepository implements LabelRepository {
                 new LabelId(row.getId()),
                 new LabelName(row.getName()),
                 LocationRows.toLocations(springDataLabelLocationRepository.findOfLabel(row.getId())),
-                AddedByRows.toAddedBy(row.getAddedBy()));
+                AddedByRows.toAddedBy(row.getAddedBy()),
+                row.getModifiedAt());
     }
 }

@@ -7,6 +7,8 @@ import static com.archive.backend.category.app.CategoryFixtures.SHOOTERS;
 import static com.archive.backend.category.app.CategoryFixtures.id;
 import static com.archive.backend.category.app.CategoryFixtures.tree;
 import static com.archive.backend.category.domain.CategoryTitleFixtures.titles;
+import static com.archive.backend.journal.JournalTesting.CLOCK;
+import static com.archive.backend.journal.JournalTesting.NO_JOURNAL;
 import static com.archive.backend.user.TestActors.ADMIN;
 import static com.archive.backend.user.TestActors.MEMBER;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -27,7 +29,7 @@ class UpdateCategoryHandlerTest {
     private final InMemoryCategoryRepository repository = tree();
     private final List<Object> published = new ArrayList<>();
     private final UpdateCategoryHandler handler =
-            new UpdateCategoryHandler(repository, new CategoryParents(repository), published::add);
+            new UpdateCategoryHandler(repository, new CategoryParents(repository), published::add, NO_JOURNAL, CLOCK);
 
     @Test
     void storesTheNewTitleAndParent() {

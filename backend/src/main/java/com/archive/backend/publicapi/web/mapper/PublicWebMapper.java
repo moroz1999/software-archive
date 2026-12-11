@@ -102,7 +102,8 @@ public interface PublicWebMapper {
                 release.pictures().stream().map(this::toPicture).toList(),
                 archive == null ? null : new PublicArchiveDto(archive.fileName(), archive.size(), address + "/archive"),
                 files == null ? null : toFile(files, address),
-                release.addedAt());
+                release.addedAt(),
+                release.modifiedAt());
     }
 
     private static PublicReleaseFileDto toFile(ReleaseEntry.ReleaseFile file, String release) {

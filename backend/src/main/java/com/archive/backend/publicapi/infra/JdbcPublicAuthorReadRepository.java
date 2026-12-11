@@ -12,6 +12,8 @@ import com.archive.backend.publicapi.read.PublicAuthorReadRepository;
 import com.archive.backend.publicapi.read.Reference;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.time.Instant;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -29,15 +31,16 @@ public class JdbcPublicAuthorReadRepository implements PublicAuthorReadRepositor
     private final JdbcClient jdbc;
 
     @Override
-    public Page<ListedAuthor> findPeople(int page, int size) {
+    public Page<ListedAuthor> findPeople(@Nullable Instant since, int page, int size) {
+        Map<String, Object> params = new HashMap<>();
         return PublicSql.page(
                 jdbc,
-                "p.id, p.name, p.created_at",
-                "(WITH " + MainNameSql.PEOPLE + """
-                        SELECT np.person_id AS id, np.main_name AS name, o.created_at
-                        FROM named_person np JOIN person o ON o.id = np.person_id) p""",
+                "p.id, p.name, p.created_at, p.modified_at",
+                PublicSql.changedSince("(WITH " + MainNameSql.PEOPLE + """
+                                SELECT np.person_id AS id, np.main_name AS name, o.created_at, o.modified_at
+                                FROM named_person np JOIN person o ON o.id = np.person_id) p""", "p.modified_at", since, params),
                 "p.id",
-                Map.of(),
+                params,
                 page,
                 size,
                 (rs, row) -> listed(rs));
@@ -46,7 +49,8 @@ public class JdbcPublicAuthorReadRepository implements PublicAuthorReadRepositor
     @Override
     public Optional<PersonEntry> findPerson(UUID id) {
         return jdbc.sql("WITH " + MainNameSql.PEOPLE + """
-                        SELECT p.person_id AS id, p.main_name AS name, p.real_name, p.notes, o.created_at
+                        SELECT p.person_id AS id, p.main_name AS name, p.real_name, p.notes, o.created_at,
+                               o.modified_at
                         FROM named_person p JOIN person o ON o.id = p.person_id
                         WHERE p.person_id = :id
                         """)
@@ -65,18 +69,20 @@ public class JdbcPublicAuthorReadRepository implements PublicAuthorReadRepositor
                                 """, id),
                         PublicSql.locations(jdbc, "PERSON", id),
                         PublicSql.origins(jdbc, "AUTHOR", id),
-                        instant(rs, "created_at")))
+                        instant(rs, "created_at"),
+                        instant(rs, "modified_at")))
                 .optional();
     }
 
     @Override
-    public Page<ListedAuthor> findGroups(int page, int size) {
+    public Page<ListedAuthor> findGroups(@Nullable Instant since, int page, int size) {
+        Map<String, Object> params = new HashMap<>();
         return PublicSql.page(
                 jdbc,
-                "g.id, g.name, g.created_at",
-                "\"group\" g",
+                "g.id, g.name, g.created_at, g.modified_at",
+                PublicSql.changedSince("\"group\" g", "g.modified_at", since, params),
                 "g.id",
-                Map.of(),
+                params,
                 page,
                 size,
                 (rs, row) -> listed(rs));
@@ -84,7 +90,7 @@ public class JdbcPublicAuthorReadRepository implements PublicAuthorReadRepositor
 
     @Override
     public Optional<GroupEntry> findGroup(UUID id) {
-        return jdbc.sql("SELECT g.id, g.name, g.notes, g.created_at FROM \"group\" g WHERE g.id = :id")
+        return jdbc.sql("SELECT g.id, g.name, g.notes, g.created_at, g.modified_at FROM \"group\" g WHERE g.id = :id")
                 .param("id", id)
                 .query((rs, row) -> new GroupEntry(
                         id,
@@ -106,20 +112,29 @@ public class JdbcPublicAuthorReadRepository implements PublicAuthorReadRepositor
                                 """, id),
                         PublicSql.locations(jdbc, "GROUP", id),
                         PublicSql.origins(jdbc, "GROUP", id),
-                        instant(rs, "created_at")))
+                        instant(rs, "created_at"),
+                        instant(rs, "modified_at")))
                 .optional();
     }
 
     @Override
-    public Page<ListedAuthor> findLabels(int page, int size) {
+    public Page<ListedAuthor> findLabels(@Nullable Instant since, int page, int size) {
+        Map<String, Object> params = new HashMap<>();
         return PublicSql.page(
-                jdbc, "l.id, l.name, l.created_at", "label l", "l.id", Map.of(), page, size, (rs, row) -> listed(rs));
+                jdbc,
+                "l.id, l.name, l.created_at, l.modified_at",
+                PublicSql.changedSince("label l", "l.modified_at", since, params),
+                "l.id",
+                params,
+                page,
+                size,
+                (rs, row) -> listed(rs));
     }
 
     @Override
     public Optional<LabelEntry> findLabel(UUID id) {
         return jdbc.sql("WITH " + MainNameSql.PEOPLE + """
-                        SELECT l.id, l.name, l.is_display_name, l.created_at,
+                        SELECT l.id, l.name, l.is_display_name, l.created_at, l.modified_at,
                                l.person_id, p.main_name AS person_name, l.group_id, g.name AS group_name
                         FROM label l
                         LEFT JOIN named_person p ON p.person_id = l.person_id
@@ -138,7 +153,8 @@ public class JdbcPublicAuthorReadRepository implements PublicAuthorReadRepositor
                                 """, id),
                         PublicSql.locations(jdbc, "LABEL", id),
                         PublicSql.origins(jdbc, "LABEL", id),
-                        instant(rs, "created_at")))
+                        instant(rs, "created_at"),
+                        instant(rs, "modified_at")))
                 .optional();
     }
 
@@ -194,6 +210,10 @@ public class JdbcPublicAuthorReadRepository implements PublicAuthorReadRepositor
     }
 
     private static ListedAuthor listed(ResultSet rs) throws SQLException {
-        return new ListedAuthor(rs.getObject("id", UUID.class), rs.getString("name"), instant(rs, "created_at"));
+        return new ListedAuthor(
+                rs.getObject("id", UUID.class),
+                rs.getString("name"),
+                instant(rs, "created_at"),
+                instant(rs, "modified_at"));
     }
 }

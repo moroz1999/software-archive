@@ -1,6 +1,7 @@
 package com.archive.backend.category.app;
 
 import static com.archive.backend.category.domain.CategoryTitleFixtures.titles;
+import static com.archive.backend.journal.JournalTesting.NOW;
 
 import com.archive.backend.category.domain.Category;
 import com.archive.backend.category.domain.CategoryId;
@@ -23,10 +24,10 @@ final class CategoryFixtures {
 
     static InMemoryCategoryRepository tree() {
         InMemoryCategoryRepository repository = new InMemoryCategoryRepository();
-        repository.save(new Category(GAMES, titles("Games"), null));
-        repository.save(new Category(ACTION, titles("Action"), CategoryParent.restore(ACTION, GAMES)));
-        repository.save(new Category(SHOOTERS, titles("Shooters"), CategoryParent.restore(SHOOTERS, ACTION)));
-        repository.save(new Category(DEMOSCENE, titles("Demoscene"), null));
+        repository.save(new Category(GAMES, titles("Games"), null, NOW));
+        repository.save(new Category(ACTION, titles("Action"), CategoryParent.restore(ACTION, GAMES), NOW));
+        repository.save(new Category(SHOOTERS, titles("Shooters"), CategoryParent.restore(SHOOTERS, ACTION), NOW));
+        repository.save(new Category(DEMOSCENE, titles("Demoscene"), null, NOW));
         return repository;
     }
 }
