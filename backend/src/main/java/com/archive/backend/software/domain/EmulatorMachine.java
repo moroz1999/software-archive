@@ -25,7 +25,7 @@ public enum EmulatorMachine {
     AGAT_7("agat-7", EmulatorMachine.AGAT_FILES),
     AGAT_9("agat-9", EmulatorMachine.AGAT_FILES);
 
-    private static final String VECTOR_FILES = "rom r0m vec fdd com";
+    private static final String VECTOR_FILES = "rom r0m vec fdd com cas";
 
     private static final String BK_FILES = "bkd img dsk cod bin";
 

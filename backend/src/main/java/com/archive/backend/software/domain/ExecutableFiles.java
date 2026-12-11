@@ -8,7 +8,7 @@ import java.util.Set;
 public final class ExecutableFiles {
 
     private static final Map<String, Set<String>> EXTENSIONS = Map.of(
-            "vector", Set.of("rom", "com", "r0m", "vec"),
+            "vector", Set.of("rom", "com", "r0m", "vec", "cas"),
             "bk", Set.of("bin", "ovl", "gme"));
 
     private ExecutableFiles() {}

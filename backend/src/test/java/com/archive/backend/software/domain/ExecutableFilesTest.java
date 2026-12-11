@@ -30,6 +30,20 @@ class ExecutableFilesTest {
     }
 
     @Test
+    void aVectorTapeIsExecutableWhateverTheCaseOfItsExtension() {
+        assertThat(ExecutableFiles.isExecutable(VECTOR, new ReleaseFileName("GAME.CAS")))
+                .isTrue();
+        assertThat(ExecutableFiles.isExecutable(VECTOR, new ReleaseFileName("game.cas")))
+                .isTrue();
+    }
+
+    @Test
+    void aTapeIsNotExecutableOnBk() {
+        assertThat(ExecutableFiles.isExecutable(BK, new ReleaseFileName("GAME.CAS")))
+                .isFalse();
+    }
+
+    @Test
     void aRomIsNotExecutableOnAPlatformWithoutThatExtension() {
         assertThat(ExecutableFiles.isExecutable(BK, new ReleaseFileName("ELITE.ROM")))
                 .isFalse();

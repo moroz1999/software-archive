@@ -97,6 +97,16 @@ class ReleaseLaunchIT {
     }
 
     @Test
+    void aTapeStartsAVectorRelease() throws Exception {
+        ReleaseId release = create("tape.zip", zip(Map.of("GAME.CAS", ROM, "readme.txt", ROM)));
+
+        releases()
+                .andExpect(jsonPath("$[0].launch.machine").value("vector"))
+                .andExpect(jsonPath("$[0].launch.files[*].name").value(Matchers.contains("GAME.CAS")))
+                .andExpect(jsonPath("$[0].launch.files[0].id").value(idOf(release, "GAME.CAS")));
+    }
+
+    @Test
     void aProgramUploadedWithoutAnArchiveStartsItsRelease() throws Exception {
         ReleaseId release = create("ELITE.ROM", ROM);
 
