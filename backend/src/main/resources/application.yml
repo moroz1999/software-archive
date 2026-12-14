@@ -48,6 +48,10 @@ release-archives:
   # Kept beside the screenshots in upload, in a folder of their own, under internal UUIDs.
   storage-path: ../upload/releases
 
+manuals:
+  # Business data like the screenshots: kept beside them in upload, in a folder of their own, under their ids.
+  storage-path: ../upload/manuals
+
 release-files:
   # Expanded contents share one limit across every level of an archive.
   max-expanded-bytes: 524288000

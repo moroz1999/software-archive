@@ -10,6 +10,11 @@ import com.archive.backend.software.domain.LineageKind;
 import com.archive.backend.software.domain.LineageReliability;
 import com.archive.backend.software.domain.LineageRework;
 import com.archive.backend.software.domain.LineageSource;
+import com.archive.backend.software.domain.Manual;
+import com.archive.backend.software.domain.ManualFileName;
+import com.archive.backend.software.domain.ManualFormat;
+import com.archive.backend.software.domain.ManualId;
+import com.archive.backend.software.domain.Manuals;
 import com.archive.backend.software.domain.PreservationStatus;
 import com.archive.backend.software.domain.Release;
 import com.archive.backend.software.domain.ReleaseArchive;
@@ -88,6 +93,7 @@ public interface SoftwareMapper {
                                 .map(SoftwareId::new)
                                 .collect(Collectors.toSet())),
                 toLineage(entity),
+                toManuals(entity.getManuals()),
                 entity.getModifiedAt());
     }
 
@@ -142,7 +148,28 @@ public interface SoftwareMapper {
                 .map(SoftwareMapper::fromRelease)
                 .collect(Collectors.toCollection(ArrayList::new)));
         entity.setScreenshots(fromGalleries(software));
+        entity.setManuals(fromManuals(software.getManuals()));
         return entity;
+    }
+
+    private static Manuals toManuals(List<ManualRow> rows) {
+        return new Manuals(rows.stream()
+                .map(row -> new Manual(
+                        new ManualId(row.getId()),
+                        ManualFormat.fromCode(row.getFormat()),
+                        new ManualFileName(row.getFileName()),
+                        row.getSize()))
+                .toList());
+    }
+
+    private static List<ManualRow> fromManuals(Manuals manuals) {
+        return manuals.all().stream()
+                .map(manual -> new ManualRow(
+                        manual.id().value(),
+                        manual.format().code(),
+                        manual.name().value(),
+                        manual.size()))
+                .collect(Collectors.toCollection(ArrayList::new));
     }
 
     /** The pictures of each gallery, in the order of the rows. */

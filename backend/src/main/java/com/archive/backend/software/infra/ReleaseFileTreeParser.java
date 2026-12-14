@@ -1,8 +1,8 @@
 package com.archive.backend.software.infra;
 
 import com.archive.backend.hardware.domain.Platform;
+import com.archive.backend.shared.domain.file.FileContent;
 import com.archive.backend.software.domain.ExecutableFiles;
-import com.archive.backend.software.domain.ReleaseArchiveContent;
 import com.archive.backend.software.domain.ReleaseArchiveUpload;
 import com.archive.backend.software.domain.ReleaseFile;
 import com.archive.backend.software.domain.ReleaseFileHash;
@@ -82,7 +82,7 @@ public class ReleaseFileTreeParser implements ReleaseFileStructureParser {
             List<PendingEntry> pending = new ArrayList<>();
             for (Entry entry : entries) {
                 ParsedNode node = add(roots, entry.path(), entry.directory());
-                ReleaseArchiveContent content = entry.content();
+                FileContent content = entry.content();
                 if (content != null) {
                     pending.add(new PendingEntry(entry, content, node));
                 }
@@ -175,7 +175,5 @@ public class ReleaseFileTreeParser implements ReleaseFileStructureParser {
     }
 
     private record PendingEntry(
-            Entry entry,
-            ReleaseArchiveContent content,
-            @Nullable ParsedNode node) {}
+            Entry entry, FileContent content, @Nullable ParsedNode node) {}
 }

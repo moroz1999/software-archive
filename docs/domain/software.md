@@ -9,6 +9,7 @@ Software (a production) is a release of a program: the work itself, as it is kno
 - It has a preservation status, shown to everybody and chosen in its form: unknown (until it is known, and then not shown), missing in action (nobody has it; «Потеряна»), donationware (given away for a donation; «За донат») or in sales (still sold; «В продаже»).
 - It has its lineage: where the work comes from — see [Lineage](#lineage).
 - It has instructions: how it is loaded, run and played, kept apart from the description and written the same way. The instructions may be unknown.
+- It has manuals and instructions as files of their own — see [Manuals](#manuals).
 - The title follows the common title rules (see the domain index). The description and the release date may be unknown.
 - Software can be added, edited and deleted, its base hardware with it, chosen from the hardware of its platform. For now anyone can do it; access rules come later.
 - Adding software opens its page so the editor can see the saved entry.
@@ -98,6 +99,14 @@ Besides its screenshots, software has three more galleries of its own: maps (of 
 - Each gallery is kept, uploaded, ordered and deleted as the screenshots are, by whoever may change the software, with the same formats and size ([Screenshots](#screenshots)).
 - They are shown on the software page after its screenshots, each left out without any; the card of software and the search show its screenshots only.
 - Deleting software deletes the pictures of every gallery.
+
+## Manuals
+Manuals, instructions, keys and controls the work came with are kept as files, as they were made — a text, a scan, a document — beside the short instructions of the software, which say only how it is started.
+- Software has any number of manuals, in an order chosen by whoever may change the software, who also adds and deletes them ([users.md](users.md#user-groups)). A release has none.
+- A manual is a text (TXT), a PDF, a Word document (DOC, DOCX), an RTF document, a DjVu document, or a ZIP, RAR or 7z archive of them, of at most 100 MB. It is judged by its content, not by the name of its file: a DOCX is a ZIP named so, and a file of no known kind is taken as a text only when its name says it is one. Several can be uploaded at once; when one of them is refused, none is added.
+- A manual keeps the name of its original file and its size, and is shown and downloaded under that name. A PDF and a text open in the browser; any other manual is downloaded. An archive is kept as it is, never opened.
+- The manuals are shown on the software page after its pictures, left out when there are none; the card of software and the search do not show them.
+- Deleting a manual deletes its file; deleting software deletes its manuals.
 
 ## Credits
 

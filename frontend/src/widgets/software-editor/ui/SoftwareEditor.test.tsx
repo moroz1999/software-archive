@@ -22,6 +22,7 @@ const AROUND = new Map([
     [`/api/software/${ID}/maps`, json([SHOT])],
     [`/api/software/${ID}/covers`, json([])],
     [`/api/software/${ID}/adverts`, json([])],
+    [`/api/software/${ID}/manuals`, json([])],
     ['/api/categories', json(TREE)],
     ['/api/platforms', json([{code: 'vector', name: 'Vector'}])],
     ['/api/hardware?platform=vector', json([])],
@@ -86,6 +87,13 @@ describe(SoftwareEditor, () => {
 
         expect(within(screenshots).getByRole('img', {name: 'Screenshot 1'})).toHaveAttribute('src', SHOT.url);
         expect(screen.getByRole('button', {name: 'Add screenshots'})).toBeInTheDocument();
+    });
+
+    it('offers the manuals of the software to change', async () => {
+        stubFetchAround(AROUND, json(ELITE));
+        renderWithQueries(<MemoryRouter><SoftwareEditor id={ID} onSaved={vi.fn<(id: string) => void>()} onDeleted={vi.fn<() => void>()}/></MemoryRouter>);
+
+        await expect(screen.findByRole('button', {name: 'Add manuals'})).resolves.toBeInTheDocument();
     });
 
     it('offers the maps, the covers and the adverts of the software to change after its screenshots', async () => {

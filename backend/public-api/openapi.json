@@ -2116,6 +2116,35 @@
         },
         "required" : [ "city", "country", "primary" ]
       },
+      "Manual" : {
+        "type" : "object",
+        "properties" : {
+          "fileName" : {
+            "type" : "string"
+          },
+          "format" : {
+            "type" : "string",
+            "$ref" : "#/components/schemas/ManualFormat"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "size" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "url" : {
+            "type" : "string",
+            "description" : "The address of the file as it was uploaded, from the root of the site"
+          }
+        },
+        "required" : [ "fileName", "format", "id", "size", "url" ]
+      },
+      "ManualFormat" : {
+        "type" : "string",
+        "enum" : [ "txt", "pdf", "doc", "docx", "rtf", "djvu", "zip", "rar", "7z" ]
+      },
       "NamedCode" : {
         "type" : "object",
         "properties" : {
@@ -2618,6 +2647,12 @@
               "$ref" : "#/components/schemas/Link"
             }
           },
+          "manuals" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Manual"
+            }
+          },
           "modifiedAt" : {
             "type" : "string",
             "format" : "date-time"
@@ -2655,7 +2690,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "addedAt", "alternativeTitles", "categories", "compilationItems", "compilations", "credits", "description", "hardware", "id", "instructions", "languages", "lineage", "links", "modifiedAt", "origins", "pictures", "platform", "preservation", "releaseDate", "releases", "title" ]
+        "required" : [ "addedAt", "alternativeTitles", "categories", "compilationItems", "compilations", "credits", "description", "hardware", "id", "instructions", "languages", "lineage", "links", "manuals", "modifiedAt", "origins", "pictures", "platform", "preservation", "releaseDate", "releases", "title" ]
       },
       "SoftwareItem" : {
         "type" : "object",

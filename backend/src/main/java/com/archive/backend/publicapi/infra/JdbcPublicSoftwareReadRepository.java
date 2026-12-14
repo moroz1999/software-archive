@@ -7,6 +7,7 @@ import static com.archive.backend.publicapi.infra.PublicSql.texts;
 import com.archive.backend.label.read.MainNameSql;
 import com.archive.backend.publicapi.read.CategoryReference;
 import com.archive.backend.publicapi.read.Credit;
+import com.archive.backend.publicapi.read.Manual;
 import com.archive.backend.publicapi.read.NamedCode;
 import com.archive.backend.publicapi.read.Picture;
 import com.archive.backend.publicapi.read.PublicSoftwareReadRepository;
@@ -99,6 +100,7 @@ public class JdbcPublicSoftwareReadRepository implements PublicSoftwareReadRepos
                                 rs.getString("lineage_source")),
                         PublicSql.origins(jdbc, "SOFTWARE", id),
                         pictures(id),
+                        manuals(id),
                         releasesOf(id),
                         instant(rs, "created_at"),
                         instant(rs, "modified_at")))
@@ -290,6 +292,20 @@ public class JdbcPublicSoftwareReadRepository implements PublicSoftwareReadRepos
                         """)
                 .param("owner", software)
                 .query((rs, row) -> picture(rs, rs.getString("gallery")))
+                .list();
+    }
+
+    private List<Manual> manuals(UUID software) {
+        return jdbc.sql("""
+                        SELECT id, format, file_name, size FROM software_manual
+                        WHERE software_id = :owner ORDER BY position
+                        """)
+                .param("owner", software)
+                .query((rs, row) -> new Manual(
+                        rs.getObject("id", UUID.class),
+                        rs.getString("format"),
+                        rs.getString("file_name"),
+                        rs.getLong("size")))
                 .list();
     }
 

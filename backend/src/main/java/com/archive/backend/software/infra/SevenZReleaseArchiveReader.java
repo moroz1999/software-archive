@@ -1,5 +1,6 @@
 package com.archive.backend.software.infra;
 
+import com.archive.backend.shared.domain.file.FileSignature;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.ArrayList;
@@ -13,8 +14,8 @@ import org.springframework.stereotype.Component;
 final class SevenZReleaseArchiveReader implements ReleaseArchiveReader {
 
     @Override
-    public boolean matches(byte[] signature) {
-        return SevenZFile.matches(signature, signature.length);
+    public FileSignature signature() {
+        return FileSignature.SEVEN_ZIP;
     }
 
     @Override

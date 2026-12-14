@@ -375,6 +375,13 @@ VALUES ('00000000-0000-0000-0001-000000000001', 3, '00000000-0000-0000-000a-0000
 UPDATE software SET instructions = 'Load with LOAD "" and press Space to start.'
 WHERE id = '00000000-0000-0000-0001-000000000001';
 
+-- Elite has a manual to open in the browser and one to download, each a file of its own
+-- (docs/domain/software.md#manuals).
+DELETE FROM software_manual WHERE software_id = '00000000-0000-0000-0001-000000000001';
+INSERT INTO software_manual (software_id, position, id, format, file_name, size)
+VALUES ('00000000-0000-0000-0001-000000000001', 0, '00000000-0000-0000-000c-000000000001', 'pdf', 'Elite — руководство.pdf', 595),
+       ('00000000-0000-0000-0001-000000000001', 1, '00000000-0000-0000-000c-000000000002', 'zip', 'elite-keys.zip', 159);
+
 INSERT INTO software_release_screenshot (release_id, position, id, format, file_name, size)
 VALUES ('00000000-0000-0000-0007-000000000002', 0, '00000000-0000-0000-000a-000000000004', 'png', 'elite-ay.png', 689),
        ('00000000-0000-0000-0007-000000000004', 0, '00000000-0000-0000-000a-000000000005', 'png', 'tetris-11m-1.png', 796),

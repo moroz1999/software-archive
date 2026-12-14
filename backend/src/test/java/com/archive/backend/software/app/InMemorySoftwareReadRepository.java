@@ -6,6 +6,7 @@ import com.archive.backend.software.read.FoundSoftware;
 import com.archive.backend.software.read.ReleaseDetails;
 import com.archive.backend.software.read.SoftwareCredit;
 import com.archive.backend.software.read.SoftwareDetails;
+import com.archive.backend.software.read.SoftwareManual;
 import com.archive.backend.software.read.SoftwareReadRepository;
 import com.archive.backend.software.read.SoftwareRelease;
 import com.archive.backend.software.read.SoftwareScreenshot;
@@ -149,6 +150,11 @@ class InMemorySoftwareReadRepository implements SoftwareReadRepository {
 
     @Override
     public List<CreditedRelease> findReleasesCreditedOnLabel(UUID labelId) {
+        return List.of();
+    }
+
+    @Override
+    public List<SoftwareManual> findManuals(UUID softwareId) {
         return List.of();
     }
 

@@ -79,6 +79,26 @@ describe(TextLink, () => {
         expect(screen.getByRole('link', {name: 'Exolon'})).not.toHaveClass('cover');
     });
 
+    it('opens a file the server gives past the app in a new tab when asked', () => {
+        render(<MemoryRouter><TextLink href="/api/manuals/1" target="_blank">Manual</TextLink></MemoryRouter>);
+
+        const opened = screen.getByRole('link', {name: 'Manual'});
+
+        expect(opened).toHaveAttribute('href', '/api/manuals/1');
+        expect(opened).toHaveAttribute('target', '_blank');
+        expect(opened).toHaveAttribute('rel', 'noopener noreferrer');
+    });
+
+    it('leads to a file the server gives past the app in this tab when asked', () => {
+        render(<MemoryRouter><TextLink href="/api/manuals/2" target="_self">Scans</TextLink></MemoryRouter>);
+
+        const downloaded = screen.getByRole('link', {name: 'Scans'});
+
+        expect(downloaded).toHaveAttribute('href', '/api/manuals/2');
+        expect(downloaded).toHaveAttribute('target', '_self');
+        expect(downloaded).not.toHaveAttribute('rel');
+    });
+
     it('opens an in-app href in the same tab', () => {
         render(<MemoryRouter><TextLink href="/software/1">Elite</TextLink></MemoryRouter>);
 

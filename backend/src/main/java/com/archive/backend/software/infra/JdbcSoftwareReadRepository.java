@@ -19,6 +19,7 @@ import com.archive.backend.software.read.SoftwareCredit;
 import com.archive.backend.software.read.SoftwareDetails;
 import com.archive.backend.software.read.SoftwareHardware;
 import com.archive.backend.software.read.SoftwareLink;
+import com.archive.backend.software.read.SoftwareManual;
 import com.archive.backend.software.read.SoftwarePlatform;
 import com.archive.backend.software.read.SoftwareReadRepository;
 import com.archive.backend.software.read.SoftwareRelease;
@@ -556,6 +557,21 @@ public class JdbcSoftwareReadRepository implements SoftwareReadRepository {
                 .param("id", softwareId)
                 .param("gallery", gallery)
                 .query((rs, row) -> new SoftwareScreenshot(rs.getObject("id", UUID.class), rs.getString("format")))
+                .list();
+    }
+
+    @Override
+    public List<SoftwareManual> findManuals(UUID softwareId) {
+        return jdbc.sql("""
+                        SELECT id, file_name, format, size FROM software_manual WHERE software_id = :id
+                        ORDER BY position
+                        """)
+                .param("id", softwareId)
+                .query((rs, row) -> new SoftwareManual(
+                        rs.getObject("id", UUID.class),
+                        rs.getString("file_name"),
+                        rs.getString("format"),
+                        rs.getLong("size")))
                 .list();
     }
 

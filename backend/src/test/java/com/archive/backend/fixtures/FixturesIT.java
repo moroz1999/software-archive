@@ -148,6 +148,19 @@ class FixturesIT {
     }
 
     @Test
+    void fixtureSoftwareHasAManualToOpenAndOneToDownload() throws Exception {
+        mvc.perform(get("/api/software/{id}/manuals", ELITE))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[*].format").value(contains("pdf", "zip")));
+        mvc.perform(get("/api/manuals/{id}", "00000000-0000-0000-000c-000000000001"))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Content-Type", "application/pdf"));
+        mvc.perform(get("/api/manuals/{id}", "00000000-0000-0000-000c-000000000002"))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Content-Type", "application/octet-stream"));
+    }
+
+    @Test
     void fixtureSoftwareHasAMapACoverAndInstructions() throws Exception {
         mvc.perform(get("/api/software/{id}/maps", ELITE))
                 .andExpect(jsonPath("$[0].id").value("00000000-0000-0000-000a-000000000007"));

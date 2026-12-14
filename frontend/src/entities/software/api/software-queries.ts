@@ -4,6 +4,7 @@ import type {CreditedOwner} from '../model/credited-software';
 import {fetchCreditedReleases, fetchCreditedSoftware} from './credited-software-api';
 import {fetchCompilationPrograms} from './fetch-software-page';
 import {fetchScreenshots} from './screenshot-api';
+import {fetchManuals} from './manual-api';
 import type {Gallery} from '../model/screenshot';
 import {fetchPlatformHardware, fetchReleaseFiles, fetchSoftwareRelease} from './release-api';
 import {fetchSoftware, fetchSoftwareReleases} from './software-api';
@@ -71,6 +72,14 @@ export function screenshotsQuery(softwareId: string, releaseId: string | null, g
     return queryOptions({
         queryKey: [...SOFTWARE_QUERY_KEY, 'screenshots', softwareId, releaseId, gallery],
         queryFn: ({signal}) => fetchScreenshots(softwareId, releaseId, signal, gallery),
+    });
+}
+
+/** The manuals of software, in their order. */
+export function manualsQuery(softwareId: string) {
+    return queryOptions({
+        queryKey: [...SOFTWARE_QUERY_KEY, 'manuals', softwareId],
+        queryFn: ({signal}) => fetchManuals(softwareId, signal),
     });
 }
 

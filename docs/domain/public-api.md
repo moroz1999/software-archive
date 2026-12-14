@@ -5,7 +5,7 @@ The archive gives everything it keeps to outside readers — other archives, onl
 ## What it gives
 
 - Software, its releases, people, groups, labels, the tree of categories, and events with their compos and results: each as a list of all entries and as one entry with everything known about it.
-- The pictures of software and of releases, and the archive of a release with every file in it, its digest and whether it can be started, so that an emulator can find what to run.
+- The pictures and the manuals of software, the pictures of releases, and the archive of a release with every file in it, its digest and whether it can be started, so that an emulator can find what to run.
 - Names kept in several languages — of categories, platforms, hardware, countries and cities — in every language at once.
 - Platforms, hardware, countries and cities only inside the entries that refer to them, never as lists of their own.
 

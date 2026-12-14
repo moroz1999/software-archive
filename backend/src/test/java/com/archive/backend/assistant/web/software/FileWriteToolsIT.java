@@ -15,6 +15,7 @@ import com.archive.backend.remote.TestImages;
 import com.archive.backend.remote.TestSite;
 import com.archive.backend.shared.domain.Language;
 import com.archive.backend.shared.domain.error.BusinessException;
+import com.archive.backend.software.domain.TestManuals;
 import com.archive.backend.user.TestActors;
 import com.jayway.jsonpath.DocumentContext;
 import java.nio.charset.StandardCharsets;
@@ -29,7 +30,10 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.annotation.Rollback;
 import org.springframework.transaction.annotation.Transactional;
 
-/** The files a plan adds from other sites and deletes: screenshots and release archives, by the rules of uploads. */
+/**
+ * The files a plan adds from other sites and deletes: screenshots, manuals and release archives, by the rules of
+ * uploads.
+ */
 @IntegrationTest
 @Transactional
 @Rollback
@@ -59,7 +63,9 @@ class FileWriteToolsIT {
                         "/download",
                         200,
                         Map.of("Content-Disposition", "attachment; filename=\"elite-ay.zip\""),
-                        TestArchives.zip("ELITE.BAS"));
+                        TestArchives.zip("ELITE.BAS"))
+                .serve("/manual.pdf", 200, Map.of("Content-Type", "application/pdf"), TestManuals.pdf())
+                .serve("/files/7", 200, Map.of("Content-Type", "text/plain"), TestManuals.text());
         elite = calls.write("create_software", "{\"title\": \"Elite\", \"platform\": \"vector\"}", MEMBER)
                 .uuid();
         ay = calls.write("create_release", """
@@ -177,10 +183,65 @@ class FileWriteToolsIT {
     }
 
     @Test
+    void addsManualsOfSoftwareFromTheirAddressesUnderTheNamesThePlanGives() {
+        String add = manuals(
+                "{\"url\": \"%s\", \"fileName\": null}".formatted(site.url("/manual.pdf")),
+                "{\"url\": \"%s\", \"fileName\": \"Elite — инструкция.txt\"}".formatted(site.url("/files/7")));
+        assertThat(ToolJson.list(ToolJson.of(calls.state("add_manuals", add, MEMBER)), "$"))
+                .isEmpty();
+
+        UUID written = calls.write("add_manuals", add, MEMBER).uuid();
+
+        assertThat(written).isEqualTo(elite);
+        DocumentContext software = software();
+        assertThat(ToolJson.list(software, "$.manuals[*].fileName"))
+                .containsExactly("manual.pdf", "Elite — инструкция.txt");
+        assertThat(ToolJson.list(software, "$.manuals[*].format")).containsExactly("pdf", "txt");
+        assertThat(ToolJson.list(software, "$.screenshots")).isEmpty();
+        assertThat(ToolJson.list(ToolJson.of(calls.state("add_manuals", add, MEMBER)), "$"))
+                .hasSize(2);
+    }
+
+    @Test
+    void addsNoneOfTheManualsWhenOneIsNoManual() {
+        String add = manuals(
+                "{\"url\": \"%s\", \"fileName\": null}".formatted(site.url("/manual.pdf")),
+                "{\"url\": \"%s\", \"fileName\": null}".formatted(site.url("/one.png")));
+
+        assertThatThrownBy(() -> calls.write("add_manuals", add, MEMBER)).isInstanceOf(BusinessException.class);
+
+        assertThat(ToolJson.list(software(), "$.manuals")).isEmpty();
+    }
+
+    @Test
+    void deletesAManualShowingIt() {
+        calls.write(
+                "add_manuals",
+                manuals(
+                        "{\"url\": \"%s\", \"fileName\": \"one.pdf\"}".formatted(site.url("/manual.pdf")),
+                        "{\"url\": \"%s\", \"fileName\": \"two.pdf\"}".formatted(site.url("/manual.pdf"))),
+                MEMBER);
+        String first = software().read("$.manuals[0].id", String.class);
+        String delete = "{\"softwareId\": \"%s\", \"manualId\": \"%s\"}".formatted(elite, first);
+
+        DocumentContext state = ToolJson.of(calls.state("delete_manual", delete, MEMBER));
+        calls.write("delete_manual", delete, MEMBER);
+
+        assertThat(state.read("$.fileName", String.class)).isEqualTo("one.pdf");
+        assertThat(ToolJson.list(software(), "$.manuals[*].fileName")).containsExactly("two.pdf");
+        assertThatThrownBy(() -> calls.state("delete_manual", delete, MEMBER)).isInstanceOf(BusinessException.class);
+    }
+
+    @Test
     void leavesWhoMayChangeTheFilesToTheArchive() {
         assertThatThrownBy(() -> calls.write("add_screenshots", screenshots(null, "/one.png"), OTHER))
                 .isInstanceOf(BusinessException.class);
         assertThatThrownBy(() -> calls.write("set_release_archive", archive(null), OTHER))
+                .isInstanceOf(BusinessException.class);
+        assertThatThrownBy(() -> calls.write(
+                        "add_manuals",
+                        manuals("{\"url\": \"%s\", \"fileName\": null}".formatted(site.url("/manual.pdf"))),
+                        OTHER))
                 .isInstanceOf(BusinessException.class);
     }
 
@@ -208,6 +269,10 @@ class FileWriteToolsIT {
     private String gallery(String gallery, @Nullable UUID release, String... paths) {
         String add = screenshots(release, paths);
         return add.substring(0, add.length() - 1) + ", \"gallery\": \"" + gallery + "\"}";
+    }
+
+    private String manuals(String... files) {
+        return "{\"softwareId\": \"%s\", \"files\": [%s]}".formatted(elite, String.join(", ", files));
     }
 
     private String archive(@Nullable String fileName) {

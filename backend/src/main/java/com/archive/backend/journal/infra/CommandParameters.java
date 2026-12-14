@@ -1,5 +1,6 @@
 package com.archive.backend.journal.infra;
 
+import com.archive.backend.software.domain.ManualUpload;
 import com.archive.backend.software.domain.ReleaseArchiveUpload;
 import com.archive.backend.software.domain.ScreenshotImage;
 import com.archive.backend.user.domain.Actor;
@@ -72,6 +73,9 @@ final class CommandParameters {
         }
         if (value instanceof ScreenshotImage image) {
             return file(image.name().value(), image.size());
+        }
+        if (value instanceof ManualUpload manual) {
+            return file(manual.name().value(), manual.size());
         }
         if (value instanceof Collection<?> values) {
             ArrayNode array = JSON.arrayNode();

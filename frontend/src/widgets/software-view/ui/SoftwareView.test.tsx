@@ -74,6 +74,7 @@ interface Galleries {
     readonly maps?: () => Response;
     readonly covers?: () => Response;
     readonly adverts?: () => Response;
+    readonly manuals?: () => Response;
     readonly compilationPrograms?: () => Response;
     readonly rating?: () => Response;
     readonly votes?: () => Response;
@@ -96,6 +97,7 @@ function stubFetch(details: () => Response, releases: () => Response = json([AY_
         [`/api/software/${ID}/maps`, galleries.maps ?? json([])],
         [`/api/software/${ID}/covers`, galleries.covers ?? json([])],
         [`/api/software/${ID}/adverts`, galleries.adverts ?? json([])],
+        [`/api/software/${ID}/manuals`, galleries.manuals ?? json([])],
         [`/api/software/${ID}/releases`, releases],
         [`/api/software/${ID}/compilation-items`, galleries.compilationPrograms ?? json([])],
         [`/api/software/${ID}/rating`, galleries.rating ?? json(RATED)],
@@ -317,6 +319,17 @@ describe(SoftwareView, () => {
         await expect(screen.findByRole('region', {name: 'Covers'})).resolves.toBeInTheDocument();
         expect(screen.getByRole('region', {name: 'Screenshots'}).compareDocumentPosition(maps) & Node.DOCUMENT_POSITION_FOLLOWING).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
         expect(screen.queryByRole('region', {name: 'Adverts'})).not.toBeInTheDocument();
+    });
+
+    it('offers the manuals of the software after its pictures', async () => {
+        const manual = {id: '00000000-0000-0000-0077-000000000001', fileName: 'Elite.pdf', format: 'pdf', size: 2048, url: '/api/manuals/00000000-0000-0000-0077-000000000001'} satisfies components['schemas']['ManualDto'];
+        stubFetch(json(ELITE), json([AY_MOD]), json(MEMBER), json(SHOTS), {manuals: json([manual])});
+        renderView(ID);
+
+        const manuals = await screen.findByRole('region', {name: 'Manuals and instructions'});
+
+        expect(within(manuals).getByRole('link', {name: 'Elite.pdf'})).toHaveAttribute('href', manual.url);
+        expect(screen.getByRole('region', {name: 'Screenshots'}).compareDocumentPosition(manuals) & Node.DOCUMENT_POSITION_FOLLOWING).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     });
 
     it('lets whoever may change the software move each picture of a gallery a place', async () => {

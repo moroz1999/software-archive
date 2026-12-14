@@ -1,5 +1,6 @@
 package com.archive.backend.software.infra;
 
+import com.archive.backend.shared.domain.file.FileSignature;
 import com.github.junrar.Archive;
 import com.github.junrar.ArchiveOptions;
 import com.github.junrar.exception.RarException;
@@ -7,22 +8,19 @@ import com.github.junrar.rarfile.FileHeader;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import org.springframework.stereotype.Component;
 
 @Component
 final class RarReleaseArchiveReader implements ReleaseArchiveReader {
 
-    private static final byte[] RAR = {'R', 'a', 'r', '!', 0x1a, 0x07};
-    private static final byte[] RAR_14 = {'R', 'E', '~', '^'};
     private static final ArchiveOptions OPTIONS = ArchiveOptions.builder()
             .maxDictionarySize(MAX_DECODER_MEMORY_KIB * 1024L)
             .build();
 
     @Override
-    public boolean matches(byte[] signature) {
-        return startsWith(signature, RAR) || startsWith(signature, RAR_14);
+    public FileSignature signature() {
+        return FileSignature.RAR;
     }
 
     @Override
@@ -49,9 +47,5 @@ final class RarReleaseArchiveReader implements ReleaseArchiveReader {
         } catch (RarException e) {
             throw new IOException("Could not read RAR archive", e);
         }
-    }
-
-    private static boolean startsWith(byte[] bytes, byte[] prefix) {
-        return bytes.length >= prefix.length && Arrays.equals(bytes, 0, prefix.length, prefix, 0, prefix.length);
     }
 }

@@ -26,6 +26,7 @@ public record SoftwareEntry(
         Lineage lineage,
         List<ExternalOrigin> origins,
         List<Picture> pictures,
+        List<Manual> manuals,
         List<ReleaseItem> releases,
         Instant addedAt,
         Instant modifiedAt) {

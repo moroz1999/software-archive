@@ -8,6 +8,7 @@ import org.springframework.context.annotation.Configuration;
 @EnableConfigurationProperties({
     ScreenshotStorageProperties.class,
     ReleaseArchiveStorageProperties.class,
+    ManualStorageProperties.class,
     ReleaseFileParserProperties.class
 })
 public class ScreenshotStorageConfig {

@@ -104,4 +104,10 @@ public class SoftwareEntity {
     @CollectionTable(name = "software_screenshot", joinColumns = @JoinColumn(name = "software_id"))
     @OrderColumn(name = "position")
     private List<SoftwarePictureRow> screenshots = new ArrayList<>();
+
+    /** The manuals, in their order. */
+    @ElementCollection
+    @CollectionTable(name = "software_manual", joinColumns = @JoinColumn(name = "software_id"))
+    @OrderColumn(name = "position")
+    private List<ManualRow> manuals = new ArrayList<>();
 }

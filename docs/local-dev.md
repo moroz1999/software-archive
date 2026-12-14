@@ -34,7 +34,7 @@ Analytics (PostHog) is on only when `frontend/.env` sets `VITE_PUBLIC_POSTHOG_PR
 
 On start the backend also builds the search collections in Typesense when there are none yet; `make reindex` starts it building them anew from the database (`--search.rebuild=true`). Without Typesense the backend still starts and saves edits; the search catches up once Typesense is back ([features/search.md](features/search.md)).
 
-Uploaded files live in `upload` at the root of the repository: screenshots in `upload/images` (`screenshots.storage-path`), release archives in `upload/releases`, outside the containers and git: both are business data like the database, so keep and back them up together with it ([features/screenshots.md](features/screenshots.md#storage)). The fixtures profile puts the fixture pictures there.
+Uploaded files live in `upload` at the root of the repository: screenshots in `upload/images` (`screenshots.storage-path`), release archives in `upload/releases`, manuals in `upload/manuals`, outside the containers and git: all are business data like the database, so keep and back them up together with it ([features/screenshots.md](features/screenshots.md#storage)). The fixtures profile puts the fixture pictures, archives and manuals there.
 
 Check the database from the container:
 

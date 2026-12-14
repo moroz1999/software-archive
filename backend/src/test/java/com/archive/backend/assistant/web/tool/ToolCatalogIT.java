@@ -109,7 +109,9 @@ class ToolCatalogIT {
                         "create_hardware",
                         "add_screenshots",
                         "set_release_archive",
-                        "delete_screenshot");
+                        "delete_screenshot",
+                        "add_manuals",
+                        "delete_manual");
         assertThat(registry.tools())
                 .hasSize(registry.readTools().size() + registry.writeTools().size());
     }

@@ -4,12 +4,13 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.archive.backend.shared.domain.error.RuleViolationException;
+import com.archive.backend.shared.domain.file.FileContent;
 import java.io.ByteArrayInputStream;
 import org.junit.jupiter.api.Test;
 
 class ReleaseArchiveUploadTest {
 
-    private static final ReleaseArchiveContent UNREAD = () -> new ByteArrayInputStream(new byte[0]);
+    private static final FileContent UNREAD = () -> new ByteArrayInputStream(new byte[0]);
 
     @Test
     void acceptsOneHundredMegabytesAndNoMoreWithoutReadingTheFile() {

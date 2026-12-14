@@ -6,7 +6,7 @@ import {authorPath} from '@/entities/authors';
 import {labelPath} from '@/entities/labels';
 import {SoftwareCompoEntriesProvider, SoftwareCompoResults} from '@/entities/events';
 import {groupPath} from '@/entities/groups';
-import {CompilationProgramsProvider, HardwareList, releaseDateText, releaseEditPath, releaseYear, releaseNewPath, type SoftwareCategory, type SoftwareCredit, type SoftwareDetails, SoftwareDetailsProvider, type SoftwareLineage, softwareEditPath, softwarePath, type SoftwareProgram, SoftwareCardSkeleton, SoftwareCreditList, SoftwareReleases, SoftwareReleasesProvider, type Gallery, SoftwareScreenshots, ScreenshotsProvider, useCompilationPrograms, useSoftwareDetails, useSoftwareReleases} from '@/entities/software';
+import {CompilationProgramsProvider, HardwareList, releaseDateText, releaseEditPath, releaseYear, releaseNewPath, type SoftwareCategory, type SoftwareCredit, type SoftwareDetails, SoftwareDetailsProvider, type SoftwareLineage, softwareEditPath, softwarePath, type SoftwareProgram, SoftwareCardSkeleton, SoftwareCreditList, SoftwareReleases, SoftwareReleasesProvider, ManualsProvider, SoftwareManuals, type Gallery, SoftwareScreenshots, ScreenshotsProvider, useCompilationPrograms, useSoftwareDetails, useSoftwareReleases} from '@/entities/software';
 import {PlayReleaseButton} from '@/features/release/play';
 import {catalogHrefOf, softwareBreadcrumbs} from '@/features/software/catalog';
 import {EditScreenshotsProvider, MoveScreenshotButtons, ScreenshotsChangeError} from '@/features/software/screenshots';
@@ -67,6 +67,7 @@ function LoadedView({id}: SoftwareViewProps) {
                 <Details software={query.data}/>
                 <SoftwareRatingProvider id={id}><SoftwareRating/></SoftwareRatingProvider>
                 <Galleries id={id} title={query.data.title} canChange={query.data.canChange}/>
+                <Manuals id={id}/>
                 <ReleasesAndResults id={id} canChange={query.data.canChange}/>
                 <CompilationPrograms id={id} programs={query.data.compilationItems}/>
                 <Votes id={id}/>
@@ -319,6 +320,16 @@ function Pictures({id, title, canChange, gallery, enabled, viewportRef}: Picture
                 </EditScreenshotsProvider>
             ) : <SoftwareScreenshots title={title} gallery={gallery} viewportRef={viewportRef}/>}
         </ScreenshotsProvider>
+    );
+}
+
+/** The manuals of the software after its pictures: asked for once they come into view, holding no place till then. */
+function Manuals({id}: SoftwareViewProps) {
+    const [ref, visible] = useInViewport();
+    return (
+        <div ref={ref}>
+            <ManualsProvider softwareId={id} enabled={visible}><SoftwareManuals/></ManualsProvider>
+        </div>
     );
 }
 

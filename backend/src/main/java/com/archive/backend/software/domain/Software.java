@@ -68,6 +68,9 @@ public final class Software {
     @Getter(lombok.AccessLevel.NONE)
     private final Map<Gallery, Screenshots> galleries = new EnumMap<>(Gallery.class);
 
+    /** The manuals of the software, files of its own in their order (docs/domain/software.md#manuals). */
+    private Manuals manuals;
+
     /** Whoever added the software may change it and all its releases (docs/domain/users.md). */
     private final AddedBy addedBy;
 
@@ -95,6 +98,7 @@ public final class Software {
             @Nullable SoftwareInstructions instructions,
             SoftwareCompilationItems compilationItems,
             SoftwareLineage lineage,
+            Manuals manuals,
             Instant modifiedAt) {
         this.id = Objects.requireNonNull(id, "id");
         this.modifiedAt = Objects.requireNonNull(modifiedAt, "modifiedAt");
@@ -115,6 +119,42 @@ public final class Software {
         compilationItems.requireOwner(id);
         this.compilationItems = compilationItems;
         this.lineage = Objects.requireNonNull(lineage, "lineage");
+        this.manuals = Objects.requireNonNull(manuals, "manuals");
+    }
+
+    public Software(
+            SoftwareId id,
+            SoftwareTitle title,
+            @Nullable SoftwareDescription description,
+            @Nullable ReleaseDate releaseDate,
+            HardwareSet hardware,
+            CategorySet categories,
+            SoftwareCredits credits,
+            List<Release> releases,
+            AddedBy addedBy,
+            Map<Gallery, Screenshots> galleries,
+            PreservationStatus preservation,
+            @Nullable SoftwareInstructions instructions,
+            SoftwareCompilationItems compilationItems,
+            SoftwareLineage lineage,
+            Instant modifiedAt) {
+        this(
+                id,
+                title,
+                description,
+                releaseDate,
+                hardware,
+                categories,
+                credits,
+                releases,
+                addedBy,
+                galleries,
+                preservation,
+                instructions,
+                compilationItems,
+                lineage,
+                Manuals.EMPTY,
+                modifiedAt);
     }
 
     public Software(
@@ -379,6 +419,7 @@ public final class Software {
                 .filter(Objects::nonNull)
                 .map(ReleaseArchive::id)
                 .toList());
+        discardManuals(manuals.ids());
     }
 
     /**
@@ -520,6 +561,36 @@ public final class Software {
         ReleaseArchive archive = release.archive();
         if (archive != null) {
             discardArchives(List.of(archive.id()));
+        }
+    }
+
+    /** Adds manuals after those there are, by whoever may change the software. Returns the manuals added. */
+    public List<Manual> addManuals(List<Manual> added, Actor actor, Instant now) {
+        changeManuals(actor, now, current -> current.plus(added));
+        return List.copyOf(added);
+    }
+
+    /** Takes a manual away; its file goes too. */
+    public void removeManual(ManualId id, Actor actor, Instant now) {
+        changeManuals(actor, now, current -> current.without(id));
+        discardManuals(List.of(id));
+    }
+
+    /** Puts the manuals in the order given, which names every one of them. */
+    public void reorderManuals(List<ManualId> order, Actor actor, Instant now) {
+        changeManuals(actor, now, current -> current.reordered(order));
+    }
+
+    /** The manuals are not on the card: a change of them changes the software alone. */
+    private void changeManuals(Actor actor, Instant now, UnaryOperator<Manuals> change) {
+        requireChangeableBy(actor);
+        manuals = change.apply(manuals);
+        touch(now);
+    }
+
+    private void discardManuals(List<ManualId> ids) {
+        if (!ids.isEmpty()) {
+            events.add(new ManualsDiscarded(ids));
         }
     }
 

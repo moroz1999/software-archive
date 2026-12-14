@@ -22,15 +22,3 @@ export function screenshotFileProblem(file: File): ScreenshotFileProblem | null 
     }
     return file.size > SCREENSHOT_MAX_BYTES ? 'size' : null;
 }
-
-/** The screenshots with one of them moved a place back (-1) or forth (1); at an end it stays. */
-export function movedScreenshot(ids: readonly string[], id: string, by: -1 | 1): readonly string[] {
-    const from = ids.indexOf(id);
-    const to = from + by;
-    if (from < 0 || to < 0 || to >= ids.length) {
-        return ids;
-    }
-    const moved = ids.filter((other) => other !== id);
-    moved.splice(to, 0, id);
-    return moved;
-}

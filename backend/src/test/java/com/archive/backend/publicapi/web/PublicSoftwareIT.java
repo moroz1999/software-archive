@@ -206,6 +206,24 @@ class PublicSoftwareIT {
     }
 
     @Test
+    void givesTheManualsInTheirOrderWithWhereToDownloadThem() throws Exception {
+        UUID manual = UUID.fromString("00000000-0000-0000-0077-000000000001");
+        UUID readme = UUID.fromString("00000000-0000-0000-0077-000000000002");
+        jdbc.update("""
+                INSERT INTO software_manual (software_id, position, id, format, file_name, size)
+                VALUES (?, 0, ?, 'pdf', 'Elite.pdf', 52000),
+                       (?, 1, ?, 'txt', 'readme.txt', 800)""", ELITE, manual, ELITE, readme);
+
+        mvc.perform(get("/api/public/v1/software/{id}", ELITE))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.manuals[*].id").value(contains(manual.toString(), readme.toString())))
+                .andExpect(jsonPath("$.manuals[0].format").value("pdf"))
+                .andExpect(jsonPath("$.manuals[0].fileName").value("Elite.pdf"))
+                .andExpect(jsonPath("$.manuals[0].size").value(52000))
+                .andExpect(jsonPath("$.manuals[0].url").value("/api/manuals/" + manual));
+    }
+
+    @Test
     void givesTheReleasesAndTheProgramsOfSoftware() throws Exception {
         mvc.perform(get("/api/public/v1/software/{id}", ELITE))
                 .andExpect(status().isOk())

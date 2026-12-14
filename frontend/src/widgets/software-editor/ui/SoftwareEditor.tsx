@@ -2,6 +2,7 @@ import {SoftwareDetailsProvider, SoftwareForm, SoftwareFormSkeleton, softwarePat
 import {DeleteSoftwareButton} from '@/features/software/delete';
 import {EditSoftwareProvider} from '@/features/software/edit';
 import {softwareBreadcrumbs} from '@/features/software/catalog';
+import {ManualsEditorSection} from '@/features/software/manuals';
 import {ScreenshotsEditorSection, ScreenshotsEditorSkeleton} from '@/features/software/screenshots';
 import {useSkeleton} from '@/shared/lib/loading';
 import {Button} from '@/shared/ui/button';
@@ -71,6 +72,7 @@ function LoadedEditor({id, onSaved, onDeleted}: SoftwareEditorProps) {
                 <ScreenshotsEditorSection softwareId={id} gallery="maps"/>
                 <ScreenshotsEditorSection softwareId={id} gallery="covers"/>
                 <ScreenshotsEditorSection softwareId={id} gallery="adverts"/>
+                <ManualsEditorSection softwareId={id}/>
             </Stack>
         </PageLayout>
     );

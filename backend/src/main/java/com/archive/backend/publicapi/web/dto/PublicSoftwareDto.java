@@ -33,6 +33,7 @@ public record PublicSoftwareDto(
         PublicLineageDto lineage,
         List<PublicOriginDto> origins,
         List<PublicPictureDto> pictures,
+        List<PublicManualDto> manuals,
         List<PublicReleaseItemDto> releases,
         Instant addedAt,
         Instant modifiedAt) {}

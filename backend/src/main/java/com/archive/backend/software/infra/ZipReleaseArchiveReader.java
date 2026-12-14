@@ -1,5 +1,6 @@
 package com.archive.backend.software.infra;
 
+import com.archive.backend.shared.domain.file.FileSignature;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.ByteBuffer;
@@ -22,13 +23,8 @@ final class ZipReleaseArchiveReader implements ReleaseArchiveReader {
     private static final Charset DOS_NAMES = Charset.forName("IBM866");
 
     @Override
-    public boolean matches(byte[] signature) {
-        return signature.length >= 4
-                && signature[0] == 'P'
-                && signature[1] == 'K'
-                && ((signature[2] == 3 && signature[3] == 4)
-                        || (signature[2] == 5 && signature[3] == 6)
-                        || (signature[2] == 7 && signature[3] == 8));
+    public FileSignature signature() {
+        return FileSignature.ZIP;
     }
 
     @Override

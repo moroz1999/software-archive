@@ -1,7 +1,7 @@
 import {type ReactNode, useState} from 'react';
 import {useMutation, useQuery, useQueryClient} from '@tanstack/react-query';
 import {useTranslation} from 'react-i18next';
-import {deleteScreenshot, type Gallery, movedScreenshot, reorderScreenshots, type ScreenshotFileProblem, screenshotFileProblem, screenshotsQuery, SOFTWARE_QUERY_KEY, uploadScreenshots} from '@/entities/software';
+import {deleteScreenshot, type Gallery, movedInOrder, reorderScreenshots, type ScreenshotFileProblem, screenshotFileProblem, screenshotsQuery, SOFTWARE_QUERY_KEY, uploadScreenshots} from '@/entities/software';
 import {type BusinessError, businessErrorMessage, businessErrorOf} from '@/shared/api';
 import {screenshotsMessages} from '../config/messages';
 import {EditScreenshotsContext, type EditScreenshotsState} from './edit-screenshots-context';
@@ -74,7 +74,7 @@ export function EditScreenshotsProvider({softwareId, releaseId = null, gallery =
         },
         move: (id, by) => {
             const ids = query.data?.map((screenshot) => screenshot.id) ?? [];
-            const order = movedScreenshot(ids, id, by);
+            const order = movedInOrder(ids, id, by);
             if (order !== ids) {
                 start();
                 reorder.mutate(order);

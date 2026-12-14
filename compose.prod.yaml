@@ -62,6 +62,7 @@ services:
       SCREENSHOTS_STORAGEPATH: /data/upload/images
       SCREENSHOTS_RENDERPATH: /data/upload/renders
       RELEASEARCHIVES_STORAGEPATH: /data/upload/releases
+      MANUALS_STORAGEPATH: /data/upload/manuals
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
     volumes:
       - uploads:/data/upload

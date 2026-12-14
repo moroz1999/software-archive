@@ -34,6 +34,7 @@ import com.archive.backend.software.domain.Gallery;
 import com.archive.backend.software.domain.LineageKind;
 import com.archive.backend.software.domain.LineageReliability;
 import com.archive.backend.software.domain.LineageRework;
+import com.archive.backend.software.domain.ManualFormat;
 import com.archive.backend.software.domain.PreservationStatus;
 import com.archive.backend.software.domain.ReleaseType;
 import com.archive.backend.software.domain.ScreenshotFormat;
@@ -115,6 +116,7 @@ class OpenApiConfig {
             entry("SoftwareReferenceType", codes(SoftwareReferenceType.values(), SoftwareReferenceType::code)),
             entry("SoftwareLinkType", codes(SoftwareLinkType.values(), SoftwareLinkType::code)),
             entry("ScreenshotFormat", codes(ScreenshotFormat.values(), ScreenshotFormat::code)),
+            entry("ManualFormat", codes(ManualFormat.values(), ManualFormat::code)),
             entry("Gallery", codes(Gallery.values(), Gallery::code)),
             entry("Platform", codes(Platform.values(), Platform::code)),
             entry("CreditRole", SoftwareCreditDraft.ALLOWED_ROLES),
@@ -201,6 +203,7 @@ class OpenApiConfig {
             "LineageKind",
             "LineageReliability",
             "LineageRework",
+            "ManualFormat",
             "Platform",
             "PreservationStatus",
             "ReleaseType",

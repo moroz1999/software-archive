@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatNoException;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.archive.backend.shared.domain.error.RuleViolationException;
+import com.archive.backend.shared.domain.file.FileContent;
 import java.io.IOException;
 import java.io.InputStream;
 import org.junit.jupiter.api.Test;
@@ -55,7 +56,7 @@ class ScreenshotImageTest {
 
     @Test
     void judgesThePictureByItsFirstBytesAndItsSizeWithoutReadingIt() {
-        ScreenshotContent unread = () -> {
+        FileContent unread = () -> {
             throw new AssertionError("the content is read");
         };
 

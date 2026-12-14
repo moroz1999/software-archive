@@ -4,7 +4,7 @@ The archive remembers who changed what: so that an administrator can find who sa
 
 ## What is written
 
-- Every action a person does to software, releases, people, groups, labels, categories and events: adding, editing and deleting them, and also what changes several entries at once — merging a label into a person, a group or another label, making a person or a group of a label, attaching a label to its owner or giving it to a group, adding and correcting the results of compos, adding pictures and links, adding programs to a compilation.
+- Every action a person does to software, releases, people, groups, labels, categories and events: adding, editing and deleting them, and also what changes several entries at once — merging a label into a person, a group or another label, making a person or a group of a label, attaching a label to its owner or giving it to a group, adding and correcting the results of compos, adding pictures, manuals and links, adding programs to a compilation.
 - Imports write what they do like anybody else, as the importer.
 - An action is written with when it was done, who did it, what it was, the entry it was done to, the entry it went to when there is one (the person a label was merged into, the software of a release, the work entered in a compo), and what it was done with: the values the person gave, as they gave them. Uploaded files are written by their name and size only.
 - An action is written in the same step as the change: there is no change without its line, and no line of a change that did not happen.

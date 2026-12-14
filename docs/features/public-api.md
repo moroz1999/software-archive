@@ -8,7 +8,7 @@ Read-only access for outside readers ([domain/public-api.md](../domain/public-ap
 - Names in several languages are read as one JSON object per owner (`PublicSql.names`) and given by the codes of the languages.
 - The page is the value object `PublicPage`: its number from 0 and its size, 50 by default and at most 100; a size out of bounds answers `400 page.size-invalid`. Every list is ordered by id.
 - Credits are given as stored, one per person, group or label, without the joining of an owner's credit with their label's that the site shows.
-- The addresses of pictures, release archives and files are those the site already serves, from the root of the site: pictures through Caddy from the uploads ([screenshots.md](screenshots.md#serving)), archives and files by the release endpoints ([release-files.md](release-files.md#rest)).
+- The addresses of pictures, manuals, release archives and files are those the site already serves, from the root of the site: pictures through Caddy from the uploads ([screenshots.md](screenshots.md#serving)), manuals by their endpoint ([manuals.md](manuals.md#rest)), archives and files by the release endpoints ([release-files.md](release-files.md#rest)).
 - The tree of files of a release is `null` without an archive and while the archive waits for parsing.
 - Every entry, in lists and on its own, gives `modifiedAt`, the moment it was last changed ([journal.md](journal.md)); categories give it on their own only. `modifiedSince` is an ISO 8601 moment (`2024-01-01T00:00:00Z`), inclusive (`modified_at >= :since`, `PublicSql.changedSince`); anything else answers `400`.
 
@@ -17,7 +17,7 @@ Read-only access for outside readers ([domain/public-api.md](../domain/public-ap
 | Call | Answer | Errors |
 |---|---|---|
 | `GET /software?platform=&modifiedSince=&page=&size=` | page of software | `400` for a bad page, `400 platform.unknown` |
-| `GET /software/{id}` | the software with its releases, credits, pictures, links, lineage, origins | `404 software.not-found`, `400` for a malformed id |
+| `GET /software/{id}` | the software with its releases, credits, pictures, manuals, links, lineage, origins | `404 software.not-found`, `400` for a malformed id |
 | `GET /releases?software=&platform=&modifiedSince=&page=&size=` | page of releases | `400` for a bad page, `400 platform.unknown` |
 | `GET /releases/{id}` | the release with its credits, pictures, archive and tree of files | `404 release.not-found`, `400` |
 | `GET /people`, `/groups`, `/labels` (`modifiedSince`, `page`, `size`) | pages under main names | `400` for a bad page |

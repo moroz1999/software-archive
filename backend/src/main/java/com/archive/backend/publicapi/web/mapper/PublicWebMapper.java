@@ -8,6 +8,7 @@ import com.archive.backend.publicapi.read.EventItem;
 import com.archive.backend.publicapi.read.GroupEntry;
 import com.archive.backend.publicapi.read.LabelEntry;
 import com.archive.backend.publicapi.read.ListedAuthor;
+import com.archive.backend.publicapi.read.Manual;
 import com.archive.backend.publicapi.read.NamedCode;
 import com.archive.backend.publicapi.read.PersonEntry;
 import com.archive.backend.publicapi.read.Picture;
@@ -25,6 +26,7 @@ import com.archive.backend.publicapi.web.dto.PublicEventDto;
 import com.archive.backend.publicapi.web.dto.PublicEventItemDto;
 import com.archive.backend.publicapi.web.dto.PublicGroupDto;
 import com.archive.backend.publicapi.web.dto.PublicLabelDto;
+import com.archive.backend.publicapi.web.dto.PublicManualDto;
 import com.archive.backend.publicapi.web.dto.PublicNamedCodeDto;
 import com.archive.backend.publicapi.web.dto.PublicPersonDto;
 import com.archive.backend.publicapi.web.dto.PublicPictureDto;
@@ -83,6 +85,11 @@ public interface PublicWebMapper {
                 picture.size(),
                 new SoftwareScreenshot(picture.id(), picture.format()).url(),
                 "/api/screenshots/" + picture.id());
+    }
+
+    default PublicManualDto toManual(Manual manual) {
+        return new PublicManualDto(
+                manual.id(), manual.format(), manual.fileName(), manual.size(), "/api/manuals/" + manual.id());
     }
 
     default PublicReleaseDto toRelease(ReleaseEntry release) {

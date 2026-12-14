@@ -53,9 +53,11 @@ public class TestcontainersConfiguration {
     DynamicPropertyRegistrar screenshotStorage() throws IOException {
         Path folder = Files.createTempDirectory("screenshots");
         Path releases = Files.createTempDirectory("release-archives");
+        Path manuals = Files.createTempDirectory("manuals");
         return registry -> {
             registry.add("screenshots.storage-path", folder::toString);
             registry.add("release-archives.storage-path", releases::toString);
+            registry.add("manuals.storage-path", manuals::toString);
         };
     }
 }

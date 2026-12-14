@@ -1,9 +1,10 @@
 export {createRelease, deleteRelease, fetchPlatformHardware, fetchReleaseFileContent, fetchReleaseFiles, fetchSoftwareRelease, reparseReleaseFiles, updateRelease} from './api/release-api';
 export {createSoftware, deleteSoftware, fetchSoftware, fetchSoftwareParticipants, fetchSoftwareReleases, updateSoftware} from './api/software-api';
 export {fetchLatestSoftware} from './api/fetch-software-page';
+export {deleteManual, reorderManuals, uploadManuals} from './api/manual-api';
 export {deleteScreenshot, reorderScreenshots, uploadScreenshots} from './api/screenshot-api';
 export {compilationMessages} from './config/messages';
-export {creditedReleasesQuery, creditedSoftwareQuery, platformHardwareQuery, querySoftwareWithHardware, releaseFilesQuery, screenshotsQuery, SOFTWARE_QUERY_KEY, softwareDetailsQuery, softwareReleaseQuery, softwareReleasesQuery} from './api/software-queries';
+export {creditedReleasesQuery, creditedSoftwareQuery, platformHardwareQuery, querySoftwareWithHardware, manualsQuery, releaseFilesQuery, screenshotsQuery, SOFTWARE_QUERY_KEY, softwareDetailsQuery, softwareReleaseQuery, softwareReleasesQuery} from './api/software-queries';
 export {
     RELEASE_EDIT_ROUTE,
     RELEASE_NEW_ROUTE,
@@ -31,7 +32,11 @@ export {type ReleaseFormState, useReleaseForm} from './model/release-form-contex
 export {ReleaseFormProvider, type ReleaseFormProviderProps} from './model/ReleaseFormProvider';
 export {useReleaseDetails} from './model/release-details-context';
 export {ReleaseDetailsProvider, type ReleaseDetailsProviderProps} from './model/ReleaseDetailsProvider';
-export {type Gallery, movedScreenshot, type Screenshot, SCREENSHOT_MAX_BYTES, SCREENSHOT_TYPES, type ScreenshotFileProblem, screenshotFileProblem} from './model/screenshot';
+export {type Manual, MANUAL_EXTENSIONS, MANUAL_MAX_BYTES, type ManualFileProblem, manualFileProblem, opensInBrowser} from './model/manual';
+export {useManuals} from './model/manuals-context';
+export {ManualsProvider, type ManualsProviderProps} from './model/ManualsProvider';
+export {movedInOrder} from './lib/moved-in-order';
+export {type Gallery, type Screenshot, SCREENSHOT_MAX_BYTES, SCREENSHOT_TYPES, type ScreenshotFileProblem, screenshotFileProblem} from './model/screenshot';
 export {useScreenshots} from './model/screenshots-context';
 export {ScreenshotsProvider, type ScreenshotsProviderProps} from './model/ScreenshotsProvider';
 export {usePlatformHardware} from './model/platform-hardware-context';
@@ -62,4 +67,6 @@ export {ReleaseFormSkeleton} from './ui/ReleaseFormSkeleton';
 export {SoftwareFormSkeleton} from './ui/SoftwareFormSkeleton';
 export {ReleaseForm, type ReleaseFormProps} from './ui/ReleaseForm';
 export {SoftwareReleases, type SoftwareReleasesProps} from './ui/SoftwareReleases';
+export {ManualLink} from './ui/ManualLink';
+export {SoftwareManuals} from './ui/SoftwareManuals';
 export {SoftwareScreenshots, type SoftwareScreenshotsProps} from './ui/SoftwareScreenshots';

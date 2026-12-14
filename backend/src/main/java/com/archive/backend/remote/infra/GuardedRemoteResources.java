@@ -5,6 +5,7 @@ import com.archive.backend.remote.read.DownloadedFile;
 import com.archive.backend.remote.read.FetchedPage;
 import com.archive.backend.remote.read.RemoteResources;
 import com.archive.backend.remote.read.ViewedImage;
+import com.archive.backend.shared.domain.file.FileSignature;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -312,40 +313,20 @@ public class GuardedRemoteResources implements RemoteResources {
         return out.flip().toString();
     }
 
-    private static @Nullable String imageType(byte[] b) {
-        if (starts(b, 0x89, 'P', 'N', 'G')) {
-            return "image/png";
+    /** The type of the picture the bytes are, told by their first bytes; none for anything else. */
+    private static @Nullable String imageType(byte[] bytes) {
+        FileSignature signature = FileSignature.of(bytes).orElse(null);
+        if (signature == null) {
+            return null;
         }
-        if (starts(b, 0xFF, 0xD8, 0xFF)) {
-            return "image/jpeg";
-        }
-        if (starts(b, 'G', 'I', 'F', '8')) {
-            return "image/gif";
-        }
-        if (starts(b, 'R', 'I', 'F', 'F')
-                && b.length >= 12
-                && b[8] == 'W'
-                && b[9] == 'E'
-                && b[10] == 'B'
-                && b[11] == 'P') {
-            return "image/webp";
-        }
-        if (starts(b, 'B', 'M')) {
-            return "image/bmp";
-        }
-        return null;
-    }
-
-    private static boolean starts(byte[] bytes, int... signature) {
-        if (bytes.length < signature.length) {
-            return false;
-        }
-        for (int i = 0; i < signature.length; i++) {
-            if ((bytes[i] & 0xFF) != signature[i]) {
-                return false;
-            }
-        }
-        return true;
+        return switch (signature) {
+            case PNG -> "image/png";
+            case JPEG -> "image/jpeg";
+            case GIF -> "image/gif";
+            case WEBP -> "image/webp";
+            case BMP -> "image/bmp";
+            case ZIP, RAR, SEVEN_ZIP, PDF, DJVU, OLE2, RTF -> null;
+        };
     }
 
     /** The name of {@code Content-Disposition}, else the last part of the address; never a path. */

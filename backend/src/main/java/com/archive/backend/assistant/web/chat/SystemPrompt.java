@@ -37,8 +37,11 @@ final class SystemPrompt {
             - When a change of a plan failed, those before it are made and those after it are not. Find the cause from \
             the error, fix it, and propose a new plan of the changes still to make.
             - What a source tells that would be of use to the archive but that the archive has no place for yet \
-            (photos of tapes and disks, manuals, prices, a person's photo or dates of life and the like): never drop it \
+            (photos of tapes and disks, prices, a person's photo or dates of life and the like): never drop it \
             silently and never put it into a field it does not belong to. Tell the editor what it is and where.
+            - A manual or an instruction a source offers as a file (a text, a PDF, a Word, RTF or DjVu document, an \
+            archive of them) is added to the software as a file of its own with add_manuals, under a name that says \
+            what it is; a manual on the page only as text, or as pictures, is reported to the editor.
             - When the work clearly belongs to a category the archive lacks, do not take a near one: ask the editor.
             - Keep versions for different platforms as separate software entries, even when they are versions of the same work.
             - A city always goes with its country.
