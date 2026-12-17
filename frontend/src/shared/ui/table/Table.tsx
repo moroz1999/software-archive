@@ -88,3 +88,20 @@ export function TableHeaderCell({children, align = 'start', sort, onSort, classN
 export function TableCell({children, align = 'start', colSpan}: TableCellProps) {
     return <td colSpan={colSpan} className={classNames(styles.cell, alignClass[align])}>{children}</td>;
 }
+
+export interface TableIndentProps {
+    /** How deep the row lies in the tree the table shows: 0 for a row at the top. */
+    readonly depth: number;
+}
+
+/** The depth of a row of a tree shown as a table, before what its first cell says: a dashed rule for each level above it. */
+export function TableIndent({depth}: TableIndentProps) {
+    if (depth === 0) {
+        return null;
+    }
+    return (
+        <span className={styles.indent} aria-hidden="true">
+            {Array.from({length: depth}, (_, level) => <span key={level} className={styles.rule}/>)}
+        </span>
+    );
+}

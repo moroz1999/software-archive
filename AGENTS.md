@@ -65,6 +65,7 @@ Read ONLY the documents relevant to your task.
 - **[docs/value-objects.md](docs/value-objects.md)** - Value objects of the backend's domain, commands and entities; scalars only in request/response and persistence
 - **[docs/error-handling.md](docs/error-handling.md)** - Business vs system errors: exceptions → REST statuses, inline errors vs error modal; every error path is tested
 - **[docs/testing.md](docs/testing.md)** - Red → Green → Refactor: all development is test-driven; test types per layer; e2e fixtures
+- **[docs/open-questions.md](docs/open-questions.md)** - Questions not decided yet, with the facts gathered and the options
 
 ### Backend (Java / Spring Boot)
 - **[docs/backend.md](docs/backend.md)** - DDD: controllers, use cases, domain services, repositories; mapping, persistence

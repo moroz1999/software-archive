@@ -82,15 +82,16 @@ class ProgramFilesTest {
     }
 
     private static ReleaseFile file(String name, String digest) {
-        return new ReleaseFile(id(), new ReleaseFileName(name), hash(digest), false, false, false, List.of());
+        return new ReleaseFile(id(), new ReleaseFileName(name), hash(digest), 1L, false, false, false, List.of());
     }
 
     private static ReleaseFile zip(String name, ReleaseFile... children) {
-        return new ReleaseFile(id(), new ReleaseFileName(name), hashOf(name), false, false, false, List.of(children));
+        return new ReleaseFile(
+                id(), new ReleaseFileName(name), hashOf(name), 1L, false, false, false, List.of(children));
     }
 
     private static ReleaseFile directory(String name, ReleaseFile... children) {
-        return new ReleaseFile(id(), new ReleaseFileName(name), null, true, false, false, List.of(children));
+        return new ReleaseFile(id(), new ReleaseFileName(name), null, null, true, false, false, List.of(children));
     }
 
     /** A digest standing for the content it names. */

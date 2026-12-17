@@ -1,0 +1,14 @@
+.preformatted {
+    max-width: 100%;
+    max-height: var(--preformatted-max-height);
+    margin: 0;
+    padding: var(--preformatted-padding);
+    overflow: auto;
+    border-radius: var(--preformatted-radius);
+    background-color: var(--preformatted-background);
+    color: var(--preformatted-text);
+    font-family: var(--preformatted-font-family);
+    font-size: var(--preformatted-font-size);
+    line-height: var(--preformatted-line-height);
+    white-space: pre;
+}

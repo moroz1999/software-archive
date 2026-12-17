@@ -30,7 +30,7 @@ public class JdbcReleaseFileReadRepository implements ReleaseFileReadRepository,
     public Optional<ReleaseFiles> find(UUID softwareId, UUID releaseId) {
         List<Row> rows = jdbc.sql("""
                         SELECT r.archive_id IS NOT NULL AS archive,
-                               f.id, f.parent_id, f.file_name, f.directory, f.executable, f.unreadable
+                               f.id, f.parent_id, f.file_name, f.size, f.directory, f.executable, f.unreadable
                         FROM software_release r
                         LEFT JOIN release_file f ON f.release_id = r.id
                         WHERE r.id = :release AND r.software_id = :software
@@ -43,6 +43,7 @@ public class JdbcReleaseFileReadRepository implements ReleaseFileReadRepository,
                         rs.getObject("id", UUID.class),
                         rs.getObject("parent_id", UUID.class),
                         rs.getString("file_name"),
+                        rs.getObject("size", Long.class),
                         rs.getBoolean("directory"),
                         rs.getBoolean("executable"),
                         rs.getBoolean("unreadable")))
@@ -115,6 +116,7 @@ public class JdbcReleaseFileReadRepository implements ReleaseFileReadRepository,
         return new ReleaseFileItem(
                 id,
                 Objects.requireNonNull(row.name),
+                row.size,
                 row.directory,
                 row.executable,
                 row.unreadable,
@@ -128,6 +130,7 @@ public class JdbcReleaseFileReadRepository implements ReleaseFileReadRepository,
             @Nullable UUID id,
             @Nullable UUID parent,
             @Nullable String name,
+            @Nullable Long size,
             boolean directory,
             boolean executable,
             boolean unreadable) {}

@@ -20,4 +20,9 @@
     --table-sort-hover-text: var(--text-color);
     --table-sort-focus-outline: var(--border-width-thin) solid var(--focus-ring-color);
     --table-sort-focus-offset: var(--space-2);
+
+    /* The levels above a row of a tree: a dashed rule per level, a step wide. */
+    --table-indent-width: var(--space-16);
+    --table-indent-height: calc(var(--table-font-size) * var(--table-line-height));
+    --table-indent-rule: var(--border-width-thin) dashed var(--border-color);
 }

@@ -32,8 +32,8 @@ public class JdbcReleaseFileStructureRepository implements ReleaseFileStructureR
         jdbc.update(
                 """
                 INSERT INTO release_file
-                    (id, release_id, parent_id, file_name, position, md5, directory, executable, unreadable)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    (id, release_id, parent_id, file_name, position, md5, size, directory, executable, unreadable)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 file.id().value(),
                 release.value(),
@@ -41,6 +41,7 @@ public class JdbcReleaseFileStructureRepository implements ReleaseFileStructureR
                 file.name().value(),
                 position,
                 hash == null ? null : hash.value(),
+                file.size(),
                 file.directory(),
                 file.executable(),
                 file.unreadable());

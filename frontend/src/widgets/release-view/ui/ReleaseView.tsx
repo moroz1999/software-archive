@@ -2,12 +2,13 @@ import type {ReactNode} from 'react';
 import {useTranslation} from 'react-i18next';
 import {type CommentTarget, CommentThread, CommentThreadProvider} from '@/features/comment/thread';
 import {EntryHistory, EntryHistoryProvider, type JournaledEntry} from '@/features/journal/entry-history';
-import {HardwareList, fileSizeText, releaseDateText, releaseEditPath, type ReleaseFile, ReleaseFilesProvider, ScreenshotsProvider, type SoftwareCredit, SoftwareCreditList, SoftwareDetailsProvider, softwarePath, SoftwareReleasesProvider, SoftwareScreenshots, useSoftwareDetails, useReleaseFiles, useSoftwareReleases} from '@/entities/software';
+import {HardwareList, fileSizeText, releaseDateText, releaseEditPath, type ReleaseFile, releaseFileContentPath, type ReleaseFileKind, releaseFileRows, ReleaseFilesProvider, ScreenshotsProvider, type SoftwareCredit, SoftwareCreditList, SoftwareDetailsProvider, softwarePath, SoftwareReleasesProvider, SoftwareScreenshots, useSoftwareDetails, useReleaseFiles, useSoftwareReleases} from '@/entities/software';
 import {authorPath} from '@/entities/authors';
 import {groupPath} from '@/entities/groups';
 import {labelPath} from '@/entities/labels';
 import {PlayReleaseButton} from '@/features/release/play';
 import {ReparseReleaseFilesButton} from '@/features/release/reparse-files';
+import {ViewTextFileButton} from '@/features/release/view-text';
 import {softwareBreadcrumbs} from '@/features/software/catalog';
 import {EditScreenshotsProvider, MoveScreenshotButtons, ScreenshotsChangeError} from '@/features/software/screenshots';
 import {NotFoundError} from '@/shared/api';
@@ -17,12 +18,13 @@ import {Button} from '@/shared/ui/button';
 import {PopoverMenu, PopoverMenuItem} from '@/shared/ui/popover-menu';
 import {Badge} from '@/shared/ui/badge';
 import {AdditionNote} from '@/shared/ui/addition-note';
+import {ArchiveIcon, DownloadIcon, FileIcon, FolderIcon} from '@/shared/ui/icon';
 import {Inline} from '@/shared/ui/inline';
 import {PageLayout} from '@/shared/ui/page-layout';
 import {TextSkeleton} from '@/shared/ui/skeleton';
 import {Stack} from '@/shared/ui/stack';
 import {Text, TextLink} from '@/shared/ui/typography';
-import {Tree, type TreeItem} from '@/shared/ui/tree';
+import {Table, TableBody, TableCell, TableHead, TableHeaderCell, TableIndent, TableRow} from '@/shared/ui/table';
 import {ReleaseFilesSkeleton} from './ReleaseFilesSkeleton';
 import {ReleaseViewSkeleton} from './ReleaseViewSkeleton';
 
@@ -145,13 +147,14 @@ function ReleaseFileStructure({softwareId, releaseId, canChange}: ReleaseViewPro
     }
     return (
         <Section label={t('release.fileStructure')}>
-            <ReleaseFileTree root={files.data}/>
+            <ReleaseFileTable softwareId={softwareId} releaseId={releaseId} root={files.data}/>
             {canChange && <ReparseReleaseFilesButton softwareId={softwareId} releaseId={releaseId}/>}
         </Section>
     );
 }
 
-function ReleaseFileTree({root}: {readonly root: ReleaseFile | null}) {
+/** What the release file holds, every level at once: a row for the file itself and for each file and folder inside. */
+function ReleaseFileTable({softwareId, releaseId, root}: ReleaseViewProps & {readonly root: ReleaseFile | null}) {
     const {t} = useTranslation();
     if (root === null) {
         return <Text tone="muted">{t('release.structurePending')}</Text>;
@@ -159,31 +162,51 @@ function ReleaseFileTree({root}: {readonly root: ReleaseFile | null}) {
     if (root.unreadable) {
         return <Text tone="muted">{t('release.fileUnreadable')}</Text>;
     }
-    const item = toTreeItem(root, t('release.executable'));
+    const rows = releaseFileRows(root);
     return (
-        <Tree
-            items={[item]}
-            ariaLabel={t('release.fileStructure')}
-            expandLabel={(name) => t('release.expandFile', {name})}
-            collapseLabel={(name) => t('release.collapseFile', {name})}
-            initiallyExpanded={[item.id]}
-        />
+        <Stack gap="xs">
+            <Text variant="bodySm" tone="muted">{t('release.fileCount', {count: rows.length})}</Text>
+            <Table label={t('release.fileStructure')}>
+                <TableHead>
+                    <TableRow>
+                        <TableHeaderCell>{t('release.fileName')}</TableHeaderCell>
+                        <TableHeaderCell align="end">{t('release.fileSize')}</TableHeaderCell>
+                        <TableHeaderCell>{t('release.fileType')}</TableHeaderCell>
+                        <TableHeaderCell/>
+                    </TableRow>
+                </TableHead>
+                <TableBody>
+                    {rows.map(({file, depth, kind, extension}) => (
+                        <TableRow key={file.id}>
+                            <TableCell>
+                                <Inline gap="xs" align="center" wrap={false}>
+                                    <TableIndent depth={depth}/>
+                                    {FILE_ICONS[kind]}
+                                    <Text as="span" variant="mono" tone={kind === 'file' ? 'inherit' : 'strong'}>{file.name}</Text>
+                                    {file.executable && <Badge variant="secondary">{t('release.executable')}</Badge>}
+                                </Inline>
+                            </TableCell>
+                            <TableCell align="end">{file.size === null ? null : fileSizeText(file.size)}</TableCell>
+                            <TableCell>{kind === 'file' ? extension : t(`release.fileKinds.${kind}`)}</TableCell>
+                            <TableCell align="end">
+                                {!file.directory && (
+                                    <Inline gap="xs" justify="end" wrap={false}>
+                                        <ViewTextFileButton softwareId={softwareId} releaseId={releaseId} file={file}/>
+                                        <Button size="xs" color="transparent" href={releaseFileContentPath(softwareId, releaseId, file.id)} target="_self">
+                                            <DownloadIcon/>{t('release.downloadFile')}
+                                        </Button>
+                                    </Inline>
+                                )}
+                            </TableCell>
+                        </TableRow>
+                    ))}
+                </TableBody>
+            </Table>
+        </Stack>
     );
 }
 
-function toTreeItem(file: ReleaseFile, executableLabel: string): TreeItem {
-    return {
-        id: file.id,
-        name: file.name,
-        content: (
-            <Inline gap="xs" align="center">
-                <Text>{file.name}</Text>
-                {file.executable && <Badge variant="secondary">{executableLabel}</Badge>}
-            </Inline>
-        ),
-        children: file.children.map((child) => toTreeItem(child, executableLabel)),
-    };
-}
+const FILE_ICONS: Readonly<Record<ReleaseFileKind, ReactNode>> = {folder: <FolderIcon/>, archive: <ArchiveIcon/>, file: <FileIcon/>};
 
 /** Where a credited name leads: the person or the group, a label to its own page. */
 function creditHref(credit: SoftwareCredit): string | null {

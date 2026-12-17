@@ -11,6 +11,9 @@ public record ReleaseFile(
         ReleaseFileId id,
         ReleaseFileName name,
         @Nullable ReleaseFileHash md5,
+        // Bytes of the file itself, an archive as packed; none for a directory, nor for a file parsed before sizes were
+        // kept.
+        @Nullable Long size,
         boolean directory,
         boolean executable,
         boolean unreadable,
@@ -22,6 +25,12 @@ public record ReleaseFile(
         children = List.copyOf(children);
         if (directory && (md5 != null || executable)) {
             throw new IllegalArgumentException("A directory has no hash and cannot be executable.");
+        }
+        if (directory && size != null) {
+            throw new IllegalArgumentException("A directory has no size.");
+        }
+        if (size != null && size < 0) {
+            throw new IllegalArgumentException("A size cannot be negative.");
         }
         if (!directory && md5 == null) {
             throw new IllegalArgumentException("Every release file needs a hash.");

@@ -32,7 +32,7 @@ public class JdbcReleaseFileTrees implements ReleaseFileTrees {
             return List.of();
         }
         List<Row> rows = jdbc.sql("""
-                        SELECT r.software_id, f.release_id, f.id, f.parent_id, f.file_name, f.md5,
+                        SELECT r.software_id, f.release_id, f.id, f.parent_id, f.file_name, f.md5, f.size,
                                f.directory, f.executable, f.unreadable
                         FROM release_file f
                         JOIN software_release r ON r.id = f.release_id
@@ -50,6 +50,7 @@ public class JdbcReleaseFileTrees implements ReleaseFileTrees {
                         rs.getObject("parent_id", UUID.class),
                         rs.getString("file_name"),
                         rs.getString("md5"),
+                        rs.getObject("size", Long.class),
                         rs.getBoolean("directory"),
                         rs.getBoolean("executable"),
                         rs.getBoolean("unreadable")))
@@ -82,6 +83,7 @@ public class JdbcReleaseFileTrees implements ReleaseFileTrees {
                 new ReleaseFileId(row.id),
                 new ReleaseFileName(row.name),
                 row.md5 == null ? null : new ReleaseFileHash(row.md5),
+                row.size,
                 row.directory,
                 row.executable,
                 row.unreadable,
@@ -97,6 +99,7 @@ public class JdbcReleaseFileTrees implements ReleaseFileTrees {
             @Nullable UUID parent,
             String name,
             @Nullable String md5,
+            @Nullable Long size,
             boolean directory,
             boolean executable,
             boolean unreadable) {}

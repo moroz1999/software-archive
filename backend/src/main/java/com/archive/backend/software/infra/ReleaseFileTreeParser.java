@@ -56,7 +56,8 @@ public class ReleaseFileTreeParser implements ReleaseFileStructureParser {
         boolean executable = ExecutableFiles.isExecutable(platform, name);
         ReleaseArchiveReader reader = executable ? null : ReleaseArchiveReader.of(readers, input);
         if (reader == null) {
-            return new ReleaseFile(newId(), name, md5(input), false, executable, false, List.of());
+            Digest digest = md5(input);
+            return new ReleaseFile(newId(), name, digest.hash(), digest.size(), false, executable, false, List.of());
         }
         if (depth >= properties.maxContainerDepth()) {
             throw new IOException("Release file exceeds the archive nesting limit");
@@ -65,12 +66,12 @@ public class ReleaseFileTreeParser implements ReleaseFileStructureParser {
         ReleaseFileHash digest = hash(md5().digest(bytes));
         try {
             List<ReleaseFile> children = parseChildren(platform, bytes, reader, depth + 1, expanded);
-            return new ReleaseFile(newId(), name, digest, false, false, false, children);
+            return new ReleaseFile(newId(), name, digest, (long) bytes.length, false, false, false, children);
         } catch (IOException | RuntimeException e) {
             if (depth > 0) {
                 throw e;
             }
-            return new ReleaseFile(newId(), name, digest, false, false, true, List.of());
+            return new ReleaseFile(newId(), name, digest, (long) bytes.length, false, false, true, List.of());
         }
     }
 
@@ -108,7 +109,8 @@ public class ReleaseFileTreeParser implements ReleaseFileStructureParser {
         for (ParsedNode node : nodes.values()) {
             files.add(
                     node.directory
-                            ? new ReleaseFile(newId(), node.name, null, true, false, false, toFiles(node.children))
+                            ? new ReleaseFile(
+                                    newId(), node.name, null, null, true, false, false, toFiles(node.children))
                             : Objects.requireNonNull(node.file));
         }
         return files;
@@ -135,15 +137,20 @@ public class ReleaseFileTreeParser implements ReleaseFileStructureParser {
         return null;
     }
 
-    private static ReleaseFileHash md5(InputStream input) throws IOException {
+    /** The digest of the whole input and how many bytes it had, counted as they stream. */
+    private static Digest md5(InputStream input) throws IOException {
         MessageDigest digest = md5();
         byte[] buffer = new byte[BUFFER_SIZE];
+        long size = 0;
         int read;
         while ((read = input.read(buffer)) >= 0) {
             digest.update(buffer, 0, read);
+            size += read;
         }
-        return hash(digest.digest());
+        return new Digest(hash(digest.digest()), size);
     }
+
+    private record Digest(ReleaseFileHash hash, long size) {}
 
     private static MessageDigest md5() {
         try {

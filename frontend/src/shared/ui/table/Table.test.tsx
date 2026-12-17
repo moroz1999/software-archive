@@ -1,7 +1,7 @@
 import {describe, expect, it, vi} from 'vitest';
 import {render, screen} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import {Table, TableBody, TableCell, TableHead, TableHeaderCell, TableRow} from './Table';
+import {Table, TableBody, TableCell, TableHead, TableHeaderCell, TableIndent, TableRow} from './Table';
 
 describe(Table, () => {
     it('is a table of named columns and rows', () => {
@@ -68,5 +68,20 @@ describe(Table, () => {
 
         expect(screen.queryByRole('button')).not.toBeInTheDocument();
         expect(screen.getByRole('columnheader', {name: 'Version'})).not.toHaveAttribute('aria-sort');
+    });
+
+    it('marks how deep a row of a tree lies with a rule per level, unseen by assistive technology', () => {
+        const {container} = render(<TableIndent depth={2}/>);
+
+        const indent = container.firstElementChild;
+
+        expect(indent).toHaveAttribute('aria-hidden', 'true');
+        expect(indent?.children).toHaveLength(2);
+    });
+
+    it('adds nothing before a row at the top of a tree', () => {
+        const {container} = render(<TableIndent depth={0}/>);
+
+        expect(container).toBeEmptyDOMElement();
     });
 });

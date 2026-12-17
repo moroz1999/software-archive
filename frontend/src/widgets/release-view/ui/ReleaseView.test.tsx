@@ -51,6 +51,49 @@ const AROUND: readonly (readonly [string, () => Response])[] = [
 ];
 const SECOND_SHOT = {id: '00000000-0000-0000-0055-000000000002', url: '/api/screenshots/00000000-0000-0000-0055-000000000002'};
 
+const TEXT_FILE = '00000000-0000-0000-00f2-000000000003';
+const ROM_FILE = '00000000-0000-0000-00f2-000000000005';
+/** A release file holding a folder with a text, a program and a file without an extension. */
+const BUNDLE = {
+    id: '00000000-0000-0000-00f2-000000000001', name: 'bundle.zip', size: 1536, directory: false, executable: false, unreadable: false,
+    children: [
+        {
+            id: '00000000-0000-0000-00f2-000000000002', name: 'docs', size: null, directory: true, executable: false, unreadable: false,
+            children: [{id: TEXT_FILE, name: 'readme.txt', size: 7, directory: false, executable: false, unreadable: false, children: []}],
+        },
+        {id: ROM_FILE, name: 'ELITE.ROM', size: 1024, directory: false, executable: true, unreadable: false, children: []},
+        {id: '00000000-0000-0000-00f2-000000000006', name: 'LOADER', size: 12, directory: false, executable: false, unreadable: false, children: []},
+    ],
+};
+
+/** The release with a file, its parsed tree and whatever else the test asks. */
+function stubFiles(root: object, ...more: (readonly [string, () => Response])[]) {
+    stubFetchRoutes(new Map([...AROUND,
+        [`/api/software/${ID}`, json(ELITE)],
+        [`/api/software/${ID}/releases`, json([{
+            ...AY_MOD,
+            archive: {fileName: 'bundle.zip', size: 1536, url: `/api/software/${ID}/releases/${RELEASE}/archive`},
+        }])],
+        [`/api/software/${ID}/releases/${RELEASE}/files`, json({root})],
+        [`/api/software/${ID}/releases/${RELEASE}/screenshots`, json([])],
+        ...more,
+    ]));
+}
+
+/** The row of the table that shows the file of this name. */
+function row(table: HTMLElement, name: string): HTMLElement {
+    const found = within(table).getAllByRole('row').find((item) => within(item).queryAllByRole('cell')[0]?.textContent.includes(name) === true);
+    if (found === undefined) {
+        throw new Error(`No row of ${name}`);
+    }
+    return found;
+}
+
+/** What the name, size and type cells of a file say. */
+function cells(table: HTMLElement, name: string): readonly string[] {
+    return within(row(table, name)).getAllByRole('cell').slice(0, 3).map((cell) => cell.textContent);
+}
+
 function renderView(release: object) {
     stubFetchRoutes(new Map([...AROUND, 
         [`/api/software/${ID}`, json(ELITE)],
@@ -205,45 +248,78 @@ describe(ReleaseView, () => {
         await expect(screen.findByText('Added on 4 March 2026')).resolves.toBeInTheDocument();
     });
 
-    it('shows the parsed release file as an indented tree and marks executables', async () => {
-        stubFetchRoutes(new Map([...AROUND, 
-            [`/api/software/${ID}`, json(ELITE)],
-            [`/api/software/${ID}/releases`, json([{
-                ...AY_MOD,
-                archive: {fileName: 'bundle.zip', size: 42, url: `/api/software/${ID}/releases/${RELEASE}/archive`},
-            }])],
-            [`/api/software/${ID}/releases/${RELEASE}/files`, json({root: {
-                id: '00000000-0000-0000-00f2-000000000001',
-                name: 'bundle.zip',
-                directory: false,
-                executable: false,
-                unreadable: false,
-                children: [{
-                    id: '00000000-0000-0000-00f2-000000000002',
-                    name: 'games',
-                    directory: true,
-                    executable: false,
-                    unreadable: false,
-                    children: [{id: '00000000-0000-0000-00f2-000000000003', name: 'ELITE.ROM', directory: false, executable: true, unreadable: false, children: []}],
-                }],
-            }})],
-            [`/api/software/${ID}/releases/${RELEASE}/screenshots`, json([])],
-        ]));
+    it('names the columns of the files of the release file and counts them', async () => {
+        stubFiles(BUNDLE);
         renderWithQueries(<CurrentUserProvider><MemoryRouter><ReleaseView softwareId={ID} releaseId={RELEASE}/></MemoryRouter></CurrentUserProvider>);
 
-        const tree = await screen.findByRole('list', {name: 'File structure'});
+        const table = await screen.findByRole('table', {name: 'File structure'});
 
-        expect(within(tree).getByText('bundle.zip')).toBeInTheDocument();
-        expect(within(tree).getByText('games')).toBeInTheDocument();
-        expect(within(tree).queryByText('ELITE.ROM')).not.toBeInTheDocument();
-
-        await userEvent.click(within(tree).getByRole('button', {name: 'Expand games'}));
-
-        expect(within(tree).getByText('ELITE.ROM')).toBeInTheDocument();
-        expect(within(tree).getByText('Executable')).toBeInTheDocument();
+        expect(within(table).getAllByRole('columnheader').map((header) => header.textContent)).toStrictEqual(['Name', 'Size', 'Type', '']);
+        expect(screen.getByText('5 files')).toBeInTheDocument();
     });
 
-    it('tells that a release file could not be read instead of showing a tree', async () => {
+    it('shows every file of the release file at once in a table with its size and type, and marks executables', async () => {
+        stubFiles(BUNDLE);
+        renderWithQueries(<CurrentUserProvider><MemoryRouter><ReleaseView softwareId={ID} releaseId={RELEASE}/></MemoryRouter></CurrentUserProvider>);
+
+        const table = await screen.findByRole('table', {name: 'File structure'});
+
+        expect(cells(table, 'bundle.zip')).toStrictEqual(['bundle.zip', '1.5 KB', 'Archive']);
+        expect(cells(table, 'docs')).toStrictEqual(['docs', '', 'Folder']);
+        expect(cells(table, 'readme.txt')).toStrictEqual(['readme.txt', '7 B', 'TXT']);
+        expect(cells(table, 'ELITE.ROM')).toStrictEqual(['ELITE.ROMExecutable', '1 KB', 'ROM']);
+        expect(cells(table, 'LOADER')).toStrictEqual(['LOADER', '12 B', '']);
+    });
+
+    it('offers to download every file of the release file, but no folder', async () => {
+        stubFiles(BUNDLE);
+        renderWithQueries(<CurrentUserProvider><MemoryRouter><ReleaseView softwareId={ID} releaseId={RELEASE}/></MemoryRouter></CurrentUserProvider>);
+
+        const table = await screen.findByRole('table', {name: 'File structure'});
+
+        expect(within(row(table, 'ELITE.ROM')).getByRole('link', {name: 'Download'})).toHaveAttribute('href', `/api/software/${ID}/releases/${RELEASE}/files/${ROM_FILE}/content`);
+        expect(within(row(table, 'docs')).queryByRole('link', {name: 'Download'})).not.toBeInTheDocument();
+    });
+
+    it('shows a text file of the release as it is in a dialog, and offers no view of other files', async () => {
+        stubFiles(BUNDLE, [`/api/software/${ID}/releases/${RELEASE}/files/${TEXT_FILE}/content`, () => new Response('Read me\nPress any key', {status: 200, headers: {'Content-Type': 'application/octet-stream'}})]);
+        renderWithQueries(<CurrentUserProvider><MemoryRouter><ReleaseView softwareId={ID} releaseId={RELEASE}/></MemoryRouter></CurrentUserProvider>);
+
+        const table = await screen.findByRole('table', {name: 'File structure'});
+
+        expect(within(row(table, 'ELITE.ROM')).queryByRole('button', {name: 'View'})).not.toBeInTheDocument();
+
+        await userEvent.click(within(row(table, 'readme.txt')).getByRole('button', {name: 'View'}));
+
+        const dialog = await screen.findByRole('dialog', {name: 'readme.txt'});
+
+        await expect(within(dialog).findByText(/Press any key/u)).resolves.toBeInTheDocument();
+    });
+
+    it('hands a failure to load a text file to the error dialog', async () => {
+        const reports: SystemErrorReport[] = [];
+        const unsubscribe = subscribeSystemErrors((report) => {
+            reports.push(report);
+        });
+        stubFiles(BUNDLE, [`/api/software/${ID}/releases/${RELEASE}/files/${TEXT_FILE}/content`, json({status: 500}, 500)]);
+
+        try {
+            renderWithQueries(<CurrentUserProvider><MemoryRouter><ReleaseView softwareId={ID} releaseId={RELEASE}/></MemoryRouter></CurrentUserProvider>);
+            const table = await screen.findByRole('table', {name: 'File structure'});
+
+            await userEvent.click(within(row(table, 'readme.txt')).getByRole('button', {name: 'View'}));
+
+            await vi.waitFor(() => {
+                expect(reports).toHaveLength(1);
+            });
+
+            expect(reports[0]?.error.kind).toBe('server');
+        } finally {
+            unsubscribe();
+        }
+    });
+
+    it('tells that a release file could not be read instead of showing its files', async () => {
         stubFetchRoutes(new Map([...AROUND, 
             [`/api/software/${ID}`, json(ELITE)],
             [`/api/software/${ID}/releases`, json([{
@@ -253,6 +329,7 @@ describe(ReleaseView, () => {
             [`/api/software/${ID}/releases/${RELEASE}/files`, json({root: {
                 id: '00000000-0000-0000-00f2-000000000001',
                 name: 'broken.zip',
+                size: 42,
                 directory: false,
                 executable: false,
                 unreadable: true,
@@ -264,7 +341,7 @@ describe(ReleaseView, () => {
 
         await expect(screen.findByText('The file could not be read')).resolves.toBeInTheDocument();
         expect(screen.getByText('File structure')).toBeInTheDocument();
-        expect(screen.queryByRole('list', {name: 'File structure'})).not.toBeInTheDocument();
+        expect(screen.queryByRole('table', {name: 'File structure'})).not.toBeInTheDocument();
     });
 
     it('tells that a release file waits for its structure to be parsed', async () => {
@@ -282,10 +359,10 @@ describe(ReleaseView, () => {
         await expect(screen.findByText('Waiting for the structure to be parsed')).resolves.toBeInTheDocument();
         expect(screen.getByText('File structure')).toBeInTheDocument();
         expect(screen.queryByRole('button', {name: 'Parse again'})).not.toBeInTheDocument();
-        expect(screen.queryByRole('list', {name: 'File structure'})).not.toBeInTheDocument();
+        expect(screen.queryByRole('table', {name: 'File structure'})).not.toBeInTheDocument();
     });
 
-    it('parses the release file again for whoever may change the release and shows the new tree', async () => {
+    it('parses the release file again for whoever may change the release and shows the new table', async () => {
         let parsed = false;
         stubFetchRoutes(new Map([...AROUND, 
             [`/api/software/${ID}`, json(ELITE)],
@@ -295,7 +372,7 @@ describe(ReleaseView, () => {
                 archive: {fileName: 'bundle.zip', size: 42, url: `/api/software/${ID}/releases/${RELEASE}/archive`},
             }])],
             [`/api/software/${ID}/releases/${RELEASE}/files`, () => json({root: parsed
-                ? {id: '00000000-0000-0000-00f2-000000000001', name: 'bundle.zip', directory: false, executable: false, unreadable: false, children: []}
+                ? {id: '00000000-0000-0000-00f2-000000000001', name: 'bundle.zip', size: 42, directory: false, executable: false, unreadable: false, children: []}
                 : null})()],
             [`/api/software/${ID}/releases/${RELEASE}/files/reparse`, () => {
                 parsed = true;
@@ -307,7 +384,7 @@ describe(ReleaseView, () => {
 
         await userEvent.click(await screen.findByRole('button', {name: 'Parse again'}));
 
-        const tree = await screen.findByRole('list', {name: 'File structure'});
+        const tree = await screen.findByRole('table', {name: 'File structure'});
 
         expect(within(tree).getByText('bundle.zip')).toBeInTheDocument();
     });
@@ -335,7 +412,7 @@ describe(ReleaseView, () => {
             });
 
             expect(reports[0]?.error.kind).toBe('server');
-            expect(screen.queryByRole('list', {name: 'File structure'})).not.toBeInTheDocument();
+            expect(screen.queryByRole('table', {name: 'File structure'})).not.toBeInTheDocument();
         } finally {
             unsubscribe();
         }

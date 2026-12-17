@@ -7,6 +7,8 @@ export {
     TableHead,
     TableHeaderCell,
     type TableHeaderCellProps,
+    TableIndent,
+    type TableIndentProps,
     type TableProps,
     TableRow,
     type TableSectionProps,

@@ -1,0 +1,11 @@
+:root {
+    /* A recessed box of fixed-width text, scrolling on its own past the height of a window. */
+    --preformatted-max-height: 60vh;
+    --preformatted-padding: var(--space-12);
+    --preformatted-radius: var(--radius-lg);
+    --preformatted-background: var(--background-deep);
+    --preformatted-text: var(--text-color);
+    --preformatted-font-family: var(--font-family-mono);
+    --preformatted-font-size: var(--font-size-sm);
+    --preformatted-line-height: var(--line-height-normal);
+}

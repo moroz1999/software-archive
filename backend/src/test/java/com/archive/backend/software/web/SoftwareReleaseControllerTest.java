@@ -196,10 +196,12 @@ class SoftwareReleaseControllerTest {
                         new ReleaseFileItem(
                                 root,
                                 "elite.zip",
+                                2048L,
                                 false,
                                 false,
                                 false,
-                                List.of(new ReleaseFileItem(program, "ELITE.ROM", false, true, false, List.of())))));
+                                List.of(new ReleaseFileItem(
+                                        program, "ELITE.ROM", 1024L, false, true, false, List.of())))));
 
         mvc.perform(get(RELEASE_FILES, ELITE, AY_MOD))
                 .andExpect(status().isOk())
@@ -213,8 +215,8 @@ class SoftwareReleaseControllerTest {
     void marksAReleaseFileThatCouldNotBeRead() throws Exception {
         UUID root = UUID.fromString("00000000-0000-0000-0000-000000000013");
         when(filesHandler.handle(new GetReleaseFilesQuery(new SoftwareId(ELITE), new ReleaseId(AY_MOD))))
-                .thenReturn(
-                        new ReleaseFiles(true, new ReleaseFileItem(root, "broken.zip", false, false, true, List.of())));
+                .thenReturn(new ReleaseFiles(
+                        true, new ReleaseFileItem(root, "broken.zip", 42L, false, false, true, List.of())));
 
         mvc.perform(get(RELEASE_FILES, ELITE, AY_MOD))
                 .andExpect(status().isOk())

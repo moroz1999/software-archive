@@ -58,3 +58,16 @@
     outline: var(--table-sort-focus-outline);
     outline-offset: var(--table-sort-focus-offset);
 }
+
+/* The levels above a row of a tree: dashed rules side by side, as tall as a line of text. */
+.indent {
+    display: inline-flex;
+    flex: none;
+    vertical-align: middle;
+}
+
+.rule {
+    width: var(--table-indent-width);
+    height: var(--table-indent-height);
+    border-left: var(--table-indent-rule);
+}

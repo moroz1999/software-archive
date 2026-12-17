@@ -147,7 +147,14 @@ class ReleaseFileStructureIT {
                 .andExpect(jsonPath("$.root.children[1].children[1].children[0].name")
                         .value("NEXT.rom"))
                 .andExpect(jsonPath("$.root.children[1].children[1].children[0].executable")
-                        .value(true));
+                        .value(true))
+                .andExpect(jsonPath("$.root.size").value(archive.length))
+                .andExpect(jsonPath("$.root.children[0].size").value((Object) null))
+                .andExpect(jsonPath("$.root.children[0].children[0].size").value("Read me".length()))
+                .andExpect(jsonPath("$.root.children[1].children[0].size").value(ROM.length))
+                .andExpect(jsonPath("$.root.children[1].children[1].size").value(nested.length))
+                .andExpect(jsonPath("$.root.children[1].children[1].children[0].size")
+                        .value("next program".length()));
 
         Map<String, FileRow> rows = jdbc
                 .query(
@@ -176,14 +183,17 @@ class ReleaseFileStructureIT {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.root.name").value("ELITE.ROM"))
                 .andExpect(jsonPath("$.root.executable").value(true))
+                .andExpect(jsonPath("$.root.size").value(archive.length))
                 .andExpect(jsonPath("$.root.children").isEmpty());
     }
 
     @Test
-    void marksAnUnreadableZipAsUnreadableWithNoContents() throws Exception {
-        ReleaseId release = create("broken.bin", "PK\u0003\u0004-not-a-zip".getBytes(StandardCharsets.UTF_8));
+    void marksAnUnreadableZipAsUnreadableWithNoContentsButWithItsSize() throws Exception {
+        byte[] broken = "PK\u0003\u0004-not-a-zip".getBytes(StandardCharsets.UTF_8);
+        ReleaseId release = create("broken.bin", broken);
 
         unreadable(release, "broken.bin");
+        files(release).andExpect(jsonPath("$.root.size").value(broken.length));
     }
 
     @Test

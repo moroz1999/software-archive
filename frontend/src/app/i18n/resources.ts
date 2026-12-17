@@ -514,7 +514,9 @@ export const resources = {
                 },
             },
             downloadArchive: 'Download archive', download: 'Download', downloadNamed: 'Download {{title}}', archiveHint: 'Any file type, up to 100 MB.',
-            fileStructure: 'File structure', structurePending: 'Waiting for the structure to be parsed', fileUnreadable: 'The file could not be read', reparseFiles: 'Parse again', executable: 'Executable', expandFile: 'Expand {{name}}', collapseFile: 'Collapse {{name}}',
+            fileStructure: 'File structure', structurePending: 'Waiting for the structure to be parsed', fileUnreadable: 'The file could not be read', reparseFiles: 'Parse again', executable: 'Executable',
+            fileName: 'Name', fileSize: 'Size', fileType: 'Type', fileKinds: {folder: 'Folder', archive: 'Archive'},
+            fileCount_one: '{{count}} file', fileCount_other: '{{count}} files', viewFile: 'View', downloadFile: 'Download',
             archiveErrors: {
                 size: 'A release archive can be at most 100 MB.', name: 'Choose a named file for the release archive.',
                 change: 'Choose either replacement or removal of the release archive.',
@@ -1146,7 +1148,10 @@ export const resources = {
                 },
             },
             downloadArchive: 'Скачать архив', download: 'Скачать', downloadNamed: 'Скачать {{title}}', archiveHint: 'Файл любого типа, до 100 МБ.',
-            fileStructure: 'Структура файлов', structurePending: 'Ожидает парсинга структуры', fileUnreadable: 'Не удалось разобрать файл', reparseFiles: 'Разобрать заново', executable: 'Исполняемый файл', expandFile: 'Раскрыть {{name}}', collapseFile: 'Свернуть {{name}}',
+            fileStructure: 'Структура файлов', structurePending: 'Ожидает парсинга структуры', fileUnreadable: 'Не удалось разобрать файл', reparseFiles: 'Разобрать заново', executable: 'Исполняемый файл',
+            fileName: 'Имя', fileSize: 'Размер', fileType: 'Тип', fileKinds: {folder: 'Папка', archive: 'Архив'},
+            fileCount_one: '{{count}} файл', fileCount_few: '{{count}} файла', fileCount_many: '{{count}} файлов', fileCount_other: '{{count}} файла',
+            viewFile: 'Просмотр', downloadFile: 'Скачать',
             archiveErrors: {
                 size: 'Архив релиза может весить не больше 100 МБ.', name: 'Выберите для релиза файл с именем.',
                 change: 'Выберите либо замену, либо удаление архива релиза.',

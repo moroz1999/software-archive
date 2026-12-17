@@ -19764,11 +19764,15 @@
           "name" : {
             "type" : "string"
           },
+          "size" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int64"
+          },
           "unreadable" : {
             "type" : "boolean"
           }
         },
-        "required" : [ "children", "directory", "executable", "id", "name", "unreadable" ]
+        "required" : [ "children", "directory", "executable", "id", "name", "size", "unreadable" ]
       },
       "ReleaseFilesDto" : {
         "type" : "object",
